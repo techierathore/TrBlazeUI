@@ -106,7 +106,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <div class="layout">
   <nav class="side">
     <h1>TrBlazeUI — Developer Guide (as-built screen map)</h1>
-    <div class="sub">Last rendered: 2026-11-21</div>
+    <div class="sub">Last rendered: 2026-11-28</div>
     <div class="group">Contents</div>
     <ol>
         <li><a href="#table-of-contents">Table of Contents</a></li>
@@ -128,7 +128,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
   </nav>
   <main>
     <h1>TrBlazeUI — Developer Guide (as-built screen map)</h1>
-    <div class="subtitle">Rendered 2026-11-21 &middot; source <code>TrBlazeUI-DevGuide.md</code></div>
+    <div class="subtitle">Rendered 2026-11-28 &middot; source <code>TrBlazeUI-DevGuide.md</code></div>
 
     <div class="toc-inline">
       <div>Contents</div>
@@ -235,7 +235,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <tr><td>MarkdownEditor</td><td><code>/components/markdown-editor</code></td><td><code>Pages/Components/MarkdownEditorDemo.razor</code></td><td><code>MarkdownEditor</code> → Markdig + <code>markdown-editor.js</code></td><td>live preview</td></tr>
 <tr><td>Primitives index</td><td><code>/primitives</code></td><td><code>Pages/Primitives/Index.razor</code></td><td>15 headless-primitive demos</td><td>unstyled behavior + ARIA</td></tr>
 <tr><td>Charts</td><td><code>/charts/{area,bar,line,pie,radar,radial}</code></td><td><code>Pages/Charts/*ChartDemo.razor</code></td><td><code>Chart</code> → Blazor-ApexCharts → <code>MockDataService</code></td><td>6 types</td></tr>
-<tr><td>Icons</td><td><code>/icons</code></td><td><code>Pages/Icons/*</code></td><td><code>LucideIcon</code> / <code>HeroIcon</code> / <code>FeatherIcon</code></td><td>generated <code>*IconData.cs</code></td></tr>
+<tr><td>Icons</td><td><code>/icons</code></td><td><code>Pages/Icons/*</code></td><td><code>LucideIcon</code> / <code>HeroIcon</code> / <code>FeatherIcon</code> → <code>*IconData</code> → <code>IconDataFile.ReadMap</code> (embedded <code>Data/*.tsv</code>)</td><td>colours stripped by <code>IconDataFile.RemoveAttribute</code>, cached per icon; guard <code>tests/verify/tools/IconDataCheck</code> (REQ-UI-092)</td></tr>
 <tr><td>What's new</td><td><code>/whats-new</code></td><td><code>Pages/WhatsNew.razor</code></td><td>live 2.1.0 examples (splatting, utility scale, retuned tokens)</td><td>release page added in 2.1.0. renders ✓ (2026-08-11)</td></tr>
 <tr><td>Verify harnesses</td><td><code>/verify-techieblog</code>, <code>/verify-ui016</code>, <code>/verify-ui014</code></td><td><code>Pages/VerifyTechieBlog.razor</code>, <code>VerifyUi016.razor</code>, <code>VerifyUi014.razor</code></td><td>fixture pages driven by the matching <code>tests/verify/*.spec.js</code></td><td><strong>not consumer-facing</strong>; <code>/verify-techieblog</code> renders ✓ + looks-right ✓ (runtime-confirmed 2026-08-25, 76/76 checks).</td></tr>
 </tbody>

@@ -1,0 +1,119 @@
+@page "/verify-nov28"
+@using TrBlazeUI.Components.Card
+@using TrBlazeUI.Components.AlertDialog
+@using TrBlazeUI.Icons.Heroicons.Components
+@using TrBlazeUI.Icons.Heroicons.Data
+@using TrBlazeUI.Icons.Feather.Components
+
+@* Verification harness for the 28 Nov 2026 feedback: Chatur TR-028 and TR-030, TechieBlog TR-078
+   and Sevak's Senders picker. Not a documentation demo: tests/verify/req-ui-092.spec.ts drives
+   each block. *@
+
+<PageTitle>Verify 28 Nov - TrBlazeUI</PageTitle>
+
+<div class="mx-auto max-w-md space-y-8 p-6">
+    <h1 class="text-2xl font-bold" data-testid="verify-heading">28 Nov feedback</h1>
+
+    <section class="space-y-2" data-testid="icons">
+        <h2 class="text-lg font-semibold">TR-030 icons from every set, read from their embedded tables</h2>
+        <div class="flex items-center gap-3">
+            <LucideIcon Name="folder" Size="18" data-testid="lucide-folder" />
+            <LucideIcon Name="check-circle" Color="red" Fill="none" data-testid="lucide-alias" />
+            <HeroIcon Name="home" data-testid="hero-outline" />
+            <HeroIcon Name="home" Variant="HeroIconVariant.Solid" Color="blue" data-testid="hero-solid" />
+            <HeroIcon Name="home" Variant="HeroIconVariant.Mini" data-testid="hero-mini" />
+            <HeroIcon Name="home" Variant="HeroIconVariant.Micro" data-testid="hero-micro" />
+            <FeatherIcon Name="feather" Color="green" data-testid="feather-feather" />
+        </div>
+    </section>
+
+    <section class="space-y-2">
+        <h2 class="text-lg font-semibold">TR-078 card parts keep the caller's padding</h2>
+        <Card data-testid="card-no-header">
+            <CardContent Class="flex flex-col gap-4 p-6" data-testid="content-p6">Rating box without a header</CardContent>
+        </Card>
+        <Card>
+            <CardHeader><CardTitle>With a header</CardTitle></CardHeader>
+            <CardContent data-testid="content-default">The default keeps no top padding under a header</CardContent>
+            <CardFooter Class="p-6" data-testid="footer-p6">Footer with its own p-6</CardFooter>
+        </Card>
+        <Card>
+            <CardContent Class="px-2" data-testid="content-px2">Only the sides change</CardContent>
+        </Card>
+    </section>
+
+    <section class="space-y-2">
+        <h2 class="text-lg font-semibold">TR-028 SelectSeparator</h2>
+        <Select TValue="string" @bind-Value="objCopy">
+            <SelectTrigger Class="w-[240px]" data-testid="copy-trigger"><SelectValue Placeholder="Add a working copy" /></SelectTrigger>
+            <SelectContent>
+                <SelectItem Value="@("main")" Text="main">main</SelectItem>
+                <SelectItem Value="@("dev")" Text="dev">dev</SelectItem>
+                <SelectSeparator data-testid="copy-separator" />
+                <SelectItem Value="@("new")" Text="New branch…">New branch…</SelectItem>
+            </SelectContent>
+        </Select>
+        <p data-testid="copy-echo">@objCopy</p>
+    </section>
+
+    <section class="space-y-2">
+        <h2 class="text-lg font-semibold">TR-028 AlertDialog as the reference now shows it</h2>
+        <AlertDialog>
+            <AlertDialogTrigger>
+                <Button Variant="ButtonVariant.Destructive" data-testid="remove-open">Remove</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>Remove this working copy?</AlertDialogTitle>
+                    <AlertDialogDescription>The folder stays on disk.</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogCancel><Button Variant="ButtonVariant.Outline" data-testid="remove-cancel">Cancel</Button></AlertDialogCancel>
+                    <AlertDialogAction OnClick="@(() => objRemoved++)"><Button data-testid="remove-confirm">Remove</Button></AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
+        <p data-testid="remove-count">@objRemoved</p>
+    </section>
+
+    <section class="space-y-2">
+        <h2 class="text-lg font-semibold">Sevak Senders: the mailbox picker with MatchTriggerWidth="false"</h2>
+        <Select TValue="string" Value="@objMailbox" ValueChanged="SelectMailboxAsync" DisplayTextSelector="@MailboxText">
+            <SelectTrigger aria-label="Mailbox" data-testid="mailbox-trigger">
+                <SelectValue Placeholder="Mailbox" />
+            </SelectTrigger>
+            <SelectContent MatchTriggerWidth="false">
+                @foreach (var vAccount in Accounts)
+                {
+                    <SelectItem TValue="string" Value="@vAccount.Id" Text="@MailboxText(vAccount.Id)" Disabled="@(!vAccount.CanAssist)"><span title="@vAccount.Purpose">@MailboxText(vAccount.Id)</span></SelectItem>
+                }
+            </SelectContent>
+        </Select>
+        <p data-testid="mailbox-echo">@objMailbox</p>
+
+    </section>
+</div>
+
+@code {
+    private string? objCopy;
+    private int objRemoved;
+    private string? objMailbox;
+
+    private sealed record Account(string Id, string Address, string Purpose, bool CanAssist);
+
+    private static readonly Account[] Accounts =
+    [
+        new("work", "ravi.kumar@example-company.com", "Work mail, assisted", true),
+        new("home", "home.household.bills@example-family.org", "Bills and school", true),
+        new("old", "old-archive@example.net", "Not linked to the assistant", false),
+    ];
+
+    private static string MailboxText(string aId) =>
+        Accounts.FirstOrDefault(a => a.Id == aId) is { } vAccount ? $"{vAccount.Address} — {vAccount.Purpose}" : aId;
+
+    private Task SelectMailboxAsync(string aId)
+    {
+        objMailbox = aId;
+        return Task.CompletedTask;
+    }
+}

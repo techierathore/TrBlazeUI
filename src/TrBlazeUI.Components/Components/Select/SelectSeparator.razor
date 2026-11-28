@@ -1,0 +1,29 @@
+@namespace TrBlazeUI.Components.Select
+
+@*
+    Select Separator - a thin line between groups of options inside SelectContent.
+    It is not an option: the arrow keys and type-ahead skip it, and it cannot be chosen.
+    The reference listed it among Select's parts before it existed (Chatur TR-028).
+*@
+
+<div class="@CssClass" role="separator" aria-orientation="horizontal" @attributes="AdditionalAttributes"></div>
+
+@code {
+    /// <summary>
+    /// Gets or sets additional CSS classes to apply to the separator.
+    /// </summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    /// <summary>
+    /// Gets or sets additional HTML attributes (id, style, data-*, aria-*, event handlers)
+    /// forwarded to the rendered root element.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    /// <summary>
+    /// Gets the computed CSS classes for the separator: the same line as DropdownMenuSeparator.
+    /// </summary>
+    private string CssClass => ClassNames.cn("-mx-1 my-1 h-px bg-muted", Class);
+}

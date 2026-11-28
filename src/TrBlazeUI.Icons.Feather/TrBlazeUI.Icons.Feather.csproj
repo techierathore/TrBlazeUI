@@ -31,4 +31,11 @@
     <None Include="README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
+  <!-- The icon data is an embedded table read once, not a generated dictionary initialiser:
+       a precompiled (Mono AOT) Mac Catalyst app stopped rendering at the first icon (Chatur TR-030).
+       tests/verify/tools/IconDataCheck fails the build output if a large method comes back. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Data\feather-icons.tsv" LogicalName="TrBlazeUI.Icons.Feather.Data.feather-icons.tsv" />
+  </ItemGroup>
+
 </Project>

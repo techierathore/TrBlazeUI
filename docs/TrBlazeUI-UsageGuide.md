@@ -157,6 +157,13 @@ bash tests/package/codex-agent-deployment.sh
 
 ## Consumer integration notes
 
+### Added 2026-11-28 (Chatur TR-028, TR-030, TechieBlog TR-078, Sevak Senders — REQ-UI-092…REQ-UI-095 — next release)
+
+- **Icons in a precompiled Mac Catalyst or iOS app**: the Lucide, Heroicons and Feather tables are embedded data read once, and the icons no longer run a regular expression on each draw. Nothing changes in your markup. A Mac app that switched on `UseInterpreter` only for icons can try a Release build without it.
+- **⚠ Behaviour change: a whole-box class now replaces the per-side ones before it.** `Class="p-6"` on `CardContent` or `CardFooter` gives 24 px on every side; before, the part's own `pt-0` stayed and the top was 0. The same holds for `m-*`, `px-*`/`py-*` over `pl/pr/pt/pb-*`, `gap-*` over `gap-x/y-*`, and `border-*` over one-side borders. A page that wrote `p-4` under a `CardHeader` and relied on the 0 top now gets 16 px: write `p-4 pt-0`. `StatTile` gains its 16 px top padding.
+- **`SelectSeparator`** draws a line between options: `<SelectItem …/><SelectSeparator /><SelectItem …/>`.
+- **AlertDialog footer buttons**: put a `Button` inside `AlertDialogCancel` and `AlertDialogAction`; plain text there is drawn as plain text.
+
 ### Added 2026-11-21 (AstroLyfe TR-016, TR-019, TR-021, TR-022 — REQ-UI-084…REQ-UI-087 — after 2.2.6)
 
 - **A choice list item can carry its text in `Text` alone**: `<SelectItem Value="@("K")" Text="KP" />` shows "KP" in the open list, and the closed list shows "KP" too. Child content, when given, is drawn instead of `Text`.
@@ -282,4 +289,5 @@ bash tests/package/codex-agent-deployment.sh
 - **`HtmlSanitizer 9.1.949-beta` is a pre-release dependency**, taken for the AngleSharp CVE-2026-54570 fix. Revisit when 9.1.x is stable.
 - **Consumer feedback fixed library-side, waiting for the consumer's own re-check:** Sevak TR-050, Chatur TR-025…TR-027 and the output strip's count, TfLens TR-041, TrStudio TR-015, MyDiary TR-001 (all in 2.2.6, prepared 2026-11-19); Lekhak TR-007 (2.1.7).
 - **TrStudio TR-016 (a Badge kept its first colour) did not reproduce** in Chromium; it was seen in a Mac Catalyst WKWebView, which this machine cannot run. The entry asks TrStudio for the rendered class attribute.
-- **Not built (new features, owner's decision):** MyDiary GLM-5.3 TR-004 (a Chip component) and TR-005 (a read-only masked InputOTP); a per-day count or link on Calendar.
+- **Chatur TR-030 is fixed from its most likely cause, not proven on a Mac.** The icon code that ran differently under a precompiled build was removed and the Mono AOT compiler builds it; only Chatur's next Mac Release run proves the window renders.
+- **Not built (new features, owner's decision):** Chatur TR-029 (a read-only Markdown view); MyDiary GLM-5.3 TR-004 (a Chip component) and TR-005 (a read-only masked InputOTP); a per-day count or link on Calendar.

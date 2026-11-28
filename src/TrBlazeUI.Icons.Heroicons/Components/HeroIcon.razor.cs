@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Logging;
 using TrBlazeUI.Icons.Heroicons.Data;
@@ -82,22 +81,33 @@ public partial class HeroIcon : ComponentBase
     {
         get
         {
-            var content = HeroIconData.GetIcon(Name, Variant);
-            if (content == null)
+            var vRaw = HeroIconData.GetIcon(Name, Variant);
+            if (vRaw == null)
             {
                 return null;
             }
 
-            // Remove stroke and fill attributes from the SVG content
-            // This allows the outer SVG's stroke/fill attributes (from Color parameter) to take effect
-            content = System.Text.RegularExpressions.Regex.Replace(
-                content,
-                @"\s+(stroke|fill)=""[^""]*""",
-                "",
-                System.Text.RegularExpressions.RegexOptions.IgnoreCase
-            );
+            var vKey = $"{Variant}:{Name}";
+            lock (CacheLock)
+            {
+                if (StrippedBodies.TryGetValue(vKey, out var vCached))
+                {
+                    return vCached;
+                }
+            }
 
-            return content;
+            // Remove stroke="..." and fill="..." so the outer SVG's attributes (Color) take effect.
+            // Plain string code, not Regex: see IconDataFile (Chatur TR-030).
+            var vContent = vRaw;
+            vContent = IconDataFile.RemoveAttribute(vContent, "stroke");
+            vContent = IconDataFile.RemoveAttribute(vContent, "fill");
+
+            lock (CacheLock)
+            {
+                StrippedBodies[vKey] = vContent;
+            }
+
+            return vContent;
         }
     }
 
@@ -161,7 +171,19 @@ public partial class HeroIcon : ComponentBase
     /// Icon name/variant pairs that have already produced an unknown-name warning, so each
     /// bad id is logged once per application rather than once per render.
     /// </summary>
-    private static readonly ConcurrentDictionary<string, byte> WarnedUnknownNames = new();
+    private static readonly HashSet<string> WarnedUnknownNames = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Stripped SVG bodies by icon name (and variant), so the attribute removal runs once per
+    /// icon rather than on every render. Guarded by <see cref="CacheLock"/>.
+    /// </summary>
+    private static readonly Dictionary<string, string> StrippedBodies = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The lock for <see cref="StrippedBodies"/> and <see cref="WarnedUnknownNames"/>.
+    /// </summary>
+    private static readonly object CacheLock = new();
+
 
     /// <summary>
     /// Cached LoggerMessage delegate for the unknown-icon-name warning (CA1848).
@@ -189,9 +211,22 @@ public partial class HeroIcon : ComponentBase
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        if (SvgContent == null && WarnedUnknownNames.TryAdd($"{Name}|{Variant}", 0))
+        if (SvgContent == null && TryMarkWarned($"{Name}|{Variant}"))
         {
             LogUnknownIconName(Logger, Name, Variant.ToString(), null);
+        }
+    }
+
+    /// <summary>
+    /// Records that an unknown name has been reported.
+    /// </summary>
+    /// <param name="aName">The unknown icon name.</param>
+    /// <returns>True the first time a name is seen, so it is logged once per application.</returns>
+    private static bool TryMarkWarned(string aName)
+    {
+        lock (CacheLock)
+        {
+            return WarnedUnknownNames.Add(aName);
         }
     }
 }

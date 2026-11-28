@@ -4,15 +4,16 @@
 |---|---|
 | App | TechieBlog |
 | Upstream | TrBlazeUI (github.com/techierathore/TrBlazeUI) |
-| Updated | 2026-11-02 |
+| Updated | 2026-11-28 |
 
 ## Summary
 
-- **Nothing is blocked.** The tracker counts 2 entries (TR-076, TR-077): 0 open, 0 fixed upstream and not yet re-checked, 2 closed. The TR-031 audit addendum now sits with the historical findings below; TR-031 was fixed in 2.0.2 (see its bullet).
+- **TR-078** (2026-11-26, minor): a header-less `CardContent` lost its top padding under a caller's `p-6`. **Fixed in TrBlazeUI on 2026-11-28 for the next release**; TechieBlog has not re-checked it yet. `CardFooter` had the same fault and is fixed by the same change.
+- **Nothing is blocked.** Before TR-078 the tracker counted 2 entries (TR-076, TR-077): 0 open, 0 fixed upstream and not yet re-checked, 2 closed. The TR-031 audit addendum now sits with the historical findings below; TR-031 was fixed in 2.0.2 (see its bullet).
 - **TR-077** (2026-11-02, major): on 2.2.1, a `Select` bound to a value no item carries (`""`) threw `RuntimeBinderException` from `SelectValue` on every re-render. **Fixed in TrBlazeUI source; ships in 2.2.2**, not on the feed until the owner publishes it. TechieBlog has not re-checked it yet.
 - **TR-076** fixed in 2.2.1; **TR-075** fixed in 2.1.9. TechieBlog re-checked both on 2.2.1 on 2026-10-29, and TrBlazeUI re-verified both on 2026-11-02.
 - Every other finding, TR-001 to TR-074 (with TR-072b to TR-072d), is a bullet in the dated sections below and is resolved in library source.
-- Last consolidated: **2026-11-02**. Next free ID **TR-078** (the bottom counter line is authoritative).
+- Last consolidated: **2026-11-28**. Next free ID **TR-079** (the bottom counter line is authoritative).
 
 ## Entries
 
@@ -127,6 +128,46 @@ TR-076 recorded 2026-10-27 by *build-phase cluster A (REQ-UI-047).
   `HasItemWithValue(string)` overload. [Likely cause — the library source was not read here.]
 
 TR-077 recorded 2026-11-02 by *devguide (chained from *handoff-phase). Copied into TrBlazeUI 2026-11-02 by *triage-and-fix.
+
+### TR-078 - `CardContent`'s default `pt-0` survives a caller's `p-6`, so a header-less card loses its top padding (2.2.2)
+
+> ✅ **TR-078 — FIXED upstream 2026-11-28, in the next release** (TrBlazeUI REQ-UI-093 — Verified).
+> Your likely cause was right. `cn()` kept a part's default `pt-0` when the caller's `p-6` replaced
+> its `p-6`, and `.pt-0` comes later in the stylesheet. `cn()` now removes the per-side classes
+> before a whole-box one, as tailwind-merge does: `p-*` clears earlier `px/py/pt/pr/pb/pl-*`,
+> `px-*` clears `pl/pr-*`, `py-*` clears `pt/pb-*`, the same for margins, `gap-*` clears `gap-x/y-*`,
+> and `border-*` clears one-side border widths, under the same `sm:`/`hover:` prefix only.
+> `<CardContent Class="flex flex-col gap-4 p-6">` now renders `flex flex-col gap-4 p-6` with 24 px
+> on every side. `CardFooter` had the same `p-6 pt-0` default and the same fault; both are fixed by
+> the one change. `CardHeader`, `Card`, `CardTitle`, `CardDescription` and `CardAction` have no
+> per-side default and were not affected. Test `tests/verify/req-ui-092.spec.ts` (REQ-UI-093), page
+> `/verify-nov28`: it fails on the old merger (`pt-0 flex flex-col gap-4 p-6`, top 0 px) and passes
+> now. **Behaviour change:** a header-less part that wrote `p-4` and relied on the 0 top now gets
+> 16 px; a `CardContent` under a `CardHeader` that wants no top padding writes `p-4 pt-0`.
+> **What you can delete after upgrading:** the `pt-N` beside each `p-N`, and the gate test
+> `tests/unit/Ops/CardContentPaddingTests.cs` can turn into a check that the boxes keep 24 px.
+
+
+- **Severity:** minor (visible on every public page with a header-less card)
+- **Blocks:** no — fixed on our side by naming the top padding explicitly (`p-6 pt-6`); a build gate
+  (`tests/unit/Ops/CardContentPaddingTests.cs`) keeps it that way
+- **Repro:** `<Card><CardContent Class="flex gap-4 p-6">x</CardContent></Card>` with no `CardHeader`.
+  Live page `https://techierathore.com/post/claude-code-and-opencode-are-not-just-for-coders-they-are-for-builders`,
+  2026-11-26: the rating box renders `<div class="pt-0 flex flex-col gap-4 p-6">`.
+- **Expected:** the caller's `p-6` replaces the default `p-6 pt-0` completely → `flex flex-col gap-4 p-6`
+  (tailwind-merge rule: a later `p-*` overrides an earlier `pt-*`).
+- **Actual:** the merge drops the default `p-6` but keeps the default `pt-0`; `.pt-0` is later in the
+  stylesheet than `.p-6`, so the top padding is 0 while the bottom keeps 24px. The owner's screenshot
+  `docs/screenshots/Padding-Issue.png` (rating box, author box, "More Posts" tiles, dark theme).
+  Also in 2.2.3 and 2.2.6 (same `p-6 pt-0` default and the same merger in the package).
+- **Encountered in:** `*triage-and-fix`, 2026-11-26, REQ-UI-074 (20 boxes on 16 pages).
+- **Workaround:** none in the library's sense — each header-less `CardContent` now states `pt-N` beside `p-N`,
+  which is the shadcn convention for a content area with no header above it.
+- **Suggested fix:** make the class merger treat `p-*` as overriding an earlier `pt-*/pb-*/px-*/py-*`
+  (conflicting class groups), or drop `pt-0` from `CardContent`'s default and put the header gap on
+  `CardHeader + CardContent`. [Likely cause — the merger's source was not read here.]
+
+TR-078 recorded 2026-11-26 by *triage-and-fix. Copied into TrBlazeUI 2026-11-28 by *triage-and-fix.
 
 ## Resolution status — TrBlazeUI 2.0.3 and 2.0.2 dispositions (historical)
 

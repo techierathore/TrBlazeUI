@@ -1,0 +1,41 @@
+@page "/verify-nov28-old/{Shape}"
+
+@* Sevak's Senders crash on the release before the current one, shown on purpose. That release's
+   styled SelectContent had no MatchTriggerWidth parameter, so Razor sent MatchTriggerWidth="false"
+   as the text "false" with the other unmatched attributes to the primitive, whose MatchTriggerWidth
+   is a bool, and setting it threw. This page hands the primitive that same text inside an
+   ErrorBoundary. The route takes a parameter so the dispose sweep (ui-dispose.spec.js), which
+   visits every fixed route, does not count this deliberate error.
+   tests/verify/req-ui-092.spec.ts opens /verify-nov28-old/text. *@
+
+<PageTitle>Verify 28 Nov old shape - TrBlazeUI</PageTitle>
+
+<div class="mx-auto max-w-md space-y-4 p-6">
+    <h1 class="text-2xl font-bold" data-testid="verify-heading">The shape of the release before</h1>
+    <ErrorBoundary>
+        <ChildContent>
+            <Select TValue="string" @bind-Value="objOldShape">
+                <SelectTrigger data-testid="old-shape-trigger"><SelectValue Placeholder="Old shape" /></SelectTrigger>
+                <TrBlazeUI.Primitives.Select.SelectContent TValue="string" @attributes="OldShapeAttributes">
+                    <SelectItem Value="@("a")" Text="a">a</SelectItem>
+                </TrBlazeUI.Primitives.Select.SelectContent>
+            </Select>
+        </ChildContent>
+        <ErrorContent Context="aError">
+            <p data-testid="old-shape-error">@aError.GetType().Name: @aError.Message</p>
+        </ErrorContent>
+    </ErrorBoundary>
+</div>
+
+@code {
+    /// <summary>Which shape to show; only "text" is drawn.</summary>
+    [Parameter]
+    public string Shape { get; set; } = "text";
+
+    private string? objOldShape;
+
+    /// <summary>
+    /// What the styled SelectContent of the release before passed down for MatchTriggerWidth="false".
+    /// </summary>
+    private static readonly Dictionary<string, object> OldShapeAttributes = new() { ["MatchTriggerWidth"] = "false" };
+}

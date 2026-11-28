@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Logging;
 using TrBlazeUI.Icons.Feather.Data;
@@ -70,22 +69,32 @@ public partial class FeatherIcon : ComponentBase
     {
         get
         {
-            var content = FeatherIconData.GetIcon(Name);
-            if (content == null)
+            var vRaw = FeatherIconData.GetIcon(Name);
+            if (vRaw == null)
             {
                 return null;
             }
 
-            // Remove stroke="currentColor" and stroke="..." attributes from the SVG content
-            // This allows the outer SVG's stroke attribute (from Color parameter) to take effect
-            content = System.Text.RegularExpressions.Regex.Replace(
-                content,
-                @"\s+stroke=""[^""]*""",
-                "",
-                System.Text.RegularExpressions.RegexOptions.IgnoreCase
-            );
+            var vKey = Name;
+            lock (CacheLock)
+            {
+                if (StrippedBodies.TryGetValue(vKey, out var vCached))
+                {
+                    return vCached;
+                }
+            }
 
-            return content;
+            // Remove stroke="..." so the outer SVG's stroke (Color) takes effect.
+            // Plain string code, not Regex: see IconDataFile (Chatur TR-030).
+            var vContent = vRaw;
+            vContent = IconDataFile.RemoveAttribute(vContent, "stroke");
+
+            lock (CacheLock)
+            {
+                StrippedBodies[vKey] = vContent;
+            }
+
+            return vContent;
         }
     }
 
@@ -98,7 +107,19 @@ public partial class FeatherIcon : ComponentBase
     /// Icon names that have already produced an unknown-name warning, so each
     /// bad id is logged once per application rather than once per render.
     /// </summary>
-    private static readonly ConcurrentDictionary<string, byte> WarnedUnknownNames = new();
+    private static readonly HashSet<string> WarnedUnknownNames = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Stripped SVG bodies by icon name (and variant), so the attribute removal runs once per
+    /// icon rather than on every render. Guarded by <see cref="CacheLock"/>.
+    /// </summary>
+    private static readonly Dictionary<string, string> StrippedBodies = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The lock for <see cref="StrippedBodies"/> and <see cref="WarnedUnknownNames"/>.
+    /// </summary>
+    private static readonly object CacheLock = new();
+
 
     /// <summary>
     /// Cached LoggerMessage delegate for the unknown-icon-name warning (CA1848).
@@ -126,9 +147,22 @@ public partial class FeatherIcon : ComponentBase
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        if (SvgContent == null && WarnedUnknownNames.TryAdd(Name, 0))
+        if (SvgContent == null && TryMarkWarned(Name))
         {
             LogUnknownIconName(Logger, Name, null);
+        }
+    }
+
+    /// <summary>
+    /// Records that an unknown name has been reported.
+    /// </summary>
+    /// <param name="aName">The unknown icon name.</param>
+    /// <returns>True the first time a name is seen, so it is logged once per application.</returns>
+    private static bool TryMarkWarned(string aName)
+    {
+        lock (CacheLock)
+        {
+            return WarnedUnknownNames.Add(aName);
         }
     }
 }
