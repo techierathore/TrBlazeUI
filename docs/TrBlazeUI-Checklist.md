@@ -122,6 +122,10 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 | REQ-UI-085 | A Combobox Id lands on its trigger so a Label For reaches it (AstroLyfe TR-021) | Verified | 100% | 2026-11-21 verify: PASS — test `AstroLyfe TR-021 — Combobox Id reaches the trigger REQ-UI-08` | [d](#d-req-ui-085) |
 | REQ-UI-086 | A Select inside a modal Dialog opens and takes a choice (AstroLyfe TR-022) | Verified | 100% | 2026-11-21 verify: PASS — test `AstroLyfe TR-022 — a Select inside a modal Dialog opens REQ-` | [d](#d-req-ui-086) |
 | REQ-UI-087 | FileUpload DropzoneContent is drawn and listed in the AI reference (AstroLyfe TR-019) | Verified | 100% | 2026-11-21 verify: PASS — test `AstroLyfe TR-019 — FileUpload DropzoneContent is drawn and l` | [d](#d-req-ui-087) |
+| REQ-UI-092 | Icon tables are embedded data with no large method, so a precompiled Mac app renders icons (Chatur TR-030) | Verified | 100% | 2026-11-28 verify: PASS — test `Chatur TR-030 — icons render in a precompiled Mac app REQ-UI` | [d](#d-req-ui-092) |
+| REQ-UI-093 | A whole-box padding replaces earlier per-side classes, so header-less CardContent keeps its top padding (TechieBlog TR-078) | Verified | 100% | 2026-11-28 verify: PASS — test `TechieBlog TR-078 — a card part keeps the caller's padding R` | [d](#d-req-ui-093) |
+| REQ-UI-094 | SelectSeparator exists and the AlertDialog example shows Button children (Chatur TR-028) | Verified | 100% | 2026-11-28 verify: PASS — test `Chatur TR-028 — SelectSeparator compiles and the AlertDialog` | [d](#d-req-ui-094) |
+| REQ-UI-095 | A Select with MatchTriggerWidth false opens and picks without error (Sevak Senders) | Verified | 100% | 2026-11-28 verify: PASS — test `Sevak Senders — a Select with MatchTriggerWidth="false" REQ-` | [d](#d-req-ui-095) |
 
 **Status values:** `Not Started` · `In Progress` · `Implemented` · `Verified` · `Done (pre-existing)` (migrated as already complete — do NOT rebuild) · `Needs re-verify` · `PARTIAL` · `FAIL` · `Blocked` · `N/A`.
 
@@ -521,6 +525,12 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 - <a id="d-req-ui-086"></a> **REQ-UI-086** (extends BRD-4 to BRD-12) A Select inside a modal Dialog opens and takes a choice (AstroLyfe TR-022)
   - *Acceptance:* When a Select in a modal Dialog is clicked on /verify-astrolyfe, then its list opens above the dialog and a choice is kept
 
+- <a id="d-req-ui-094"></a> **REQ-UI-094** (extends BRD-7 dropdown selection, BRD-19 AlertDialog) SelectSeparator exists and the AlertDialog example shows Button children (Chatur TR-028)
+  - *Acceptance:* When SelectSeparator sits between options on /verify-nov28, then it compiles, draws a line and is no option; the reference AlertDialog example uses Buttons
+
+- <a id="d-req-ui-095"></a> **REQ-UI-095** (extends BRD-7 dropdown selection) A Select with MatchTriggerWidth false opens and picks without error (Sevak Senders)
+  - *Acceptance:* When the Senders-shaped mailbox picker opens on /verify-nov28, then it lists three mailboxes, picks one and logs no error
+
 ## NumericInput
 
 - <a id="d-req-ui-056"></a> **REQ-UI-056** (extends BRD-9 numeric input) NumericInput supports nullable binding so an empty box binds null (Lekhak TR-008)
@@ -533,6 +543,9 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 
 - <a id="d-req-ui-058"></a> **REQ-UI-058** (extends BRD-16 layout) A CardHeader without a CardAction keeps its description under the title and fits a 390 px viewport (Lekhak TR-010)
   - *Acceptance:* When a CardHeader with CardTitle and CardDescription but no CardAction renders at 390 px on the Card demo screen, then the description sits below the title and the card fits.
+
+- <a id="d-req-ui-093"></a> **REQ-UI-093** (extends BRD-16 layout) A whole-box padding replaces earlier per-side classes, so header-less CardContent keeps its top padding (TechieBlog TR-078)
+  - *Acceptance:* When CardContent or CardFooter takes Class p-6 on /verify-nov28, then every side measures 24 px and no pt-0 remains
 
 
 ## Sidebar
@@ -617,3 +630,9 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 
 - <a id="d-req-ui-079"></a> **REQ-UI-079** (BRD-pending) Leaving a page that registered keyboard shortcuts logs no unobserved task exception
   - *Acceptance:* When a page that registered keyboard shortcuts on /components/menubar is left after its circuit closed, then the server log has no Unobserved task exception
+
+
+## Icons
+
+- <a id="d-req-ui-092"></a> **REQ-UI-092** (extends BRD-33 icons) Icon tables are embedded data with no large method, so a precompiled Mac app renders icons (Chatur TR-030)
+  - *Acceptance:* When the icon assemblies are built, then no method exceeds 8 KB of IL, none uses Regex, and /verify-nov28 draws every set

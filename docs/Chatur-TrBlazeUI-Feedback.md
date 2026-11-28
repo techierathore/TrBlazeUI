@@ -4,11 +4,13 @@
 |---|---|
 | App | Chatur |
 | Upstream | TrBlazeUI |
-| Updated | 2026-11-19 |
+| Updated | 2026-11-28 |
 
 ## Summary
 
-27 entries: nothing is blocked. 0 open, 0 fixed upstream and not yet re-checked, 27 closed. TR-025, TR-026, TR-027 and the output strip's count (an owner report, not a TR entry) are fixed in 2.2.6, prepared 2026-11-19 and not yet released; the reply of that date is at the foot.
+30 entries: nothing is blocked. TR-028 and TR-030 are fixed in the library for the next release (TR-030 from its most likely cause, not proven on a Mac); TR-029 asks for a new component and waits for the owner. TR-025, TR-026 and TR-027 were fixed in the release of 19 November; Chatur filed TR-030 on the release before it, so upgrading is the first step. The reply of 2026-11-28 is at the foot.
+
+Before 2026-11-28: 27 entries: nothing is blocked. 0 open, 0 fixed upstream and not yet re-checked, 27 closed. TR-025, TR-026, TR-027 and the output strip's count (an owner report, not a TR entry) are fixed in 2.2.6, prepared 2026-11-19 and not yet released; the reply of that date is at the foot.
 
 ## Entries
 
@@ -395,6 +397,48 @@ Copied into TrBlazeUI 2026-11-02 by *fix-issues from `/mnt/c/1MyCode/Chatur/docs
 - **Note:** the run line shown twice in `docs/screenshots/2026-11-17-first-use/Output-Run-Line-Twice.png` was
   Chatur's own (MISS-Chatur-20261117-02, fixed in Chatur on 2026-11-18), not this.
 
+### TR-028 — The reference lists `SelectSeparator`, but the markup compiler does not know it, and `AlertDialogAction` does not say its child must be a `Button`
+
+> ✅ **Fixed upstream 2026-11-28, in the next release** — (1) `SelectSeparator` now exists in `TrBlazeUI.Components.Select`: the reference listed it, the library had none, so RZ10012 was right. It draws the same line as `DropdownMenuSeparator` and is not an option. (2) `AlertDialogCancel` and `AlertDialogAction` default to `AsChild="true"`, so the child is the element drawn; plain text is drawn as plain text. The behaviour stays; the reference's own example used plain text and now shows `<AlertDialogCancel><Button …>Cancel</Button></AlertDialogCancel>`, with a note. Test `tests/verify/req-ui-092.spec.ts` (REQ-UI-094), page `/verify-nov28`: the separator compiles, draws a 1 px line, three options remain; the dialog's Button children close it and run `OnClick`.
+
+- **Status:** open. Filed 2026-11-20.
+- **Severity:** minor
+- **Blocks:** no. The separator was left out of the Add a working copy picker; the dialog buttons use `AsChild` with a `Button`.
+- **Repro:** TrBlazeUI 2.2.5. (1) `<SelectContent><SelectItem …/><SelectSeparator /></SelectContent>` in a page with `@using TrBlazeUI.Components.Select`: `RZ10012: Found markup element with unexpected name 'SelectSeparator'`, although the reference's Select section lists it among the sub-components. (2) `<AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction OnClick="…">Remove</AlertDialogAction>` with plain text renders unstyled text, not buttons: `AsChild` is true by default and expects a `Button` child.
+- **Expected:** `SelectSeparator` resolves under the Select namespace (or the reference names the namespace it lives in); the AlertDialog example shows the `Button` child that the default `AsChild` needs.
+- **Actual:** the first fails to compile; the second compiles and looks wrong until a `Button` is put inside.
+- **Encountered in:** REQ-UI-068, Working copies, 2026-11-20.
+- **Workaround:** no separator; `Button` children inside `AlertDialogCancel` / `AlertDialogAction`.
+- **Suggested fix:** check the `SelectSeparator` export, and add the `Button` child to the reference's AlertDialog example.
+
+### TR-029 — There is no read-only view that draws markdown, so a chat reply shows raw `**` marks
+
+> **Not fixed — a new component, not a fault (2026-11-28).** Nothing in the library draws markdown for display and nothing says it does: `Prose` lays out HTML you have already made. A read-only `Markdown` view built on `MarkdownEditor`'s pipeline and sanitizer is new scope and waits for the owner's decision (`docs/TrBlazeUI-Decision-Request.md`). Keep `MarkdownHtml.Reply` inside `Prose`; it is the right shape for now.
+
+- **Status:** open. Filed 2026-11-22.
+- **Severity:** minor
+- **Blocks:** no. Chatur turns a reply's markdown into HTML with Markdig (the version TrBlazeUI 2.2.3 already brings) and draws it inside `Prose`.
+- **Repro:** TrBlazeUI 2.2.3. A chat reply holding `**bold**`, a list, `` `code` `` or a table. `ChatMessage`'s documentation says its body is "plain text, or rendered markdown through `Prose`", but nothing in the library renders markdown for display: `MarkdownEditor` renders only inside its own editor's preview, and its pipeline and sanitizer are private.
+- **Expected:** a `Markdown` (or `MarkdownView`) component: `<Markdown Text="@reply" />`, raw HTML off, unsafe links dropped, inside `Prose`.
+- **Actual:** each app writes its own Markdig call and its own link check.
+- **Encountered in:** REQ-UI-114, Workbench conversation, 2026-11-22 (the owner's test of 22 Nov).
+- **Workaround:** `Chatur.Core.Documents.MarkdownHtml.Reply` and `<Prose>@((MarkupString)html)</Prose>`.
+- **Suggested fix:** expose the `MarkdownEditor` preview pipeline and sanitizer as a read-only component.
+
+### TR-030 — In a precompiled Mac app, rendering stops at the first `LucideIcon` and the window stays on its loading text
+
+> ✅ **Fixed upstream 2026-11-28 from its most likely cause, in the next release — not proven on a Mac.** The icon code that ran nowhere else in the library was removed from all three sets: each icon table was a generated dictionary initialiser (one 30 KB-of-IL static constructor for Lucide, 21 KB for Heroicons), and each icon ran two `Regex.Replace` calls on every draw. The tables are now tab-separated files embedded in each assembly and read once; the colours are stripped by plain string code, cached per icon. The data is byte for byte the same, and the stripping matches the old regular expressions on every icon. What is not proven: this machine has no Mac, and the Mono full-AOT compiler for arm64 built the old Lucide assembly here too (4,014 of 4,014 methods), so the exact failure was not reproduced. Your `Button` drew before the icon, and it runs `Regex` through `cn()`, so the large static constructor is the stronger suspect of the two. Test `tests/verify/req-ui-092.spec.ts` (REQ-UI-092): the build-output check fails on the old assemblies (Lucide 30,097 and Heroicons 20,681 IL bytes, Regex referenced) and passes now (largest method 707 bytes, no Regex).
+
+- **Status:** open. Filed 2026-11-27.
+- **Severity:** major
+- **Blocks:** no. Chatur's Mac Release build runs on the interpreter (`UseInterpreter=true`, as Debug does), and then every screen renders.
+- **Repro:** TrBlazeUI 2.2.5 (nuget.org) on macOS 27.2, Xcode 27.2, .NET 10 SDK 10.0.301, Mac Catalyst workload 26.5, Apple silicon. A MAUI Blazor Hybrid app built `-c Release -p:RuntimeIdentifier=maccatalyst-arm64` (Mono AOT, the Release default), with trimming off (`MtouchLink=None`). Its first screen holds a `Button` with a `LucideIcon` inside.
+- **Expected:** the screen renders, as it does in Debug and with the interpreter.
+- **Actual:** with `Microsoft.AspNetCore.Components` logged at Debug, the renderer initialises and renders components 1 to 25 and the last line is `Rendering component 25 of type TrBlazeUI.Icons.Lucide.Components.LucideIcon`. Nothing follows: no exception is logged, no thread is blocked (a `sample` of the process shows the main thread idle in its run loop), and the web view keeps the host page's "Loading Chatur" text. The same build with `-p:UseInterpreter=true` opens the screen at once.
+- **Encountered in:** the first Mac install of Chatur (`scripts/install-mac.sh`), 2026-11-27.
+- **Workaround:** `<UseInterpreter>true</UseInterpreter>` for Mac Catalyst Release in `src/Chatur/Chatur.csproj`. The app is larger and a little slower to start.
+- **Suggested fix:** build a Mac Catalyst Release sample with a `LucideIcon` and AOT; the icon table is likely a very large method or static initialiser that the AOT compiler leaves out or that fails without an exception. A smaller lookup (for example one generated method per icon, or a resource read once) would avoid it.
+
 ## Resolution status — earlier summaries
 
 The Summary as it stood before 2026-11-19, kept unchanged as the record.
@@ -418,6 +462,45 @@ The first ten were found on day one, against the 2.0.7 reference; each entry say
 ## Replies from TrBlazeUI
 
 <!-- The upstream team's answers, newest block first. Left in full: this is the record. -->
+
+### 2026-11-28 — TR-025 to TR-030: three already fixed, two fixed now, one waits
+
+Read in Chatur's own file on 2026-11-28. Nothing in Chatur's markup has to change for the fixes; the
+new ones ship in the next release, which the owner cuts and numbers.
+
+| Entry | State | What changes for Chatur |
+|---|---|---|
+| TR-025 | fixed in the release of 19 November | Nothing; upgrade. File ▸ Recent projects ▸ keeps 8 px at 390 px. |
+| TR-026 | fixed in the release of 19 November | `<SelectContent MatchTriggerWidth="false">` on the tier pickers; the buttons go back to `w-40`. |
+| TR-027 | fixed in the release of 19 November | `grid place-items-center` works. |
+| TR-028 | fixed, next release | `<SelectSeparator />` compiles in the Working copies picker; keep the `Button` children in the AlertDialog parts (the reference now shows them). |
+| TR-029 | not a fault; waits for the owner | Keep `MarkdownHtml.Reply` in `Prose`. |
+| TR-030 | fixed from its most likely cause, next release; not proven on a Mac | Try the Mac Release build without `UseInterpreter`. |
+
+Your TR-030 report names the release before the one of 19 November, so TR-025 to TR-027 were not in
+it either.
+
+**Why TR-030 happened, as far as this machine can tell.** The icon packages did two things no other
+part of the library does: each icon table was one generated dictionary initialiser (about 1,900
+entries in one static constructor for Lucide), and every icon draw ran two `Regex.Replace` calls.
+Your `Button` drew first and goes through `cn()`, which uses `Regex`, so the static constructor is
+the stronger suspect. Both are gone, in Lucide, Heroicons and Feather. The Mono full-AOT compiler
+(arm64) built the old assembly here as well, so the exact failure was not reproduced; your Mac run
+is the proof. If the window still stops at an icon, add an `AppDomain.CurrentDomain.FirstChanceException`
+log line in `MauiProgram` and send its first exception: a render error swallowed on the way to the
+web view is the next thing to look for.
+
+#### What we need from you
+
+1. Upgrade once the next release is on the feed.
+2. TR-030: build the Mac app `-c Release -p:RuntimeIdentifier=maccatalyst-arm64` without
+   `UseInterpreter`, open it, and check the first screen draws its icons. Then remove the
+   `UseInterpreter` workaround from `src/Chatur/Chatur.csproj`.
+3. TR-028: put the separator back in the Add a working copy picker.
+4. TR-025 to TR-027: the checks in the 2026-11-19 reply below.
+5. Close each with `bash .tfcore/utils/tf-feedback.sh Chatur --close <ID> "<what you ran and what it showed>"`.
+
+---
 
 ### 2026-11-19 — TR-025, TR-026, TR-027 and the output strip's count are fixed in 2.2.6
 

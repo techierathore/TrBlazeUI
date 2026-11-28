@@ -168,6 +168,27 @@ public static class TailwindMerge
         ["z"] = "z-index",
     };
 
+    /// <summary>
+    /// Groups a later class replaces besides its own: a whole-box utility overrides the per-side
+    /// ones set before it, as tailwind-merge does. Without this, <c>cn("p-6 pt-0", "p-6")</c> kept
+    /// the default <c>pt-0</c>, which the stylesheet places after <c>p-6</c>, so a header-less
+    /// <c>CardContent</c> (and <c>CardFooter</c>) lost its top padding (TechieBlog TR-078). Only
+    /// the classes before it are removed: <c>cn("p-6", "pt-0")</c> still keeps both.
+    /// </summary>
+    private static readonly Dictionary<string, string[]> ConflictingGroups = new()
+    {
+        ["padding"] = ["padding-x", "padding-y", "padding-top", "padding-right", "padding-bottom", "padding-left"],
+        ["padding-x"] = ["padding-right", "padding-left"],
+        ["padding-y"] = ["padding-top", "padding-bottom"],
+        ["margin"] = ["margin-x", "margin-y", "margin-top", "margin-right", "margin-bottom", "margin-left"],
+        ["margin-x"] = ["margin-right", "margin-left"],
+        ["margin-y"] = ["margin-top", "margin-bottom"],
+        ["gap"] = ["gap-x", "gap-y"],
+        ["border-width"] = ["border-width-x", "border-width-y", "border-width-t", "border-width-r", "border-width-b", "border-width-l", "border-width-s", "border-width-e"],
+        ["border-width-x"] = ["border-width-r", "border-width-l"],
+        ["border-width-y"] = ["border-width-t", "border-width-b"],
+    };
+
     private static readonly Regex SpacingRegex = new(@"^(p|px|py|pt|pr|pb|pl|m|mx|my|mt|mr|mb|ml)-(\d+\.?\d*|auto)$", RegexOptions.Compiled);
     private static readonly Regex SizingRegex = new(@"^(w|h|min-w|min-h|max-w|max-h)-(.+)$", RegexOptions.Compiled);
     private static readonly Regex GapRegex = new(@"^(gap|gap-x|gap-y)-(\d+\.?\d*)$", RegexOptions.Compiled);
@@ -333,6 +354,7 @@ public static class TailwindMerge
                 // This class belongs to a known utility group
                 // Store it with its index, replacing any previous occurrence from the same group
                 groupedClasses[group] = (className, i);
+                RemoveConflictingGroups(groupedClasses, group);
             }
             else
             {
@@ -348,6 +370,29 @@ public static class TailwindMerge
             .Select(x => x.className);
 
         return string.Join(" ", allClasses);
+    }
+
+    /// <summary>
+    /// Removes the earlier classes a whole-box utility overrides (see <see cref="ConflictingGroups"/>),
+    /// under the same variant prefix only: <c>p-6</c> clears <c>pt-0</c>, not <c>lg:pt-0</c>.
+    /// </summary>
+    /// <param name="aGroupedClasses">The classes kept so far, by group.</param>
+    /// <param name="aGroup">The group of the class just added, with its variant prefix.</param>
+    private static void RemoveConflictingGroups(Dictionary<string, (string className, int index)> aGroupedClasses, string aGroup)
+    {
+        var vColon = aGroup.LastIndexOf(':');
+        var vModifiers = vColon < 0 ? string.Empty : aGroup[..(vColon + 1)];
+        var vBaseGroup = vColon < 0 ? aGroup : aGroup[(vColon + 1)..];
+
+        if (!ConflictingGroups.TryGetValue(vBaseGroup, out var vConflicts))
+        {
+            return;
+        }
+
+        foreach (var vConflict in vConflicts)
+        {
+            aGroupedClasses.Remove(vModifiers + vConflict);
+        }
     }
 
     /// <summary>

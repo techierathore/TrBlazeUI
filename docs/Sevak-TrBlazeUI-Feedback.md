@@ -4,7 +4,7 @@
 |---|---|
 | App | Sevak |
 | Upstream | TrBlazeUI |
-| Updated | 2026-11-13 |
+| Updated | 2026-11-28 |
 
 ## Summary (filled by /flow-master on consolidation)
 
@@ -808,6 +808,36 @@ Recorded because the "these components THROW on `AriaLabel`" phrasing is circula
 ## Replies from TrBlazeUI
 
 <!-- The upstream team's answers, newest block first. Left in full: this is the record. -->
+
+### 2026-11-28 — the Senders crash on the Mac was the release before; the current code does not crash
+
+Not a TR entry: `docs/Owner-Mac-Run-2026-11-27.md` in Sevak says Senders crashed in the Mac build
+"from the stand-in TrBlazeUI 2.2.5 (`MatchTriggerWidth`)". Sevak now pins the release of
+19 November, which has the fix.
+
+**Why it crashed.** `Senders.razor` writes `<SelectContent MatchTriggerWidth="false">`. On the
+release before, the styled `SelectContent` had no `MatchTriggerWidth` parameter, so Razor sent the
+text `"false"` with the other unmatched attributes to the primitive `SelectContent`, whose
+`MatchTriggerWidth` is a `bool`. Setting it throws on every platform, not only the Mac:
+`InvalidOperationException: Unable to set property 'MatchTriggerWidth' on object of type
+'TrBlazeUI.Primitives.Select.SelectContent'1[System.String]'. The error was: Unable to cast object
+of type 'System.String' to type 'System.Boolean'.` The current styled `SelectContent` declares
+`MatchTriggerWidth` as a `bool` and passes it down (Chatur TR-026).
+
+**The test.** `tests/verify/req-ui-092.spec.ts`, row REQ-UI-095, PASS on 2026-11-28:
+
+- `/verify-nov28` draws Senders' picker as Sevak writes it (`Value`, `ValueChanged`,
+  `DisplayTextSelector`, a disabled item, a `<span title>` child, `MatchTriggerWidth="false"`).
+  It opens, lists three mailboxes, picks one, shows it in the button, and logs no error.
+- `/verify-nov28-old/text` hands the primitive the text `"false"`, as the release before did, and
+  shows the exception above inside an `ErrorBoundary`.
+
+#### What we need from you
+
+On the Mac, open Senders on the current package and pick a mailbox. If it opens, nothing else is
+needed.
+
+---
 
 ### 2026-11-21 — TR-047, TR-048 and TR-050 re-checked against the code: all three hold
 

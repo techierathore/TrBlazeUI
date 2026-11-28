@@ -1,16 +1,16 @@
 ---
 project: TrBlazeUI
-last_updated: 2026-11-19
-current_phase: Release — handoff done, 95 of 95 verified
+last_updated: 2026-11-28
+current_phase: Release — handoff done, 103 of 103 verified
 last_verified_build: PASS
-last_verified_date: 2026-11-19
+last_verified_date: 2026-11-28
 ---
 
 # TrBlazeUI — Status
 
 ## Where I am
 
-99 rows Verified. REQ-UI-084 to REQ-UI-087 (AstroLyfe TR-016, TR-019, TR-021, TR-022) are Verified and sit in [Unreleased] in the CHANGELOG, with the Combobox Id behaviour change in the guides and the release notes. Full browser suite run 2026-11-21: seven tests failed under load in one pass and passed when re-run; package and version tests pass; build 0 warnings.
+103 rows Verified. REQ-UI-092 to REQ-UI-095 (Chatur TR-030 icons, TechieBlog TR-078 card padding, Chatur TR-028 SelectSeparator, Sevak Senders) join REQ-UI-084 to REQ-UI-087 in [Unreleased], with the class-merge behaviour change in the guides. Full browser suite 2026-11-28: 154 of 155 passed; the one failure was this run's own harness, moved, and then passed. Build 0 warnings. One decision waits: docs/TrBlazeUI-Decision-Request.md.
 
 ## Next command to run
 
@@ -38,14 +38,14 @@ Why: every row in this phase's scope is terminal and the shipped documents were 
 
 ## Known blockers
 
-- Replies were written only in this repository's `docs/` copies; the apps' own feedback files were not touched (owner's rule of 2026-11-19).
-- TrStudio TR-016 did not reproduce in Chromium; it needs the rendered class from TrStudio's Mac web view.
-- Two old checks read one shared server log and clash under two workers (REQ-UI-021 TR-013, REQ-UI-028); REQ-UI-063 presses a key before its menu takes focus under load. Each passes alone.
-- `tests/package/codex-agent-deployment.sh` rebuilds `bin/` without the Primitives dll; rebuild before REQ-FN-012.
-- Mac (2026-11-11): REQ-NFR-001, REQ-UI-020, REQ-UI-063 and REQ-UI-021 fail from machine setup or parallel-worker flakes; each passes alone.
-- The demo's gitignored `app.css` needs `tools/tailwindcss.exe`; without it 8 rows 404.
-- CHANGELOG "Shipped in 2.2.3 to 2.2.5" is not yet split by release; 2.1.10 and 2.2.0 have no section.
-- The MAUI WebView reload was not driven (no MAUI demo); the browser test makes the same state.
+- Chatur TR-030: fixed from its most likely cause, not proven; no Mac here. Chatur's next Mac Release run is the proof.
+- Replies go only in this repository's `docs/` copies (owner's rule of 2026-11-19).
+- TrStudio TR-016 needs the rendered class from TrStudio's Mac web view.
+- REQ-UI-021, REQ-UI-028 and REQ-UI-063 can fail under load or two workers; each passes alone.
+- `tests/package/codex-agent-deployment.sh` drops the Primitives dll from `bin/`; rebuild before REQ-FN-012.
+- The demo's gitignored `app.css` needs `tools/tailwindcss.exe`.
+- CHANGELOG 2.2.3 to 2.2.5 not split by release; 2.1.10 and 2.2.0 have no section.
+- The MAUI WebView reload was not driven (no MAUI demo).
 
 ## Verification log
 
@@ -53,11 +53,11 @@ Last five passes; older passes live in `docs/metrics/gates.jsonl`.
 
 | Date | Phase | Result | Status table |
 |---|---|---|---|
-| 2026-11-05 | build-phase | 79/81 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
 | 2026-11-05 | build-phase + handoff | 81/81 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
 | 2026-11-12 | verify REQ-UI-065, REQ-UI-066 | 83/83 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
 | 2026-11-13 | triage-and-fix + handoff | 84/84 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
 | 2026-11-19 | triage-and-fix + handoff | 95/95 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
+| 2026-11-28 | triage-and-fix + handoff | 103/103 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
 
 ## Library feedback summary
 
@@ -65,19 +65,16 @@ Last five passes; older passes live in `docs/metrics/gates.jsonl`.
 
 ## Standards compliance
 
-- Last check 2026-11-19: 0 findings in the 18 source files this run changed, see the checklist Remarks.
+- Last check 2026-11-28: 0 findings in the 15 source files this run changed, see the checklist Remarks.
 
 ## Deferred / future
 
-- Owner's call, not built: Chip, read-only InputOTP, Calendar day counts (MyDiary GLM-5.3).
+- Owner's call, not built: Chip, read-only InputOTP, Calendar day counts (MyDiary GLM-5.3); a read-only Markdown view (Chatur TR-029, in the Decision Request).
 - Register `ContextMenuSub` in its list as Menubar now does (TR-023 cause).
 - Submenu pull-back margin as a parameter.
-- Dark Destructive Button text 2.77:1.
+- Dark Destructive Button text 2.77:1 (seen again on /verify-nov28).
 - No test forces the portal-timeout inline fallback.
 - Framework `Virtualize` throws on dispose; not fixable here.
 - `tools/splat-audit`: report `ApexChart.Dispose` upstream.
 - Delete the stray `c2.0.5` tag (owner).
 - Test with real assistive technology.
-- Fix the badge overlap on `/verify-tflens-3`.
-- Fold the three roving scripts into one.
-- Module-only `DisposeAsync`s could use `JSTeardown`.

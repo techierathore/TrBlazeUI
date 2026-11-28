@@ -106,7 +106,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <div class="layout">
   <nav class="side">
     <h1>TrBlazeUI — Architecture</h1>
-    <div class="sub">Last rendered: 2026-09-13</div>
+    <div class="sub">Last rendered: 2026-11-28</div>
     <div class="group">Contents</div>
     <ol>
         <li><a href="#table-of-contents">Table of Contents</a></li>
@@ -125,7 +125,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
   </nav>
   <main>
     <h1>TrBlazeUI — Architecture</h1>
-    <div class="subtitle">Rendered 2026-09-13 &middot; source <code>TrBlazeUI-Architecture.md</code></div>
+    <div class="subtitle">Rendered 2026-11-28 &middot; source <code>TrBlazeUI-Architecture.md</code></div>
 
     <div class="toc-inline">
       <div>Contents</div>
@@ -169,7 +169,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <li><a href="#sources-harvested">Sources harvested</a>
 </li>
 </ol>
-<h2 id="tech-stack">1. Tech stack<a class="anchor-link" href="#tech-stack">#</a></h2>
+<h2 id="tech-stack"><a id="1-tech-stack"></a>1. Tech stack<a class="anchor-link" href="#tech-stack">#</a></h2>
 <p>TrBlazeUI is a <strong>Blazor UI component library</strong> (not an application) — a renamed fork of the open-source <em>Blazor Blueprint</em> project (original author Mathew Taylor), distributed as NuGet packages and licensed Apache 2.0. It is styled with Tailwind CSS v4 and follows the shadcn/ui design system. There is <strong>no database, no server backend, no authentication, and no AI/RAG layer</strong> — the only runtime artifacts are the library assemblies and three demo host applications.</p>
 <table>
 <thead><tr><th>Layer</th><th>Choice</th><th>Version</th><th>Notes</th></tr></thead>
@@ -190,7 +190,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </tbody>
 </table>
 <p><strong>Build environment:</strong> the reference machine is WSL-on-Windows; builds run via the Windows dotnet (<code>cmd.exe /c "dotnet build ..."</code>) with <code>-p:CI=true</code> to skip the Tailwind step (pre-built CSS is committed). This application does <strong>not</strong> support hot-reload — build and restart to test changes.</p>
-<h2 id="component-map">2. Component map<a class="anchor-link" href="#component-map">#</a></h2>
+<h2 id="component-map"><a id="2-component-map"></a>2. Component map<a class="anchor-link" href="#component-map">#</a></h2>
 <p>The solution is a <strong>two-layer library</strong> (headless Primitives → styled Components) plus three pluggable Icon packages, consumed by a shared demo Razor Class Library that is hosted in three render-mode-specific demo apps.</p>
 <div class="diagram">
   <div class="dt">
@@ -228,7 +228,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
   Auto --&gt; AutoClient
   AutoClient --&gt; Shared</pre>
 </div>
-<h2 id="data-flow-primary-path">3. Data flow — primary path<a class="anchor-link" href="#data-flow-primary-path">#</a></h2>
+<h2 id="data-flow-primary-path"><a id="3-data-flow--primary-path"></a>3. Data flow — primary path<a class="anchor-link" href="#data-flow-primary-path">#</a></h2>
 <p>A component library has no request/response data path; its "primary path" is the <strong>interaction + portal-rendering flow</strong> for an overlay component (Dialog, Sheet, Popover, DropdownMenu). The portal mechanism — and the reactive-refresh fix applied after the AppStudio consumer report — is the single most architecturally significant runtime flow.</p>
 <div class="diagram">
   <div class="dt">
@@ -258,7 +258,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
   Portal-&gt;&gt;Host: "OnPortalsChanged → InvokeAsync(StateHasChanged)"
   Host--&gt;&gt;U: "portal content re-renders (fix for Issue #1)"</pre>
 </div>
-<h2 id="module-responsibilities">4. Module responsibilities<a class="anchor-link" href="#module-responsibilities">#</a></h2>
+<h2 id="module-responsibilities"><a id="4-module-responsibilities"></a>4. Module responsibilities<a class="anchor-link" href="#module-responsibilities">#</a></h2>
 <table>
 <thead><tr><th>Module</th><th>Responsibility</th><th>Depends on</th></tr></thead>
 <tbody>
@@ -276,7 +276,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </table>
 <p><strong><code>TrBlazeUI.Primitives</code> — the behavior layer.</strong> This project contains the 16 headless primitives (Accordion, Checkbox, Collapsible, Dialog, DropdownMenu, Floating, HoverCard, Label, Popover, RadioGroup, Select, Sheet, Switch, Table, Tabs, Tooltip), each implementing WCAG 2.1 AA keyboard navigation and ARIA semantics with <strong>zero styling</strong>. Alongside the components it ships the cross-cutting services registered by <code>AddTrBlazeUIPrimitives()</code>: <code>IPortalService</code>/<code>PortalService</code> (moves overlay DOM to a portal root and — post-fix — raises <code>OnPortalsChanged</code> so <code>PortalHost</code> re-renders on internal state changes), <code>IPositioningService</code>/<code>PositioningService</code> (Floating-UI-style anchor positioning), <code>IFocusManager</code>/<code>FocusManager</code> (focus trapping for modals), <code>IKeyboardShortcutService</code>/<code>KeyboardShortcutService</code> (global shortcut registration, e.g. Ctrl/Cmd+B), and <code>DropdownManagerService</code> (single-open-dropdown coordination). State flows parent→child through ~13 cascading context types. Behavior that needs the DOM is delegated to ~10 JS utility files under <code>wwwroot/js/primitives/</code> (click-outside, focus-trap, keyboard-nav, portal, positioning, etc.).</p>
 <p><strong><code>TrBlazeUI.Components</code> — the styled layer.</strong> <strong>79 component families</strong> (69 through 2.0.1 — 68 catalogued in the structure doc plus the later-added <strong>Toolbar</strong> family — plus the nine added in 2.1.0: <code>Prose</code>, <code>Stat</code>, <code>Timeline</code>, <code>Stepper</code>, <code>AnchorNav</code>, <code>SortableList</code>, <code>PasswordStrength</code>, <code>CodeBlock</code>, <code>CenteredPanel</code>; 344 public component types in total) compose the primitives and add Tailwind-based styling driven entirely by CSS variables, so any shadcn/ui or tweakcn theme works unmodified. Components follow a feature-folder layout (each component in its own folder with <code>.razor</code> markup, <code>.razor.cs</code> logic, and enum/config classes) and a code-behind pattern. Multi-part components compose many sub-components (Dialog = 8 parts, Sidebar = 22, Sheet/DropdownMenu/AlertDialog/Command ≈ 8–9 each). The project bundles the pre-built <code>trblazeui.css</code> (~906 KB minified / ~97 KB gzipped as of 2.1.0, compiled by the standalone Tailwind binary from <code>trblazeui-input.css</code>) so consumers need no Tailwind toolchain. As of 2.1.0 that bundle carries the <strong>standard Tailwind utility scale with responsive variants</strong>, not only the utilities the library's own components reference — a tree-shaken bundle made the library's own "style application markup with utility classes" guidance silently false for consumers (TechieBlog TR-019). Rich-content components pull in third-party engines: Chart → Blazor-ApexCharts, MarkdownEditor → Markdig, RichTextEditor → Quill.js (via JS interop) with HtmlSanitizer guarding the HTML output. A key cross-cutting invariant — surfaced by three consumer issue reports and completed in 2.1.0 — is that <strong>every</strong> public component implements <code>[Parameter(CaptureUnmatchedValues = true)]</code> attribute splatting so arbitrary HTML attributes and event handlers (<code>id</code>, <code>style</code>, <code>@onkeydown</code>, …) pass through to the rendered element rather than throwing at runtime. This is now measured rather than asserted: <code>tools/splat-audit</code> reflects over the built assemblies and reports 344/344 in Components and 59/59 in Primitives. Components that own no element of their own (the cascading-context roots and the config-only <code>DataTableColumn</code>) accept the attributes without rendering them; that exception list is published in the AI reference.</p>
-<p><strong>Icon packages.</strong> Three independent, separately-versioned packages each expose one Razor component (<code>LucideIcon</code>, <code>HeroIcon</code>, <code>FeatherIcon</code>) backed by an auto-generated <code>*IconData.cs</code> of SVG path data. They depend only on <code>Microsoft.AspNetCore.Components.Web</code> and are regenerated via the Node/PowerShell scripts under <code>tools/icon-generation/</code> (only needed when refreshing the source icon sets).</p>
+<p><strong>Icon packages.</strong> Three independent, separately-versioned packages each expose one Razor component (<code>LucideIcon</code>, <code>HeroIcon</code>, <code>FeatherIcon</code>) backed by a <code>*IconData</code> class that reads its SVG bodies once from a tab-separated table embedded in the assembly (<code>Data/*.tsv</code>). They depend only on <code>Microsoft.AspNetCore.Components.Web</code>. The tables are regenerated by each package's own script (<code>GenerateIconData.ps1</code> for Lucide, <code>generate-icon-data.js</code> for Heroicons and Feather; source JSON under <code>tools/icon-generation/data/</code> and <code>lucide.json</code>), only when refreshing the icon sets. The data is not C# code on purpose: a generated dictionary initialiser of about 1,900 entries was the prime suspect when a precompiled Mac Catalyst app stopped rendering at its first icon (Chatur TR-030), and <code>tests/verify/tools/IconDataCheck</code> fails the build output if a method over 8 KB of IL or a <code>Regex</code> comes back.</p>
 <p><strong><code>TrBlazeUI.Demo.Shared</code> + hosts.</strong> The demo is a single Razor Class Library (<strong>117 <code>.razor</code> pages</strong> as of 2.1.0: home, architecture, getting-started, the <code>/whats-new</code> release page, three <code>/verify-*</code> spec harnesses, plus per-component / per-primitive / per-chart / per-icon demo pages) hosted by three thin render-mode apps. Demo-only services include <code>ThemeService</code> (light/dark + theme switching), <code>CollapsibleStateService</code> (sidebar persistence via localStorage), <code>MockDataService</code> (sample data for DataTable/Chart demos), and <code>LayoutService</code>/<code>LayoutToggle</code>/<code>HorizontalNav</code> (horizontal vs vertical nav, added during modernization). This split deliberately demonstrates that the same component code renders identically across Server, WASM, and Auto.</p>
 <h3 id="render-mode-hosting-flow">Render-mode hosting flow<a class="anchor-link" href="#render-mode-hosting-flow">#</a></h3>
 <p>Each demo host wires the same shared component tree behind a different Blazor render mode. The Auto host is the only multi-project one (server host + WASM client sharing <code>Demo.Shared</code>).</p>
@@ -303,7 +303,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
   A --&gt; AC["Demo.Auto.Client (WASM)"]
   AC --&gt; RCL</pre>
 </div>
-<h2 id="cross-cutting-concerns">5. Cross-cutting concerns<a class="anchor-link" href="#cross-cutting-concerns">#</a></h2>
+<h2 id="cross-cutting-concerns"><a id="5-cross-cutting-concerns"></a>5. Cross-cutting concerns<a class="anchor-link" href="#cross-cutting-concerns">#</a></h2>
 <ul>
 <li><strong>Accessibility (primary cross-cutting concern)</strong> — WCAG 2.1 AA across all primitives/components: keyboard navigation, ARIA roles/states, focus management, focus trapping for overlays. Realized via <code>AriaBuilder</code>, <code>KeyboardNavigator</code>, <code>IdGenerator</code> utilities in Primitives and the <code>FocusManager</code> service.
 </li>
@@ -322,7 +322,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <li><strong>Code quality enforcement</strong> — <code>TreatWarningsAsErrors</code>, <code>EnforceCodeStyleInBuild</code>, <code>AnalysisLevel=latest-recommended</code>, <code>GenerateDocumentationFile=true</code>, nullable enabled — solution-wide via <code>Directory.Build.props</code>.
 </li>
 </ul>
-<h2 id="deployment-architecture">6. Deployment architecture<a class="anchor-link" href="#deployment-architecture">#</a></h2>
+<h2 id="deployment-architecture"><a id="6-deployment-architecture"></a>6. Deployment architecture<a class="anchor-link" href="#deployment-architecture">#</a></h2>
 <p>There is no server deployment. "Deployment" means <strong>publishing NuGet packages</strong> through GitHub Actions: public releases to nuget.org via <code>publish-nuget.yml</code> (live at 2.0.0, 2.0.3 and 2.0.6), CI builds to GitHub Packages, plus running the demo apps locally.</p>
 <div class="diagram">
   <div class="dt">
@@ -352,7 +352,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <li><strong>Local run</strong> — <code>./scripts/run-demo.sh [server|wasm|auto]</code> or <code>dotnet run --project demos/TrBlazeUI.Demo.&lt;mode&gt;</code>. Per-package release scripts live under <code>scripts/</code> (<code>release-components.sh</code>, <code>release-primitives.sh</code>, <code>release-icons-*.sh</code>).
 </li>
 </ul>
-<h2 id="architectural-decisions-adr-style-log">7. Architectural decisions (ADR-style log)<a class="anchor-link" href="#architectural-decisions-adr-style-log">#</a></h2>
+<h2 id="architectural-decisions-adr-style-log"><a id="7-architectural-decisions-adr-style-log"></a>7. Architectural decisions (ADR-style log)<a class="anchor-link" href="#architectural-decisions-adr-style-log">#</a></h2>
 <ul>
 <li><strong>ADR-001 — Current stack as-is (reverse-doc baseline).</strong> .NET 10 / Blazor / Tailwind v4 / shadcn-compatible CSS-variable theming, distributed as NuGet packages. Established by the original fork and the modernization pass.
 </li>
@@ -375,9 +375,9 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <li><strong>ADR-009 — Rename BlazorUI/BlazorBlueprint → TrBlazeUI.</strong> Namespaces, package names, CSS file, and service-registration method all renamed for the v2.0 fork; NOTICE retains original attribution per Apache 2.0.
 </li>
 </ul>
-<h2 id="target-architecture">8. Target architecture<a class="anchor-link" href="#target-architecture">#</a></h2>
+<h2 id="target-architecture"><a id="8-target-architecture"></a>8. Target architecture<a class="anchor-link" href="#target-architecture">#</a></h2>
 <p>No structural change is in flight. The library is feature-complete for its current scope; future work is incremental (new components, broader XML-doc coverage, consumer-feedback fixes) rather than re-architecture. If a documentation/runtime change is later proposed, capture it here as a delta with a diagram.</p>
-<h2 id="open-questions-risks">9. Open questions / risks<a class="anchor-link" href="#open-questions-risks">#</a></h2>
+<h2 id="open-questions-risks"><a id="9-open-questions--risks"></a>9. Open questions / risks<a class="anchor-link" href="#open-questions-risks">#</a></h2>
 <ul>
 <li><strong>XML-documentation coverage — RESOLVED (2026-06-30).</strong> Coverage is now 100%: all public members (including enums, DTOs, demo services, and Blazor lifecycle overrides) are documented, and the <code>CS1591</code> suppression has been removed from <code>Directory.Build.props</code>, so missing docs now fail the build. No remaining standards-debt on docs.
 </li>
@@ -392,7 +392,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <li><strong>Demo data is mock-only.</strong> DataTable/Chart demos use <code>MockDataService</code>; there is no persistence layer to reason about.
 </li>
 </ul>
-<h2 id="sources-harvested">10. Sources harvested<a class="anchor-link" href="#sources-harvested">#</a></h2>
+<h2 id="sources-harvested"><a id="10-sources-harvested"></a>10. Sources harvested<a class="anchor-link" href="#sources-harvested">#</a></h2>
 <ul>
 <li><code>docs/TrBlazeUI-Doc.md</code> — overview, solution structure, tech-stack tables, project tree, service registration.
 </li>

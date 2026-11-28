@@ -725,6 +725,12 @@ SidebarProvider
 
 Sub-components: `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`, `CardAction`
 
+`CardContent` and `CardFooter` default to `p-6 pt-0` (no top padding: they sit under a header). A
+card part without a header above it gets its top padding from your own whole-box class:
+`<CardContent Class="p-6">` is 24 px on every side. Before the next release the default `pt-0`
+survived a caller's `p-6` and the top was 0 (TechieBlog TR-078); `cn()` now lets a later `p-*`,
+`m-*`, `gap-*` or `border-*` replace the per-side classes before it, as tailwind-merge does.
+
 `CardTitle As="h2"` (after 2.1.4) renders the title as that element — any element name, default `h3` —
 so the page keeps a correct heading outline; the classes do not change. `AlertTitle` has the same
 `As` (default `h5`). Sevak TR-008.
@@ -1356,6 +1362,10 @@ or call `Refresh()` (see "Mutating a row in place" under `DataTable`).
 | Class | string? | null | Additional CSS classes |
 
 Sub-components: `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`, `SelectGroup`, `SelectLabel`, `SelectSeparator`
+
+`SelectSeparator` is a thin line between groups of options, in `TrBlazeUI.Components.Select` like
+the rest (next release; before it the name was listed here but did not compile, Chatur TR-028). It
+is not an option: the arrow keys skip it. `<SelectItem …/><SelectSeparator /><SelectItem …/>`.
 
 `SelectItem` draws its child content, and its `Text` when it has none (after 2.2.6), so
 `<SelectItem Value="@("K")" Text="KP" />` shows "KP" in the list; the closed trigger shows the same
@@ -2451,12 +2461,17 @@ Sub-components: `AlertDialogTrigger`, `AlertDialogContent`, `AlertDialogHeader`,
             </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction OnClick="DeleteAsync">Continue</AlertDialogAction>
+            <AlertDialogCancel><Button Variant="ButtonVariant.Outline">Cancel</Button></AlertDialogCancel>
+            <AlertDialogAction OnClick="DeleteAsync"><Button>Continue</Button></AlertDialogAction>
         </AlertDialogFooter>
     </AlertDialogContent>
 </AlertDialog>
 ```
+
+**Put a `Button` inside `AlertDialogCancel` and `AlertDialogAction`.** Both default to
+`AsChild="true"`: the child is the element drawn, and it takes the close behaviour. Plain text
+there is drawn as plain text, unstyled and not a button (Chatur TR-028). `AsChild="false"` makes
+the part draw its own unstyled `<button>` instead.
 
 #### AlertDialogAction and AlertDialogCancel (after 2.1.4)
 
@@ -4158,6 +4173,7 @@ source* — see the next heading — and only rarely *wait for it to be built*.
 
 | Version | Released | Component namespaces | What it added |
 |---|---|---|---|
+| **Next release** (not yet cut) | — | 87 | `SelectSeparator` (Chatur TR-028); the Lucide, Heroicons and Feather icon tables are embedded data read once and the icons strip colours without `Regex`, so a precompiled (Mono AOT) Mac Catalyst or iOS app renders them (Chatur TR-030); `cn()` lets a whole-box `p-*`, `m-*`, `gap-*` or `border-*` replace the per-side classes before it, so `<CardContent Class="p-6">` and `<CardFooter Class="p-6">` get their top padding (TechieBlog TR-078) |
 | **After 2.2.4** | — | 87 | Removing a component whose JavaScript side is already gone no longer ends the session ("JS object instance with ID … does not exist" from `DisposeAsync`, e.g. after a WebView reload): `SidebarProvider`, `AnchorNav`, `ChatComposer`, `CodeEditor`, `FileUpload`, `NavList`, `ResponsiveNavProvider`, `RichTextEditor`, `ScrollArea`, `ToggleGroup`, `TreeView` (Sevak TR-049); `TrBlazeUI.Primitives.Utilities.JSTeardown` (`InvokeVoidAsync`, `ReleaseAsync`, `IsTeardownFault`) for an app's own `DisposeAsync` |
 | **After 2.2.2** | — | 87 | `CodeBlock.CopyLabel`, `CopyButtonAttributes` and `OnCopied` (`CodeBlockCopyResult`) (Sevak TR-047); the arrow keys reach a `MenubarSubTrigger` in its on-screen place, not after every plain item (Chatur TR-023); a submenu of `Menubar`, `DropdownMenu` or `ContextMenu` that fits neither side of the window is pulled back inside it instead of running off (Chatur TR-024); the demo hosts moved to ASP.NET Core 10.0.14 (10.0.13 carries GHSA-g27p-qf6j-c96c), and the Auto demo host calls `MapStaticAssets()` so `blazor.web.js` is served (see §1) |
 | **After 2.2.1** | — | 87 | A `Select` bound to a value no item carries no longer throws on re-render (TechieBlog TR-077); a focused `Input`/`SelectTrigger` draws its ring on the border (no `ring-offset-2`); a field right after a `Label` in a block container gets a 6px gap; menu items, sub-triggers and menu labels in `DropdownMenu`, `Menubar` and `ContextMenu` are 10px across (`px-2.5`) (Chatur TR-022) |

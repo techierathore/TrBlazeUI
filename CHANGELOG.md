@@ -15,6 +15,10 @@ Answers AstroLyfe TR-016, TR-019, TR-021 and TR-022 (read on 21 Nov 2026), and r
 TR-047, TR-048, TR-050 and TrStudio TR-015, TR-016 against the code. Rows REQ-UI-084 to REQ-UI-087;
 test `tests/verify/req-ui-084.spec.ts`, harness `/verify-astrolyfe`.
 
+Also answers Chatur TR-025 to TR-030, TechieBlog TR-078 and Sevak's Senders crash (read on 28 Nov
+2026). Rows REQ-UI-092 to REQ-UI-095; test `tests/verify/req-ui-092.spec.ts`, harness
+`/verify-nov28`, build-output check `tests/verify/tools/IconDataCheck`.
+
 ### Fixed
 
 - **A `SelectItem` with only `Text` draws it (AstroLyfe TR-016).** The styled item drew only its
@@ -28,6 +32,28 @@ test `tests/verify/req-ui-084.spec.ts`, harness `/verify-astrolyfe`.
   context (`PopoverContext.CustomTriggerId`), so click-outside still recognises the trigger.
   **Behaviour change:** an `Id` set on a `Combobox` used to land on the wrapper; it now lands on the
   button.
+- **Icons in a precompiled Mac Catalyst or iOS app (Chatur TR-030).** A Release Mac Catalyst build
+  (Mono AOT, no interpreter) stopped rendering at its first `LucideIcon` with nothing logged. The
+  icon tables of all three sets were generated C# dictionary initialisers, one static constructor
+  of 30 KB of IL for Lucide and 21 KB for Heroicons, and each icon ran two `Regex.Replace` calls on
+  every draw. The tables are now tab-separated files embedded in each assembly and read once
+  (`Data/*.tsv`, written by the packages' generator scripts), and the colour attributes are removed
+  by plain string code, cached per icon. The data is byte for byte what it was (every name, alias and
+  SVG body compared), and the new stripping matches the old regular expressions on every icon. The
+  Mono full-AOT compiler builds all three assemblies. Not proven on a Mac: this machine has none,
+  and the old assembly also compiled under full AOT here, so Chatur's next Mac Release run is the
+  proof.
+- **A whole-box class replaces the per-side classes before it (TechieBlog TR-078).** `cn("p-6 pt-0",
+  "p-6")` kept the default `pt-0`, which the stylesheet places after `p-6`, so a `CardContent` (or
+  `CardFooter`) without a header above it lost its top padding whatever the caller wrote. `cn()`
+  now removes earlier `px/py/pt/pr/pb/pl-*` for a later `p-*`, `pl/pr-*` for `px-*`, `pt/pb-*` for
+  `py-*`, the same for margins, `gap-x/y-*` for `gap-*` and one-side border widths for `border-*`,
+  under the same `sm:`/`hover:` prefix only, as tailwind-merge does. `StatTile` gets the 16 px top
+  padding its `p-4` asked for, and `NativeSelect` now places its chevron room (`pr-8`) after its
+  size padding so it keeps it.
+- **`SelectSeparator` exists (Chatur TR-028).** The reference listed it among Select's parts, but
+  `TrBlazeUI.Components.Select` had none, so it failed to compile (RZ10012). It draws the same line
+  as `DropdownMenuSeparator` and is not an option.
 
 ### ⚠ Behaviour changes to review before upgrading
 
@@ -37,11 +63,21 @@ test `tests/verify/req-ui-084.spec.ts`, harness `/verify-astrolyfe`.
   script, or pointed a test at it must change that: select the button instead, or give the
   wrapper an id of its own (put the Combobox in your own `<div id="…">`). A `<Label For="pick">`
   now works, which it could not on a `<div>`.
+- **A whole-box padding, margin, gap or border class now wins over the per-side ones before it.**
+  `<CardHeader/>` followed by `<CardContent Class="p-4">` used to keep the default `pt-0` (top 0); it
+  is now 16 px on every side. Write `p-4 pt-0` to keep the old look. The same applies to any
+  component whose default has a per-side class and whose `Class` you give a whole-box one: yours
+  wins, as you wrote it. Found in the library's own components: `StatTile` (now 16 px at the top)
+  and `RichTextEditor`'s toolbar buttons (now the `p-0` they asked for).
 
 ### Documentation
 
 - `TrBlazeUI-AI-Reference.md`: `FileUpload.DropzoneContent` with an example (AstroLyfe TR-019), the
   `Combobox.Id` row, and the `SelectItem` `Text` rule.
+- `TrBlazeUI-AI-Reference.md`: the AlertDialog example puts a `Button` inside `AlertDialogCancel` and
+  `AlertDialogAction` (with plain text the default `AsChild` draws plain text, Chatur TR-028);
+  `SelectSeparator`; the card padding rule (TechieBlog TR-078); a "Next release" row in "Which
+  version added what".
 
 ### Not changed
 
@@ -49,6 +85,15 @@ test `tests/verify/req-ui-084.spec.ts`, harness `/verify-astrolyfe`.
   dialog and keeps its choice. Now held by a test for the row it never had.
 - **Sevak TR-047** (2.2.4), **TR-048** (2.2.2) and **TR-050** (2.2.6) are in the code; their
   tests pass.
+- **Chatur TR-025, TR-026 and TR-027** were fixed in the release of 19 November; Chatur's report
+  of 27 November was made on the release before it. Their tests (`req-ui-076`, `req-ui-074`,
+  `req-ui-072`) pass.
+- **Chatur TR-029 (a read-only Markdown view)** is a new component, not a fault; it waits for the
+  owner's decision (`docs/TrBlazeUI-Decision-Request.md`).
+- **Sevak's Senders crash** (`MatchTriggerWidth="false"` on the release before the current one):
+  that release's styled `SelectContent` had no such parameter, so the text "false" reached the
+  primitive's `bool` and setting it threw. The current code declares it; REQ-UI-095 shows the
+  Senders picker opening and choosing, and the old shape failing with Sevak's message.
 - **TrStudio TR-015** is in 2.2.6 (`matchMedia`); the test passes in Chromium and the Mac
   WKWebView check is left to TrStudio. **TrStudio TR-016** does not reproduce here: `Badge` builds
   its classes on every render and the test passes.
