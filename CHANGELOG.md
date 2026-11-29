@@ -32,17 +32,21 @@ Also answers Chatur TR-025 to TR-030, TechieBlog TR-078 and Sevak's Senders cras
   context (`PopoverContext.CustomTriggerId`), so click-outside still recognises the trigger.
   **Behaviour change:** an `Id` set on a `Combobox` used to land on the wrapper; it now lands on the
   button.
-- **Icons in a precompiled Mac Catalyst or iOS app (Chatur TR-030).** A Release Mac Catalyst build
-  (Mono AOT, no interpreter) stopped rendering at its first `LucideIcon` with nothing logged. The
-  icon tables of all three sets were generated C# dictionary initialisers, one static constructor
-  of 30 KB of IL for Lucide and 21 KB for Heroicons, and each icon ran two `Regex.Replace` calls on
-  every draw. The tables are now tab-separated files embedded in each assembly and read once
-  (`Data/*.tsv`, written by the packages' generator scripts), and the colour attributes are removed
-  by plain string code, cached per icon. The data is byte for byte what it was (every name, alias and
-  SVG body compared), and the new stripping matches the old regular expressions on every icon. The
-  Mono full-AOT compiler builds all three assemblies. Not proven on a Mac: this machine has none,
-  and the old assembly also compiled under full AOT here, so Chatur's next Mac Release run is the
-  proof.
+- **The icon tables are embedded data (first made for Chatur TR-030, which they did not cause).**
+  The icon tables of all three sets were generated C# dictionary initialisers, one static
+  constructor of 30 KB of IL for Lucide and 21 KB for Heroicons, and each icon ran two
+  `Regex.Replace` calls on every draw. The tables are now tab-separated files embedded in each
+  assembly and read once (`Data/*.tsv`, written by the packages' generator scripts), and the colour
+  attributes are removed by plain string code, cached per icon. The data is byte for byte what it
+  was (every name, alias and SVG body compared), and the new stripping matches the old regular
+  expressions on every icon. Each icon assembly is about half the size. **This did not fix TR-030
+  and was never its cause:** on a Mac (29 Nov 2026) a precompiled Mac Catalyst app draws the icons
+  with the old tables and with the new ones. The stall belongs to the app: a library that makes
+  code at run time (Dapper, in Chatur's start-up read) cannot do so in a precompiled app without
+  an interpreter, and Blazor's web view drops the first screen without logging the exception. The
+  AI reference (§1, "A Mac Catalyst or iOS app") now gives apps the setting,
+  `<MtouchInterpreter>-all</MtouchInterpreter>`, with its measured cost. `tests/mac-aot/run.sh` is
+  the Mac check.
 - **A whole-box class replaces the per-side classes before it (TechieBlog TR-078).** `cn("p-6 pt-0",
   "p-6")` kept the default `pt-0`, which the stylesheet places after `p-6`, so a `CardContent` (or
   `CardFooter`) without a header above it lost its top padding whatever the caller wrote. `cn()`

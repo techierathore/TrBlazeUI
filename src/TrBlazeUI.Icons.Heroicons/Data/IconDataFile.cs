@@ -8,8 +8,9 @@ namespace TrBlazeUI.Icons.Heroicons.Data;
 /// </summary>
 /// <remarks>
 /// The tables used to be generated C# dictionary initialisers: one static constructor with about
-/// 1,900 entries. A precompiled (Mono AOT) Mac Catalyst app stopped rendering at the first
-/// <c>LucideIcon</c> and ran with the interpreter (Chatur TR-030). The data now lives in an
+/// 1,900 entries. They were moved out on 28 Nov 2026 as the suspected cause of
+/// Chatur TR-030. The Mac run of 29 Nov 2026 showed that it was not the cause: a precompiled
+/// (Mono AOT) Mac Catalyst app draws the icons with either form (<c>tests/mac-aot</c>). The data now lives in an
 /// embedded resource read once, so no method in the assembly is large, and the per-render work
 /// is plain string code. <c>tests/verify/tools/IconDataCheck</c> holds the line.
 /// </remarks>

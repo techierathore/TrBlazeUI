@@ -1,6 +1,6 @@
 ---
 project: TrBlazeUI
-last_updated: 2026-11-28
+last_updated: 2026-11-29
 current_phase: Release — handoff done, 103 of 103 verified
 last_verified_build: PASS
 last_verified_date: 2026-11-28
@@ -10,7 +10,7 @@ last_verified_date: 2026-11-28
 
 ## Where I am
 
-103 rows Verified. REQ-UI-092 to REQ-UI-095 (Chatur TR-030 icons, TechieBlog TR-078 card padding, Chatur TR-028 SelectSeparator, Sevak Senders) join REQ-UI-084 to REQ-UI-087 in [Unreleased], with the class-merge behaviour change in the guides. Full browser suite 2026-11-28: 154 of 155 passed; the one failure was this run's own harness, moved, and then passed. Build 0 warnings. One decision waits: docs/TrBlazeUI-Decision-Request.md.
+103 rows Verified. REQ-UI-092 to REQ-UI-095 join REQ-UI-084 to REQ-UI-087 in [Unreleased]. Full browser suite 2026-11-28: 154 of 155 passed, the one failure its own harness. Build 0 warnings. 2026-11-29, on the Mac: Chatur TR-030 is the app's own Dapper read in a precompiled build, not the icons; no library code changed, the AI reference tells apps what to set, `tests/mac-aot` is the Mac check. One decision waits: docs/TrBlazeUI-Decision-Request.md.
 
 ## Next command to run
 
@@ -38,7 +38,8 @@ Why: every row in this phase's scope is terminal and the shipped documents were 
 
 ## Known blockers
 
-- Chatur TR-030: fixed from its most likely cause, not proven; no Mac here. Chatur's next Mac Release run is the proof.
+- Chatur TR-030: not a library fault (`tests/mac-aot`, 2026-11-29). Chatur sets `MtouchInterpreter`; its own Mac run is still to do.
+- `tests/mac-aot/run.sh` opens a window; 51 demo pages and its `all` scenario were not run (window tests stopped 29 Nov).
 - Replies go only in this repository's `docs/` copies (owner's rule of 2026-11-19).
 - TrStudio TR-016 needs the rendered class from TrStudio's Mac web view.
 - REQ-UI-021, REQ-UI-028 and REQ-UI-063 can fail under load or two workers; each passes alone.

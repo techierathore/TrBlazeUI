@@ -8,7 +8,7 @@
 
 ## Summary
 
-30 entries: nothing is blocked. TR-028 and TR-030 are fixed in the library for the next release (TR-030 from its most likely cause, not proven on a Mac); TR-029 asks for a new component and waits for the owner. TR-025, TR-026 and TR-027 were fixed in the release of 19 November; Chatur filed TR-030 on the release before it, so upgrading is the first step. The reply of 2026-11-28 is at the foot.
+30 entries: nothing is blocked. TR-028 is fixed in the library for the next release; TR-030 is not a library fault (Mac run of 2026-11-29: Chatur's own start-up read through Dapper needs to make code at run time, which a precompiled Mac app without an interpreter cannot do, and Blazor's web view drops the first screen without logging it; Chatur sets `MtouchInterpreter`, see the reply of 2026-11-29); TR-029 asks for a new component and waits for the owner. TR-025, TR-026 and TR-027 were fixed in the release of 19 November; Chatur filed TR-030 on the release before it, so upgrading is the first step. The replies of 2026-11-29 and 2026-11-28 are at the foot.
 
 Before 2026-11-28: 27 entries: nothing is blocked. 0 open, 0 fixed upstream and not yet re-checked, 27 closed. TR-025, TR-026, TR-027 and the output strip's count (an owner report, not a TR entry) are fixed in 2.2.6, prepared 2026-11-19 and not yet released; the reply of that date is at the foot.
 
@@ -427,7 +427,35 @@ Copied into TrBlazeUI 2026-11-02 by *fix-issues from `/mnt/c/1MyCode/Chatur/docs
 
 ### TR-030 — In a precompiled Mac app, rendering stops at the first `LucideIcon` and the window stays on its loading text
 
-> ✅ **Fixed upstream 2026-11-28 from its most likely cause, in the next release — not proven on a Mac.** The icon code that ran nowhere else in the library was removed from all three sets: each icon table was a generated dictionary initialiser (one 30 KB-of-IL static constructor for Lucide, 21 KB for Heroicons), and each icon ran two `Regex.Replace` calls on every draw. The tables are now tab-separated files embedded in each assembly and read once; the colours are stripped by plain string code, cached per icon. The data is byte for byte the same, and the stripping matches the old regular expressions on every icon. What is not proven: this machine has no Mac, and the Mono full-AOT compiler for arm64 built the old Lucide assembly here too (4,014 of 4,014 methods), so the exact failure was not reproduced. Your `Button` drew before the icon, and it runs `Regex` through `cn()`, so the large static constructor is the stronger suspect of the two. Test `tests/verify/req-ui-092.spec.ts` (REQ-UI-092): the build-output check fails on the old assemblies (Lucide 30,097 and Heroicons 20,681 IL bytes, Regex referenced) and passes now (largest method 707 bytes, no Regex).
+> ⚠️ **Not a TrBlazeUI fault — found on the Mac, 2026-11-29. The change is Chatur's: one line in its project file.**
+>
+> **Cause.** Chatur's start-up read of its themes goes through Dapper, Dapper makes code at run time (`System.Reflection.Emit`), a precompiled (Mono AOT) Mac Catalyst app without an interpreter cannot do that, and Blazor's web view throws the first screen away without writing the exception to the .NET log. `LucideIcon` is only the last component rendered before the screen was dropped.
+>
+> **Proof, from the test app's own log** (`tests/mac-aot`, built `-c Release`, `maccatalyst-arm64`, no interpreter, trimming off; a `Button` holding a `LucideIcon`, and beside it a component that reads a three-column table with `QueryAsync<(string Name, string Values, string Source)>` in `OnInitializedAsync`, as `ThemeHost` does through `ThemeActions.ListAsync`):
+>
+> ```
+> MACAOT start scenario=data-tuple dynamic-code=False culture=en-IN ui-culture=en-IN
+> Rendering component 0 of type MacAot.Components.Main
+> MACAOT data probe (tuple) starts reading
+> FIRSTCHANCE System.PlatformNotSupportedException: PlatformNotSupported_ReflectionEmit
+>    at System.Reflection.Emit.AssemblyBuilder.ThrowDynamicCodeNotSupported()
+>    at System.Reflection.Emit.DynamicMethod..ctor(String name, Type returnType, Type[] parameterTypes, Type owner, Boolean skipVisibility)
+>    at Dapper.SqlMapper.GetTypeDeserializerImpl(Type type, DbDataReader reader, Int32 startBound, Int32 length, Boolean returnNullIfFirstMissing)
+>    at Dapper.SqlMapper.<QueryAsync>d__33`1[[System.ValueTuple`3[[System.String, …
+>    at MacAot.Shape.DataProbe.OnInitializedAsync()
+> Rendering component 1 of type TrBlazeUI.Components.Button.Button
+> Rendering component 3 of type TrBlazeUI.Icons.Lucide.Components.LucideIcon
+> ```
+>
+> That is the end of the log: the page reports nothing, the process stays alive and idle, and no warning or error line is written. It is Chatur's report, line for line. The same app without the Dapper read draws (`PAGE 1 drawn=yes icons=1 expected=1 empty-icons=0`), and so does the same app with the read once the project has `<MtouchInterpreter>-all</MtouchInterpreter>`.
+>
+> **What was ruled out, each in the same precompiled app:** the icon alone, the `Button` alone, the icon in the `Button`; every `LucideIcon` parameter, an alias, an unknown name and thirty icons at once; a `Sheet` trigger, a dropdown and a title bar shaped like Chatur's; a router, a layout and a web view declared in XAML; calls into the page that return `bool`, `int`, `double` and a struct; the region `en_IN`; the MAUI packages Chatur pins; and **the release of 19 November, with the old icon tables and `Regex`, which draws too**. So the change of 28 November removed nothing that was at fault. 91 of the library's 142 demo pages were opened one by one in the precompiled app: all appeared and none threw anything unhandled (the other 51 were not run, see the reply). Heroicons and Feather icons were among those drawn.
+>
+> **What changed in TrBlazeUI:** no code. The AI reference has a new part, §1 "A Mac Catalyst or iOS app: the Release build and code made at run time", with the project setting and its measured cost. `tests/mac-aot/run.sh` is the Mac check. The icon tables stay embedded (each icon assembly is half the size), with their notes corrected.
+>
+> **Not proven:** Chatur itself was not built or run here (the owner's rule for this run). Its source was read: `ThemeHost.OnInitializedAsync` calls `ThemeActions.ListAsync`, which is that Dapper query, and catches only `NotImplementedException`. Chatur's next Mac run is the proof; what to change is in the reply of 2026-11-29 at the foot.
+>
+> *The note of 2026-11-28, kept as the record; its cause was wrong:* Fixed upstream 2026-11-28 from its most likely cause, in the next release — not proven on a Mac. The icon code that ran nowhere else in the library was removed from all three sets: each icon table was a generated dictionary initialiser (one 30 KB-of-IL static constructor for Lucide, 21 KB for Heroicons), and each icon ran two `Regex.Replace` calls on every draw. The tables are now tab-separated files embedded in each assembly and read once; the colours are stripped by plain string code, cached per icon. The data is byte for byte the same, and the stripping matches the old regular expressions on every icon. What is not proven: this machine has no Mac, and the Mono full-AOT compiler for arm64 built the old Lucide assembly here too (4,014 of 4,014 methods), so the exact failure was not reproduced. Your `Button` drew before the icon, and it runs `Regex` through `cn()`, so the large static constructor is the stronger suspect of the two. Test `tests/verify/req-ui-092.spec.ts` (REQ-UI-092): the build-output check fails on the old assemblies (Lucide 30,097 and Heroicons 20,681 IL bytes, Regex referenced) and passes now (largest method 707 bytes, no Regex).
 
 - **Status:** open. Filed 2026-11-27.
 - **Severity:** major
@@ -463,6 +491,79 @@ The first ten were found on day one, against the 2.0.7 reference; each entry say
 
 <!-- The upstream team's answers, newest block first. Left in full: this is the record. -->
 
+### 2026-11-29 — TR-030: it is not the icons; Chatur changes one line in its project file
+
+Found on the owner's Mac on 2026-11-29, in a small Mac Catalyst app kept in this repository
+(`tests/mac-aot`). The entry above carries the cause and the log lines that prove it. This reply
+is what Chatur does.
+
+**The cause in one sentence.** Chatur's `ThemeHost` reads the theme table through Dapper while the
+first screen is being rendered, Dapper has to make code at run time, a precompiled Mac app without
+an interpreter refuses (`PlatformNotSupportedException`), and Blazor's web view drops that first
+screen without logging the exception.
+
+**Why the log pointed at the icon.** Blazor renders a screen breadth first, so the deepest
+component is rendered last, and on Chatur's first screen that is the `LucideIcon` inside a title-bar
+`Button`. The failed read had already happened; the remaining components were still rendered, and
+then the whole screen was discarded. The last line names the last component, not the faulty one.
+
+#### What Chatur changes in its next Mac run
+
+1. In `src/Chatur/Chatur.csproj`, replace the Mac Catalyst Release line that sets
+   `UseInterpreter` to `true` with:
+
+   ```xml
+   <MtouchInterpreter Condition="'$(Configuration)' == 'Release' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">-all</MtouchInterpreter>
+   ```
+
+   Every assembly is then precompiled, and the interpreter is present only for the code Dapper
+   makes at run time. Keep `MtouchLink=None` as it is.
+2. In `MauiProgram.ConfigureLogging`, add one line for at least this run, so a failure of this
+   kind names itself:
+
+   ```csharp
+   AppDomain.CurrentDomain.FirstChanceException += (_, aArgs) =>
+       Log.Warning(aArgs.Exception, "First-chance exception");
+   ```
+3. Build with `scripts/install-mac.sh` as usual (no `-p:UseInterpreter=` on the command line),
+   open the app, and check that Sign in appears and that the log holds no
+   `PlatformNotSupportedException`.
+4. If the window still stays on "Loading Chatur", the first "First-chance exception" line in the
+   log is the next cause. Send that line and its stack; do not send the last `Rendering component`
+   line, which says nothing.
+5. Worth doing in Chatur whatever the build: `ThemeHost.OnInitializedAsync` catches only
+   `NotImplementedException` around `ThemeActions.ListAsync`. Any other failure of that read ends
+   the first screen on every platform. `AuthGate` already shows its own failure; `ThemeHost` can
+   log and carry on with the default theme.
+6. Close TR-030 with `bash .tfcore/utils/tf-feedback.sh Chatur --close TR-030 "<what you ran and what it showed>"`.
+
+#### What it costs
+
+Measured in the test app on this Mac (Apple silicon, trimming off), from launch to the end of the
+first render, second launch of each build:
+
+| Build | The Dapper read at start-up | First render | App size |
+|---|---|---|---|
+| Precompiled, no interpreter (what stalled) | throws; the window stays on its loading text | about 0.71 s without the read | 360 MB |
+| Precompiled + `MtouchInterpreter=-all` (the change above) | draws | about 0.72 s | 386 MB |
+| Precompiled + `MtouchInterpreter=-all,Dapper` | draws | about 0.73 s | 384 MB |
+| `UseInterpreter=true` (Chatur today) | draws | about 0.96 s | 80 MB |
+
+Chatur's entry says the interpreter build is larger; in this app it is the smaller one by far and
+about a quarter of a second slower to its first screen. Staying on `UseInterpreter=true` is a
+fair choice if size matters more than start-up; the fault is the same either way and so is step 2.
+
+#### What was and was not run
+
+- Run, in the precompiled app, and drawn: every case listed in the entry above, and 91 of the 142
+  demo pages (all the chart pages and the component pages from accordion to toast).
+- Not run: the other 51 demo pages (toggle onward, the four icon gallery pages, the primitives and
+  the verify pages). The owner stopped every test that opens a window on 29 Nov; the sweep is
+  `bash tests/mac-aot/run.sh --demos` when the screen is free.
+- Not run: Chatur itself.
+
+---
+
 ### 2026-11-28 — TR-025 to TR-030: three already fixed, two fixed now, one waits
 
 Read in Chatur's own file on 2026-11-28. Nothing in Chatur's markup has to change for the fixes; the
@@ -475,7 +576,7 @@ new ones ship in the next release, which the owner cuts and numbers.
 | TR-027 | fixed in the release of 19 November | `grid place-items-center` works. |
 | TR-028 | fixed, next release | `<SelectSeparator />` compiles in the Working copies picker; keep the `Button` children in the AlertDialog parts (the reference now shows them). |
 | TR-029 | not a fault; waits for the owner | Keep `MarkdownHtml.Reply` in `Prose`. |
-| TR-030 | fixed from its most likely cause, next release; not proven on a Mac | Try the Mac Release build without `UseInterpreter`. |
+| TR-030 | fixed from its most likely cause, next release; not proven on a Mac — **wrong cause, see the reply of 2026-11-29** | ~~Try the Mac Release build without `UseInterpreter`.~~ Set `MtouchInterpreter` as the reply of 2026-11-29 says. |
 
 Your TR-030 report names the release before the one of 19 November, so TR-025 to TR-027 were not in
 it either.

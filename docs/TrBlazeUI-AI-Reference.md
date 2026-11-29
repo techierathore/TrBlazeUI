@@ -416,6 +416,53 @@ other library.
 beats every rule in `trblazeui.css`, which is all in cascade layers. Put it in the
 `trblazeui-host` layer — see "CSS Imports" below.
 
+### A Mac Catalyst or iOS app: the Release build and code made at run time
+
+A Release build for Mac Catalyst or iOS is precompiled (Mono AOT) and, unless the project says
+otherwise, has no interpreter. A precompiled app cannot make code at run time
+(`System.Reflection.Emit`). A library that does so throws
+`PlatformNotSupportedException` at its first such call. **Dapper does**, on the first query that
+maps rows to a class or to a group of values. TrBlazeUI does not: its components, the three icon sets included,
+were drawn in a precompiled Mac Catalyst app with nothing thrown (`tests/mac-aot`, 29 Nov 2026).
+
+What you see when it happens is misleading. This was Chatur TR-030, answered upstream on 2026-11-29 as not a library fault; `bash tests/mac-aot/run.sh` re-checks it on a Mac. If the exception leaves a component's
+`OnInitializedAsync` or `OnParametersSet` during the first render, Blazor's web view sends it to the
+page's console only. Nothing is written to the .NET log, the first screen is thrown away, and the
+window stays on the host page's loading text. With `Microsoft.AspNetCore.Components` logged at
+Debug, the last line is `Rendering component N of type …` for the deepest component of the screen,
+which is usually an icon. The icon is not the cause; it is only the last thing rendered before the
+screen was dropped.
+
+**Put this in the app's project**, so every assembly stays precompiled and the interpreter is
+present only for code made at run time:
+
+```xml
+<PropertyGroup Condition="'$(Configuration)' == 'Release' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">
+  <MtouchInterpreter>-all</MtouchInterpreter>
+</PropertyGroup>
+```
+
+Do not set `UseInterpreter=true` for this: it interprets the whole app. Measured on one Apple
+silicon Mac with trimming off (`MtouchLink=None`), same app, same screen, time from launch to the
+end of the first render:
+
+| Build | A Dapper read at start-up | First render | App size |
+|---|---|---|---|
+| Precompiled, no interpreter (the Release default) | stalls on the loading text | about 0.71 s (without the read) | 360 MB |
+| Precompiled + `MtouchInterpreter=-all` | draws | about 0.72 s | 386 MB |
+| Precompiled + `MtouchInterpreter=-all,Dapper` (Dapper itself interpreted) | draws | about 0.73 s | 384 MB |
+| `UseInterpreter=true` (everything interpreted) | draws | about 0.96 s | 80 MB |
+
+**And make the failure visible**, because the web view will not. In `MauiProgram`, before the app
+is built:
+
+```csharp
+AppDomain.CurrentDomain.FirstChanceException += (_, aArgs) =>
+    yourLogger.LogWarning(aArgs.Exception, "First-chance exception");
+```
+
+With that line the stalled build names its own cause in the first second.
+
 ### App.razor / MainLayout.razor Setup
 
 ```razor
@@ -4173,7 +4220,7 @@ source* — see the next heading — and only rarely *wait for it to be built*.
 
 | Version | Released | Component namespaces | What it added |
 |---|---|---|---|
-| **Next release** (not yet cut) | — | 87 | `SelectSeparator` (Chatur TR-028); the Lucide, Heroicons and Feather icon tables are embedded data read once and the icons strip colours without `Regex`, so a precompiled (Mono AOT) Mac Catalyst or iOS app renders them (Chatur TR-030); `cn()` lets a whole-box `p-*`, `m-*`, `gap-*` or `border-*` replace the per-side classes before it, so `<CardContent Class="p-6">` and `<CardFooter Class="p-6">` get their top padding (TechieBlog TR-078) |
+| **Next release** (not yet cut) | — | 87 | `SelectSeparator` (Chatur TR-028); the Lucide, Heroicons and Feather icon tables are embedded data read once and the icons strip colours without `Regex` (each icon assembly is half the size; this was not the cause of Chatur TR-030, see §1 "A Mac Catalyst or iOS app"); `cn()` lets a whole-box `p-*`, `m-*`, `gap-*` or `border-*` replace the per-side classes before it, so `<CardContent Class="p-6">` and `<CardFooter Class="p-6">` get their top padding (TechieBlog TR-078) |
 | **After 2.2.4** | — | 87 | Removing a component whose JavaScript side is already gone no longer ends the session ("JS object instance with ID … does not exist" from `DisposeAsync`, e.g. after a WebView reload): `SidebarProvider`, `AnchorNav`, `ChatComposer`, `CodeEditor`, `FileUpload`, `NavList`, `ResponsiveNavProvider`, `RichTextEditor`, `ScrollArea`, `ToggleGroup`, `TreeView` (Sevak TR-049); `TrBlazeUI.Primitives.Utilities.JSTeardown` (`InvokeVoidAsync`, `ReleaseAsync`, `IsTeardownFault`) for an app's own `DisposeAsync` |
 | **After 2.2.2** | — | 87 | `CodeBlock.CopyLabel`, `CopyButtonAttributes` and `OnCopied` (`CodeBlockCopyResult`) (Sevak TR-047); the arrow keys reach a `MenubarSubTrigger` in its on-screen place, not after every plain item (Chatur TR-023); a submenu of `Menubar`, `DropdownMenu` or `ContextMenu` that fits neither side of the window is pulled back inside it instead of running off (Chatur TR-024); the demo hosts moved to ASP.NET Core 10.0.14 (10.0.13 carries GHSA-g27p-qf6j-c96c), and the Auto demo host calls `MapStaticAssets()` so `blazor.web.js` is served (see §1) |
 | **After 2.2.1** | — | 87 | A `Select` bound to a value no item carries no longer throws on re-render (TechieBlog TR-077); a focused `Input`/`SelectTrigger` draws its ring on the border (no `ring-offset-2`); a field right after a `Label` in a block container gets a 6px gap; menu items, sub-triggers and menu labels in `DropdownMenu`, `Menubar` and `ContextMenu` are 10px across (`px-2.5`) (Chatur TR-022) |

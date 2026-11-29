@@ -1,0 +1,26 @@
+@namespace MacAot.Shape
+@inject IJSRuntime Js
+
+@* Draws nothing. Like an app's theme component: it waits for something at start, then asks the
+   page a question after the first render. *@
+@code {
+    /// <inheritdoc />
+    protected override async Task OnInitializedAsync()
+    {
+        await Task.Delay(20);
+        RunLog.Write("MACAOT theme probe initialised");
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        var vModule = await Js.InvokeAsync<IJSObjectReference>("import", "./probe.js").ConfigureAwait(false);
+        var vIsDark = await vModule.InvokeAsync<bool>("isSystemDark").ConfigureAwait(false);
+        RunLog.Write($"MACAOT theme probe: the page says system dark is {vIsDark}");
+    }
+}

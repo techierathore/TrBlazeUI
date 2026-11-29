@@ -1,0 +1,18 @@
+@namespace MacAot.Shape
+@using Microsoft.AspNetCore.Components.Routing
+
+@* The root an app with pages has: a router, a layout, and the overlay and toast hosts beside it.
+   Used by the "router" and "xaml-router" scenarios. *@
+<Router AppAssembly="@typeof(Routes).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="routeData" DefaultLayout="typeof(StartLayout)" />
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <p id="notfound">Sorry, there's nothing here.</p>
+    </NotFound>
+</Router>
+
+<ToastProvider Position="ToastPosition.BottomRight" />
+<PortalHost />
+<ThemeProbe />

@@ -122,7 +122,7 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 | REQ-UI-085 | A Combobox Id lands on its trigger so a Label For reaches it (AstroLyfe TR-021) | Verified | 100% | 2026-11-21 verify: PASS — test `AstroLyfe TR-021 — Combobox Id reaches the trigger REQ-UI-08` | [d](#d-req-ui-085) |
 | REQ-UI-086 | A Select inside a modal Dialog opens and takes a choice (AstroLyfe TR-022) | Verified | 100% | 2026-11-21 verify: PASS — test `AstroLyfe TR-022 — a Select inside a modal Dialog opens REQ-` | [d](#d-req-ui-086) |
 | REQ-UI-087 | FileUpload DropzoneContent is drawn and listed in the AI reference (AstroLyfe TR-019) | Verified | 100% | 2026-11-21 verify: PASS — test `AstroLyfe TR-019 — FileUpload DropzoneContent is drawn and l` | [d](#d-req-ui-087) |
-| REQ-UI-092 | Icon tables are embedded data with no large method, so a precompiled Mac app renders icons (Chatur TR-030) | Verified | 100% | 2026-11-28 verify: PASS — test `Chatur TR-030 — icons render in a precompiled Mac app REQ-UI` | [d](#d-req-ui-092) |
+| REQ-UI-092 | Icon tables are embedded data with no large method, so a precompiled Mac app renders icons (Chatur TR-030) | Verified | 100% | 2026-11-29 [REQ-UI-092] Mac run (`tests/mac-aot/run.sh`, Release, precompiled, no interpreter): the page reports its icons drawn, with these tables and the old ones. Chatur TR-030 was the app's own Dapper read, not the icons; the AI reference tells apps what to set. Not run on the Mac: the browser suite, 51 demo pages. | [d](#d-req-ui-092) |
 | REQ-UI-093 | A whole-box padding replaces earlier per-side classes, so header-less CardContent keeps its top padding (TechieBlog TR-078) | Verified | 100% | 2026-11-28 verify: PASS — test `TechieBlog TR-078 — a card part keeps the caller's padding R` | [d](#d-req-ui-093) |
 | REQ-UI-094 | SelectSeparator exists and the AlertDialog example shows Button children (Chatur TR-028) | Verified | 100% | 2026-11-28 verify: PASS — test `Chatur TR-028 — SelectSeparator compiles and the AlertDialog` | [d](#d-req-ui-094) |
 | REQ-UI-095 | A Select with MatchTriggerWidth false opens and picks without error (Sevak Senders) | Verified | 100% | 2026-11-28 verify: PASS — test `Sevak Senders — a Select with MatchTriggerWidth="false" REQ-` | [d](#d-req-ui-095) |
@@ -635,4 +635,4 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 ## Icons
 
 - <a id="d-req-ui-092"></a> **REQ-UI-092** (extends BRD-33 icons) Icon tables are embedded data with no large method, so a precompiled Mac app renders icons (Chatur TR-030)
-  - *Acceptance:* When the icon assemblies are built, then no method exceeds 8 KB of IL, none uses Regex, and /verify-nov28 draws every set
+  - *Acceptance:* When a developer opens the demo on /verify-nov28, then every icon set draws, and no built icon method exceeds 8 KB or uses Regex

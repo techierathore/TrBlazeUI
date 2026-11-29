@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TrBlazeUI MacAot</title>
+    <base href="/" />
+    <link rel="stylesheet" href="_content/TrBlazeUI.Components/trblazeui.css" />
+</head>
+<body>
+    <div id="app">Loading MacAot</div>
+    <script src="_framework/blazor.webview.js" autostart="false"></script>
+    <script>
+        // The page reports what it really holds, once a second, so the proof is read from the
+        // page and not from a picture. It keeps reporting when rendering has stalled.
+        // Script errors of the page go to the app's log as well: a render batch the page cannot
+        // apply fails here, in the page, and .NET logs nothing about it.
+        const vErrors = [];
+        window.addEventListener('error', aEvent => vErrors.push('error: ' + aEvent.message));
+        window.addEventListener('unhandledrejection', aEvent => vErrors.push('rejection: ' + aEvent.reason));
+        const vConsoleError = console.error;
+        console.error = function () { vErrors.push('console.error: ' + Array.from(arguments).join(' ')); vConsoleError.apply(console, arguments); };
+        let vCount = 0;
+        const vTimer = setInterval(() => {
+            vCount++;
+            const vApp = document.getElementById('app');
+            const vIcons = Array.from(vApp.querySelectorAll('svg'));
+            const vDone = vApp.querySelector('#done');
+            const vExpected = vDone ? parseInt(vDone.getAttribute('data-expect-svg'), 10) : -1;
+            // Drawn: the screen reached its last element, and every icon it should hold is there
+            // with its drawing inside it.
+            const vDrawn = vDone !== null && vIcons.length >= vExpected && vIcons.every(aIcon => aIcon.children.length > 0);
+            // Shown: the loading text is gone and something was drawn in its place.
+            const vShown = vApp.children.length > 0 && vApp.textContent.indexOf('Loading MacAot') !== 0;
+            const vReport = 'drawn=' + (vDrawn ? 'yes' : 'no') + ' shown=' + (vShown ? 'yes' : 'no') +
+                ' icons=' + vIcons.length + ' expected=' + vExpected +
+                ' empty-icons=' + vIcons.filter(aIcon => aIcon.children.length === 0).length +
+                ' buttons=' + vApp.querySelectorAll('button').length +
+                ' html=' + vApp.innerHTML.replace(/\s+/g, ' ').slice(0, 400);
+            DotNet.invokeMethodAsync('MacAot', 'ReportPage', vCount, vReport).catch(() => { });
+            while (vErrors.length > 0) {
+                DotNet.invokeMethodAsync('MacAot', 'ReportPage', vCount, 'SCRIPT ' + String(vErrors.shift()).slice(0, 1500)).catch(() => { });
+            }
+            if (vCount >= 60) { clearInterval(vTimer); }
+        }, 1000);
+    </script>
+</body>
+</html>
