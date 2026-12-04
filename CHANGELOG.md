@@ -58,6 +58,17 @@ Also answers Chatur TR-025 to TR-030, TechieBlog TR-078 and Sevak's Senders cras
 - **`SelectSeparator` exists (Chatur TR-028).** The reference listed it among Select's parts, but
   `TrBlazeUI.Components.Select` had none, so it failed to compile (RZ10012). It draws the same line
   as `DropdownMenuSeparator` and is not an option.
+- **The repository builds with a newer .NET SDK (repository only; the packages are unchanged).**
+  `global.json` asked for SDK 10.0.100 with `rollForward: latestMinor`, which never moves to a new
+  major, so a machine where installing the .NET 11 SDK had removed the .NET 10 SDKs could not
+  build anything ("A compatible .NET SDK was not found"). It now rolls forward with `latestMajor`;
+  every project still targets `net10.0`, and CI still installs 10.0.x. Row REQ-FN-001.
+- **The demos' dark-mode Destructive text is readable again (demos only; the packages are
+  unchanged).** The demos' `theme.css` overrides the library's tokens and still held the palette
+  from before 2.1.0, so a dark-mode Destructive button or badge drew white text on red at
+  2.77 : 1. Its contrast tokens (`--muted-foreground`, `--accent`, `--destructive`,
+  `--destructive-foreground`, `--input`, `--ring`, `--sidebar-ring`) now match the library's.
+  Row REQ-UI-010; test `tests/verify/req-ui-010.spec.ts`.
 
 ### ⚠ Behaviour changes to review before upgrading
 

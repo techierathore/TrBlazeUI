@@ -116,7 +116,7 @@ The demo app exposes the whole library through a sidebar navigation. Walk these 
 - **Covers:** REQ-NFR-004 (BRD-40), REQ-UI-011
 
 ## Prerequisites
-- .NET 10 SDK
+- .NET 10 SDK or later (global.json rolls forward to a newer SDK)
 - A web browser
 - Node.js — only for the browser tests
 - Python 3 — only for `tools/token-contrast.py`

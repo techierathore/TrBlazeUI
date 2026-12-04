@@ -32,7 +32,7 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 | REQ-UI-007 | Toolbar component family | Done (pre-existing) | 100% | 2026-11-05 verify: not measured — no test named REQ-UI-007 ran | [view](#d-req-ui-007) |
 | REQ-UI-008 | Charts (6 types) | Verified | 100% | 2026-11-05 verify: PASS — test `Rows the fix cycle touched REQ-UI-008 each chart type still ` | [view](#d-req-ui-008) |
 | REQ-UI-009 | Icon libraries (Lucide/Heroicons/Feather) | Verified | 100% | 2026-11-05 verify: PASS — test `Standalone verifier scripts, one per row — part B REQ-UI-019` | [view](#d-req-ui-009) |
-| REQ-UI-010 | Theming & dark mode | Done (pre-existing) | 100% | 2026-11-05 verify: not measured — no test named REQ-UI-010 ran | [view](#d-req-ui-010) |
+| REQ-UI-010 | Theming & dark mode | Verified | 100% | 2026-12-04 verify: PASS — test `Theming & dark mode REQ-UI-010 dark mode toggles, restyles c` | [view](#d-req-ui-010) |
 | REQ-UI-011 | Demo apps (Server/WASM/Auto) + layout toggle | Done (pre-existing) | 100% | 2026-11-05 verify: not measured — no test named REQ-UI-011 ran | [view](#d-req-ui-011) |
 | REQ-UI-012 | Universal `CaptureUnmatchedValues` attribute splatting | Verified | 100% | 2026-11-05 verify: PASS — test `Standalone verifier scripts, one per row — part B REQ-UI-018` | [view](#d-req-ui-012) |
 | REQ-UI-013 | `ButtonIcon`/`AlertIcon` wrappers (RZ10012-free) | Done (pre-existing) | 100% | 2026-11-05 verify: not measured — no test named REQ-UI-013 ran | [view](#d-req-ui-013) |
@@ -42,7 +42,7 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 | REQ-UI-017 | TechieBlog consumer-feedback fixes (TR-001…TR-065): catalog-wide attribute splatting, accessibility corrections, Blazor Server text entry, full utility layer, contrast-validated tokens, 12 new components | Verified | 100% | 2026-11-05 verify: PASS — test `Chatur batch 2 — consumer-feedback fixes REQ-UI-017 Sortable` | [view](#d-req-ui-017) |
 | REQ-UI-018 | Resolve TechieBlog post-2.0.2 feedback (TR-068…TR-074 and related sub-findings) | Verified | 100% | 2026-11-05 verify: PASS — test `Standalone verifier scripts, one per row — part B REQ-UI-018` | [view](#d-req-ui-018) |
 | REQ-UI-019 | TfLens consumer-feedback fixes (TR-001…TR-027) | Verified | 100% | 2026-11-05 verify: PASS — test `Standalone verifier scripts, one per row — part B REQ-UI-019` | [view](#d-req-ui-019) |
-| REQ-FN-001 | .NET 8 → .NET 10 upgrade (all 10 projects) | Verified | 100% | 2026-11-05 verify: PASS — test `Functional requirements REQ-FN-001 every project targets net` | [view](#d-req-fn-001) |
+| REQ-FN-001 | .NET 8 → .NET 10 upgrade (all 10 projects) | Verified | 100% | 2026-12-04 verify: PASS — test `Functional requirements REQ-FN-001 every project targets net` | [view](#d-req-fn-001) |
 | REQ-FN-002 | Coding-standards enforcement (obj fields, file-scoped ns, ConfigureAwait) | Verified | 100% | 2026-11-05 verify: PASS — test `Functional requirements REQ-FN-002 the coding standards hold` | [view](#d-req-fn-002) |
 | REQ-FN-003 | XML documentation on public members | Verified | 100% | 2026-11-05 verify: PASS — test `Functional requirements REQ-FN-003 public members carry XML ` | [view](#d-req-fn-003) |
 | REQ-FN-004 | GitHub Packages CI/CD (publish-github-packages.yml + build.yml) | Verified | 100% | 2026-11-05 verify: PASS — test `Functional requirements REQ-FN-004 a published release puts ` | [view](#d-req-fn-004) |

@@ -1,16 +1,16 @@
 ---
 project: TrBlazeUI
-last_updated: 2026-11-29
+last_updated: 2026-12-04
 current_phase: Release — handoff done, 103 of 103 verified
 last_verified_build: PASS
-last_verified_date: 2026-11-28
+last_verified_date: 2026-12-04
 ---
 
 # TrBlazeUI — Status
 
 ## Where I am
 
-103 rows Verified. REQ-UI-092 to REQ-UI-095 join REQ-UI-084 to REQ-UI-087 in [Unreleased]. Full browser suite 2026-11-28: 154 of 155 passed, the one failure its own harness. Build 0 warnings. 2026-11-29, on the Mac: Chatur TR-030 is the app's own Dapper read in a precompiled build, not the icons; no library code changed, the AI reference tells apps what to set, `tests/mac-aot` is the Mac check. One decision waits: docs/TrBlazeUI-Decision-Request.md.
+103 rows Verified. 2026-12-04: the repo would not build on Windows because installing the .NET 11 SDK removed the .NET 10 SDKs; `global.json` now rolls forward to a newer major (REQ-FN-001). The demos' palette copy drew dark Destructive text at 2.77:1; its contrast tokens now match the library (REQ-UI-010). Server demo boots on Windows; 142 routes render. Both are in [Unreleased]; packages unchanged. One decision waits: docs/TrBlazeUI-Decision-Request.md.
 
 ## Next command to run
 
@@ -54,11 +54,11 @@ Last five passes; older passes live in `docs/metrics/gates.jsonl`.
 
 | Date | Phase | Result | Status table |
 |---|---|---|---|
-| 2026-11-05 | build-phase + handoff | 81/81 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
 | 2026-11-12 | verify REQ-UI-065, REQ-UI-066 | 83/83 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
 | 2026-11-13 | triage-and-fix + handoff | 84/84 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
 | 2026-11-19 | triage-and-fix + handoff | 95/95 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
 | 2026-11-28 | triage-and-fix + handoff | 103/103 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
+| 2026-12-04 | triage-and-fix + handoff | 103/103 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
 
 ## Library feedback summary
 
@@ -66,14 +66,13 @@ Last five passes; older passes live in `docs/metrics/gates.jsonl`.
 
 ## Standards compliance
 
-- Last check 2026-11-28: 0 findings in the 15 source files this run changed, see the checklist Remarks.
+- Last check 2026-12-04: 0 findings in the 4 files this run changed (global.json, theme.css, two tests), see the checklist Remarks.
 
 ## Deferred / future
 
 - Owner's call, not built: Chip, read-only InputOTP, Calendar day counts (MyDiary GLM-5.3); a read-only Markdown view (Chatur TR-029, in the Decision Request).
 - Register `ContextMenuSub` in its list as Menubar now does (TR-023 cause).
 - Submenu pull-back margin as a parameter.
-- Dark Destructive Button text 2.77:1 (seen again on /verify-nov28).
 - No test forces the portal-timeout inline fallback.
 - Framework `Virtualize` throws on dispose; not fixable here.
 - `tools/splat-audit`: report `ApexChart.Dispose` upstream.
