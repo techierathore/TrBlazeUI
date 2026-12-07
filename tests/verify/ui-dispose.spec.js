@@ -11,21 +11,22 @@
 // Run: SMOKE_URL=http://localhost:PORT node tests/verify/ui-dispose.spec.js
 //      APP_LOG=<the server log> is read from tests/.artifacts/verify/ when it is not given.
 //      ROUTES=/components/nav-list,/components/tree-view limits the run to those pages.
+const { setting } = require('./_settings');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
-const BASE = process.env.SMOKE_URL;
+const BASE = setting('SMOKE_URL');
 if (!BASE) { console.error('SMOKE_URL is not set'); process.exit(2); }
-const OUT = process.env.OUT_DIR || path.join(process.cwd(), 'tests', '.artifacts', 'dispose');
+const OUT = setting('OUT_DIR') || path.join(process.cwd(), 'tests', '.artifacts', 'dispose');
 fs.mkdirSync(OUT, { recursive: true });
-const WAIT_MS = Number(process.env.DISPOSE_WAIT_MS || 72000);
-const BATCH = Number(process.env.DISPOSE_BATCH || 62);
+const WAIT_MS = Number(setting('DISPOSE_WAIT_MS') || 72000);
+const BATCH = Number(setting('DISPOSE_BATCH') || 62);
 // Where every page is sent: a page whose own first render calls no script module.
 const AWAY = '/components/badge';
 
 const findAppLog = () => {
-  if (process.env.APP_LOG) return process.env.APP_LOG;
+  if (setting('APP_LOG')) return setting('APP_LOG');
   const vDir = path.join(process.cwd(), 'tests', '.artifacts', 'verify');
   const vKeyed = path.join(vDir, `app-${new URL(BASE).port}.log`);
   if (fs.existsSync(vKeyed)) return vKeyed;
@@ -158,7 +159,7 @@ function offenders(aTail) {
     fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(results, null, 1));
     process.exit(1);
   }
-  const routes = process.env.ROUTES ? process.env.ROUTES.split(',') : allRoutes();
+  const routes = setting('ROUTES') ? setting('ROUTES').split(',') : allRoutes();
   const start = fs.statSync(APP_LOG).size;
   const browser = await chromium.launch();
   const infos = [];

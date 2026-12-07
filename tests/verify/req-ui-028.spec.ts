@@ -5,6 +5,7 @@
 // row. The measurement lives in tests/verify/ui-dispose.spec.js (a plain-Playwright script that
 // drives every demo page and reads the server log); this file is the runner-visible form: it
 // runs that script once and asserts its checks.
+import { setting } from './_settings';
 import { test, expect } from '@playwright/test';
 import { execFileSync } from 'child_process';
 import * as fs from 'fs';
@@ -21,8 +22,7 @@ test.beforeAll(async () => {
   // Every batch of pages waits past the server's one-minute limit on an unanswered browser call.
   test.setTimeout(900000);
   try {
-    execFileSync('node', [path.join('tests', 'verify', 'ui-dispose.spec.js')], {
-      env: { ...process.env, SMOKE_URL: process.env.BASE_URL || 'http://localhost:5213', OUT_DIR: OUT },
+    execFileSync('node', [path.join('tests', 'verify', 'ui-dispose.spec.js'), `--OUT_DIR=${OUT}`, `--SMOKE_URL=${setting('BASE_URL') || 'http://localhost:5213'}`], {
       stdio: 'pipe',
       timeout: 880000,
     });

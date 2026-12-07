@@ -6,6 +6,7 @@
 // row. The measurements live in tests/verify/ui-chatur-3.spec.js (a plain-Playwright script, 1280
 // and 390, screenshots under tests/.artifacts/chatur-3/); this file is the runner-visible form: it
 // runs that script once and asserts its checks, which are tagged with the row each one grades.
+import { setting } from './_settings';
 import { test, expect } from '@playwright/test';
 import { execFileSync } from 'child_process';
 import * as fs from 'fs';
@@ -22,8 +23,7 @@ test.beforeAll(async () => {
   // The TR-013 check waits past the server's one-minute limit on an unanswered browser call.
   test.setTimeout(600000);
   try {
-    execFileSync('node', [path.join('tests', 'verify', 'ui-chatur-3.spec.js')], {
-      env: { ...process.env, SMOKE_URL: process.env.BASE_URL || 'http://localhost:5213', OUT_DIR: OUT },
+    execFileSync('node', [path.join('tests', 'verify', 'ui-chatur-3.spec.js'), `--OUT_DIR=${OUT}`, `--SMOKE_URL=${setting('BASE_URL') || 'http://localhost:5213'}`], {
       stdio: 'pipe',
       timeout: 590000,
     });

@@ -1,13 +1,14 @@
 // Chatur consumer-feedback batch 2 (docs/Chatur-TrBlazeUI-Feedback.md, filed 2026-09-21).
 // Covers REQ-UI-005, REQ-UI-006, REQ-UI-017, REQ-UI-022, REQ-UI-023, REQ-UI-024, REQ-UI-025.
 // Run: SMOKE_URL=http://localhost:PORT node tests/verify/ui-chatur-2.spec.js
+const { setting } = require('./_settings');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
-const BASE = process.env.SMOKE_URL;
+const BASE = setting('SMOKE_URL');
 if (!BASE) { console.error('SMOKE_URL is not set'); process.exit(2); }
-const OUT = process.env.OUT_DIR || path.join(process.cwd(), 'tests', '.artifacts', 'chatur-2');
+const OUT = setting('OUT_DIR') || path.join(process.cwd(), 'tests', '.artifacts', 'chatur-2');
 fs.mkdirSync(OUT, { recursive: true });
 
 // Every check is tagged with the checklist row it grades, so tf-verify-tests.sh can map the

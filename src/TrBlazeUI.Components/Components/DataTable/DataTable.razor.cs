@@ -428,11 +428,31 @@ public partial class DataTable<TData> : ComponentBase where TData : class
     public EventCallback<IReadOnlyCollection<TData>> SelectedItemsChanged { get; set; }
 
     /// <summary>
-    /// Event callback invoked when sorting changes.
-    /// Use for custom sorting logic (hybrid mode).
+    /// Event callback invoked when the user clicks a sortable header, with the column's id and the
+    /// new direction (<see cref="SortDirection.None"/> on the third click).
     /// </summary>
+    /// <remarks>
+    /// Set <see cref="ManualSorting"/> as well when the handler does the sorting itself.
+    /// </remarks>
     [Parameter]
     public EventCallback<(string ColumnId, SortDirection Direction)> OnSort { get; set; }
+
+    /// <summary>
+    /// Gets or sets whether the caller sorts the rows. Default is false.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// For a page that gives the grid one page of a longer list and draws its own pager. When true
+    /// the headers still cycle, show their arrow and raise <see cref="OnSort"/>, and the grid draws
+    /// <see cref="Data"/> in exactly the order given.
+    /// </para>
+    /// <para>
+    /// Without it the grid sorts what it was given again by the column's own value, which undoes an
+    /// order only the caller knows (a rank behind a word, a database collation).
+    /// </para>
+    /// </remarks>
+    [Parameter]
+    public bool ManualSorting { get; set; }
 
     /// <summary>
     /// Event callback invoked when the global search value changes.
@@ -733,7 +753,7 @@ public partial class DataTable<TData> : ComponentBase where TData : class
     /// </summary>
     private IEnumerable<TData> ApplySorting(IEnumerable<TData> data)
     {
-        if (objTableState.Sorting.Direction == SortDirection.None)
+        if (ManualSorting || objTableState.Sorting.Direction == SortDirection.None)
         {
             return data;
         }

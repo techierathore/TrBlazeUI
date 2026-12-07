@@ -1,3 +1,5 @@
+import { pageZoom } from './positioning.js';
+
 /**
  * Match content width to trigger width
  * @param {HTMLElement} triggerElement - The trigger element
@@ -13,7 +15,7 @@ export function matchTriggerWidth(triggerElement, contentElement) {
     function updateWidth() {
         const triggerRect = triggerElement.getBoundingClientRect();
         // Set width with !important using setProperty to override any class-based width
-        contentElement.style.setProperty('width', triggerRect.width + 'px', 'important');
+        contentElement.style.setProperty('width', (triggerRect.width / pageZoom()) + 'px', 'important');
     }
 
     // Apply width immediately

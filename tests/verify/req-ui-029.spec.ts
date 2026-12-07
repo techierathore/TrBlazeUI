@@ -5,9 +5,10 @@
 // row. Unlike the batch-3 specs this one measures in-process: it needs only the Switch demo page
 // (/components/switch) and the data-testid anchors of its "Outlined" section. Base URL handling
 // matches the other specs: BASE_URL, else the demo's default http://localhost:5213.
+import { setting } from './_settings';
 import { test, expect, Page } from '@playwright/test';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 
 type Border = { style: string; color: string; width: string };
 

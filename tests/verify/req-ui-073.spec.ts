@@ -8,9 +8,10 @@
 // The panel is fed the way Chatur's OutputStrip feeds it: one List<LogLine>, appended to and
 // re-rendered line by line. The title starts with the checklist row id (tf-verify-tests.sh).
 // Page: /verify-chatur-log-count. Base URL: BASE_URL, else the demo's default http://localhost:5213.
+import { setting } from './_settings';
 import { test, expect, Page } from '@playwright/test';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 
 // The lines on screen and the count the panel states, read in one go so they come from one paint.
 async function snapshot(aPage: Page): Promise<{ shown: number; stated: string }> {

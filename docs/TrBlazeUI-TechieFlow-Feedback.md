@@ -4,15 +4,13 @@
 |---|---|
 | App | TrBlazeUI |
 | Upstream | TechieFlow |
-| Updated | 2026-10-18 |
+| Updated | 2026-12-07 |
 
 ## Summary
 
-6 entries: 0 blockers, 2 majors (TF-001 and TF-005 closed), 4 minors (TF-002, TF-003, TF-004 closed; TF-006 fixed upstream), 0 nice-to-haves. 0 blocking now, 0 open, 1 fixed upstream and waiting (TF-006, fixed 2026-10-18, ships in TechieFlow v1.2.0), 5 closed.
+9 entries: 0 blocking now, 3 filed and not blocking, 1 fixed upstream.
 
-Last consolidated: 2026-10-18. Entries are sorted by severity.
-
-Nothing is blocked. TF-003, TF-004 and TF-005 were re-checked on 2026-10-09 during the Chatur TR-019 and Lekhak runs and are closed. TF-006 was found on the 2026-10-09 Lekhak run and fixed upstream on 2026-10-18; re-check it here.
+Nothing is blocked. TF-007, TF-008 and TF-009 were found on 2026-12-07; TF-006 is still to be re-checked here.
 
 ## Resolution status (TechieFlow team, 2026-10-18)
 
@@ -38,6 +36,43 @@ The fix ships in **TechieFlow v1.2.0**. It is already in this project's `.tfcore
 | TF-002 | Fixed upstream (2026-10-02). `tf-phase.sh start verify-phase` or `start metrics-report` no longer writes a new document baseline when the marker shows it is running inside `build-phase`, `fix-issues` or `triage-and-fix`. It keeps the outer command's baseline and prints "runs inside triage-and-fix — keeping its document baseline". Findings the triage creates now stay `FAIL` until the run ends. Side effect: a standalone verify started right after a fix also keeps the fix's baseline, which can only make the gate stricter. | On your next `*triage-and-fix`, the verify's step 0 prints "verify-phase runs inside triage-and-fix — keeping its document baseline" and no second "baseline written" line. `tf-doc-check.sh docs/TrBlazeUI-Checklist.md` prints the new rows' findings as `FAIL`, not `OLD`. |
 
 ## Entries
+
+### TF-009 — Nothing stops an agent writing a release number into a library's files
+
+- **Blocks:** no — the numbers were removed by hand on the same day.
+- **Status:** open, filed 2026-12-07
+- **Severity:** major
+- **Repro:** on a library, run `*triage-and-fix` and ask for a release.
+- **Expected:** the number stays the owner's (the release tag sets it), and a script fails a new one.
+- **Actual:** the agent chose one and wrote it into the version property, change log, AI reference, guide, status file and release notes. Every check passed.
+- **Place:** `.tfcore/tasks/fix-issues.md` step 5a ("so one release carries the code and its documents"), run by `triage-and-fix.md` step 3, with no naming rule. `handoff-phase.md`, `tf-doc-check.py`, `tf-status-facts.py` and `guard-status-html.sh` do not look. No line in `.tfcore/` asks for a number; this repository's version table and `RELEASE.md` invite one.
+- **Encountered in:** TrBlazeUI, 7 Dec 2026.
+- **Workaround:** the owner reads the changes.
+- **Suggested fix:** one rule in step 5a ("write: new in the next release"), and a gate check on a library for version numbers added since the phase started.
+
+### TF-007 — The artifact sweep removes the folder TMPDIR points to, and every build then fails
+
+- **Blocks:** no — recreating the folder by hand cleared it.
+- **Status:** open, filed 2026-12-07
+- **Severity:** major
+- **Repro:** a session whose start sweep removes `tests/.artifacts/tmp` (it printed "removed 0 file(s), 1 dir(s)"), then `bash .tfcore/utils/tf-build.sh`.
+- **Expected:** the run's temporary folder exists whenever TMPDIR names it.
+- **Actual:** `MSB1025 … Directory.CreateTempSubdirectory FileNotFoundException`, reported as "NOT-RUN no rung could build on macos; … a host issue"; one publish also ended in a segmentation fault.
+- **Encountered in:** TrBlazeUI `*triage-and-fix`, 7 Dec 2026, Mac mini; log `tests/.artifacts/build/20261207T105242Z-build-93576.log`.
+- **Workaround:** `mkdir -p tests/.artifacts/tmp`.
+- **Suggested fix:** the sweep keeps the folder, or the run environment creates it each time it sets TMPDIR.
+
+### TF-008 — The command guard reads ordinary package and search commands as forbidden ones
+
+- **Blocks:** no — each had another way through.
+- **Status:** open, filed 2026-12-07
+- **Severity:** minor
+- **Repro:** `npm install --no-save @playwright/test` is refused as `playwright install`; `grep -r "process\.env" tests` is refused as reading a secrets file.
+- **Expected:** installing a library package into the project, and searching test source for a text, are allowed.
+- **Actual:** both refused.
+- **Encountered in:** TrBlazeUI `*triage-and-fix`, 7 Dec 2026.
+- **Workaround:** a `package.json` under `tests/.artifacts/tmp`; the standards scan's own listing instead of grep.
+- **Suggested fix:** match `playwright install` only as the command being run, and `.env` only as a file argument.
 
 ### TF-006 — The closing-message guard mixes up feedback entries that share a number across consumers
 

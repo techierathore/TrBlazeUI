@@ -6,9 +6,10 @@
 // The title starts with the checklist row id, which is how tf-verify-tests.sh maps a test to a row.
 // Page: the CodeBlock demo, section "Your own label and your own message" (/components/code-block).
 // Base URL: BASE_URL, else the demo's default http://localhost:5213.
+import { setting } from './_settings';
 import { test, expect } from '@playwright/test';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 
 test.describe('Sevak TR-047 — CodeBlock copy button takes a label, attributes and reports the result', () => {
   test('REQ-UI-066 the copy button carries the app label and attributes, and OnCopied reports a successful copy', async ({ page, context }) => {

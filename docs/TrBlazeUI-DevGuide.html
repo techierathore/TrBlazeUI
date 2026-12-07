@@ -106,7 +106,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <div class="layout">
   <nav class="side">
     <h1>TrBlazeUI — Developer Guide (as-built screen map)</h1>
-    <div class="sub">Last rendered: 2026-11-28</div>
+    <div class="sub">Last rendered: 2026-12-07</div>
     <div class="group">Contents</div>
     <ol>
         <li><a href="#table-of-contents">Table of Contents</a></li>
@@ -118,6 +118,8 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
         <li class="h3"><a href="#chatur-screens-chatur-req-ui-021-req-ui-032-runtime-verified-2026-10-07">Chatur screens (Chatur — REQ-UI-021…REQ-UI-032 — runtime-verified 2026-10-07)</a></li>
         <li class="h3"><a href="#consumer-feedback-of-19-nov-2026-req-ui-069-req-ui-078-runtime-verified-2026-11-19">Consumer feedback of 19 Nov 2026 (REQ-UI-069…REQ-UI-078 — runtime-verified 2026-11-19)</a></li>
         <li class="h3"><a href="#consumer-feedback-of-21-nov-2026-req-ui-084-req-ui-087-astrolyfe-tr-016-tr-019-tr-021-tr-022">Consumer feedback of 21 Nov 2026 (REQ-UI-084…REQ-UI-087 — AstroLyfe TR-016, TR-019, TR-021, TR-022)</a></li>
+        <li class="h3"><a href="#consumer-feedback-of-7-dec-2026-req-ui-101-req-ui-105">Consumer feedback of 7 Dec 2026 (REQ-UI-101…REQ-UI-105)</a></li>
+        <li class="h3"><a href="#markdown-view-req-ui-106">Markdown view (REQ-UI-106)</a></li>
         <li><a href="#library-lineage-how-a-styled-component-resolves">4. Library lineage — how a styled component resolves</a></li>
         <li><a href="#known-issues">5. Known issues</a></li>
         <li><a href="#runtime-screenshots">6. Runtime screenshots</a></li>
@@ -128,7 +130,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
   </nav>
   <main>
     <h1>TrBlazeUI — Developer Guide (as-built screen map)</h1>
-    <div class="subtitle">Rendered 2026-11-28 &middot; source <code>TrBlazeUI-DevGuide.md</code></div>
+    <div class="subtitle">Rendered 2026-12-07 &middot; source <code>TrBlazeUI-DevGuide.md</code></div>
 
     <div class="toc-inline">
       <div>Contents</div>
@@ -142,6 +144,8 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
         <li class="h3"><a href="#chatur-screens-chatur-req-ui-021-req-ui-032-runtime-verified-2026-10-07">Chatur screens (Chatur — REQ-UI-021…REQ-UI-032 — runtime-verified 2026-10-07)</a></li>
         <li class="h3"><a href="#consumer-feedback-of-19-nov-2026-req-ui-069-req-ui-078-runtime-verified-2026-11-19">Consumer feedback of 19 Nov 2026 (REQ-UI-069…REQ-UI-078 — runtime-verified 2026-11-19)</a></li>
         <li class="h3"><a href="#consumer-feedback-of-21-nov-2026-req-ui-084-req-ui-087-astrolyfe-tr-016-tr-019-tr-021-tr-022">Consumer feedback of 21 Nov 2026 (REQ-UI-084…REQ-UI-087 — AstroLyfe TR-016, TR-019, TR-021, TR-022)</a></li>
+        <li class="h3"><a href="#consumer-feedback-of-7-dec-2026-req-ui-101-req-ui-105">Consumer feedback of 7 Dec 2026 (REQ-UI-101…REQ-UI-105)</a></li>
+        <li class="h3"><a href="#markdown-view-req-ui-106">Markdown view (REQ-UI-106)</a></li>
         <li><a href="#library-lineage-how-a-styled-component-resolves">4. Library lineage — how a styled component resolves</a></li>
         <li><a href="#known-issues">5. Known issues</a></li>
         <li><a href="#runtime-screenshots">6. Runtime screenshots</a></li>
@@ -150,6 +154,12 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
         <li class="h3"><a href="#earlier-sampled-key-screens-2026-06-30-datatable-png-recaptured-2026-07-21">6.2 Earlier sampled key screens (2026-06-30; datatable.png recaptured 2026-07-21)</a></li>
       </ol>
     </div>
+<table>
+<thead><tr><th></th><th></th></tr></thead>
+<tbody>
+<tr><td>Phase</td><td>1 of 1</td></tr>
+</tbody>
+</table>
 <p><strong>Last updated:</strong> 2026-10-15 (triage-and-fix + handoff — Lekhak TR-007, InputGroup)
 <strong>Verification status:</strong> ✅ <strong>RUNTIME-VERIFIED.</strong> On <strong>2026-10-07</strong> the anonymous demo visitor drove the 11 screens of the Chatur controls (§3, Chatur screens) at 1366 and 390 wide: all render, 0 console errors, 0 sideways scroll. Before that, the visitor drove the 8 screens changed by the TfLens passes on <strong>2026-09-13</strong> at 1366 and 390 wide, plus the phone menu at 390: all render, 0 console errors, 0 sideways scroll (screenshots in §6.3). Acceptance suite 33/33; Release build <strong>0 warnings / 0 errors</strong>. Earlier screens were last runtime-verified on 2026-08-25.</p>
 <blockquote>
@@ -409,6 +419,20 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <li><strong>Never remove <code>CustomTriggerId</code>:</strong> the click-outside handler excludes the trigger by id; an id the button carries but the context does not know makes a click on the trigger count as outside.
 </li>
 </ul>
+<h3 id="consumer-feedback-of-7-dec-2026-req-ui-101-req-ui-105"><a id="consumer-feedback-of-7-dec-2026-req-ui-101req-ui-105"></a>Consumer feedback of 7 Dec 2026 (REQ-UI-101…REQ-UI-105)<a class="anchor-link" href="#consumer-feedback-of-7-dec-2026-req-ui-101-req-ui-105">#</a></h3>
+<p><code>/verify-dec07</code>, <code>req-ui-101.spec.ts</code>.</p>
+<table>
+<thead><tr><th>What</th><th>Code path</th><th>Check</th></tr></thead>
+<tbody>
+<tr><td>Caller-sorted rows (TR-032)</td><td>header click → <code>TableHeaderCell</code> → <code>SortingState.ToggleSort</code> → <code>DataTable.HandleSortChange</code> → <code>OnSort</code>; <code>ApplySorting</code> returns early when <code>ManualSorting</code></td><td>REQ-UI-101</td></tr>
+<tr><td>Year list (TR-029)</td><td><code>Calendar.GetYears</code></td><td>REQ-UI-102</td></tr>
+<tr><td>Disabled attributes (TR-030)</td><td><code>CommandItem.razor</code></td><td>REQ-UI-103</td></tr>
+<tr><td>Wider list (TR-031)</td><td><code>Combobox.AutoWidth</code> → styled <code>PopoverContent.MinTriggerWidth</code> → primitive → <code>FloatingPortal.MinAnchorWidth</code></td><td>REQ-UI-104</td></tr>
+<tr><td>CSS zoom (TR-023)</td><td><code>positioning.js</code> <code>pageZoom</code> + <code>zoomedPlatform</code>; also <code>element-utils.js</code>, <code>match-trigger-width.js</code></td><td>REQ-UI-105</td></tr>
+</tbody>
+</table>
+<h3 id="markdown-view-req-ui-106">Markdown view (REQ-UI-106)<a class="anchor-link" href="#markdown-view-req-ui-106">#</a></h3>
+<p><code>Prose/Markdown.razor</code> → <code>MarkdownRenderer</code> → <code>Prose</code>; <code>/verify-markdown</code>.</p>
 <h2 id="library-lineage-how-a-styled-component-resolves"><a id="4-library-lineage--how-a-styled-component-resolves"></a>4. Library lineage — how a styled component resolves<a class="anchor-link" href="#library-lineage-how-a-styled-component-resolves">#</a></h2>
 <div class="diagram">
   <div class="dt">

@@ -6,9 +6,10 @@
 //
 // Page: /verify-tflens-tr041. The title starts with the checklist row id (tf-verify-tests.sh).
 // Base URL: BASE_URL, else the demo's default http://localhost:5213.
+import { setting } from './_settings';
 import { test, expect } from '@playwright/test';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 
 test.describe('TfLens TR-041 — a DataTable column header can explain itself', () => {
   test('REQ-UI-071 HeaderTitle puts a title on the header cell, and a sortable column still sorts', async ({ page }) => {

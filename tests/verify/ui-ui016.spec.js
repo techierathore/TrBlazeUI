@@ -3,11 +3,12 @@
 //   SMOKE_URL=http://<host>:<port> node tests/verify/ui-ui016.spec.js
 // Gates: §4a data-render (tables actually render their rows), the three TR acceptance
 // criteria, and §4b visual-truth (desktop + mobile screenshots, no page overflow).
+const { setting } = require('./_settings');
 const { chromium } = require('playwright');
 
-const BASE = process.env.SMOKE_URL || 'http://localhost:5213';
+const BASE = setting('SMOKE_URL') || 'http://localhost:5213';
 const URL = BASE + '/verify-ui016';
-const OUT = process.env.OUT_DIR || __dirname + '/../../test-results';
+const OUT = setting('OUT_DIR') || __dirname + '/../../test-results';
 
 const results = [];
 function check(id, cond, detail) {

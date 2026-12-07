@@ -3,11 +3,12 @@
 //   SMOKE_URL=http://<host>:<port> node tests/verify/ui-trstudio.spec.js
 // Gates: §4a data-render (splat present + table render-truth), TR-009 controlled state,
 // TR-010 no page overflow @390px, §4b visual-truth (desktop + mobile screenshots).
+const { setting } = require('./_settings');
 const { chromium } = require('playwright');
 
-const BASE = process.env.SMOKE_URL || 'http://172.18.144.1:5213';
+const BASE = setting('SMOKE_URL') || 'http://172.18.144.1:5213';
 const URL = BASE + '/verify-trstudio';
-const OUT = process.env.OUT_DIR || __dirname + '/../../test-results';
+const OUT = setting('OUT_DIR') || __dirname + '/../../test-results';
 
 const results = [];
 function check(id, cond, detail) {

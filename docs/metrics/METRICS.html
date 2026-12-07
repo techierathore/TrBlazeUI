@@ -106,12 +106,12 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <div class="layout">
   <nav class="side">
     <h1>TrBlazeUI — Development Metrics</h1>
-    <div class="sub">Last rendered: 2026-11-28</div>
+    <div class="sub">Last rendered: 2026-12-07</div>
     <div class="group">Contents</div>
     <ol>
         <li><a href="#first-pass-rate">1. First-pass rate</a></li>
         <li><a href="#gate-catch-distribution">2. Gate catch distribution</a></li>
-        <li class="h3"><a href="#live-library-130-failures">Live · library — 130 failures</a></li>
+        <li class="h3"><a href="#live-library-136-failures">Live · library — 136 failures</a></li>
         <li><a href="#escape-rate">3. Escape rate</a></li>
         <li><a href="#throughput-and-rework">4. Throughput and rework</a></li>
         <li><a href="#misses">5. Misses</a></li>
@@ -125,14 +125,14 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
   </nav>
   <main>
     <h1>TrBlazeUI — Development Metrics</h1>
-    <div class="subtitle">Rendered 2026-11-28 &middot; source <code>METRICS.md</code></div>
+    <div class="subtitle">Rendered 2026-12-07 &middot; source <code>METRICS.md</code></div>
 
     <div class="toc-inline">
       <div>Contents</div>
       <ol>
         <li><a href="#first-pass-rate">1. First-pass rate</a></li>
         <li><a href="#gate-catch-distribution">2. Gate catch distribution</a></li>
-        <li class="h3"><a href="#live-library-130-failures">Live · library — 130 failures</a></li>
+        <li class="h3"><a href="#live-library-136-failures">Live · library — 136 failures</a></li>
         <li><a href="#escape-rate">3. Escape rate</a></li>
         <li><a href="#throughput-and-rework">4. Throughput and rework</a></li>
         <li><a href="#misses">5. Misses</a></li>
@@ -144,16 +144,16 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
         <li><a href="#what-is-missing">7. What is missing</a></li>
       </ol>
     </div>
-<p><strong>Snapshot as of 2026-11-28</strong> (after the 28 Nov triage-and-fix run, REQ-UI-092…REQ-UI-095) · project_type <code>library</code> · schema v1</p>
-<p>Sections 1 to 5 are refreshed to 2026-11-28; the per-phase tables from section 6 on are as of 2026-11-19. <code>tf-metrics.sh --phases .</code> prints the current ones.</p>
+<p><strong>Snapshot as of 2026-12-07</strong> (after the second 7 Dec triage-and-fix run, REQ-UI-106) · project_type <code>library</code> · schema v1</p>
+<p>Sections 1 to 5 are refreshed to 2026-12-07; the per-phase tables from section 6 on are as of 2026-11-19, and so are the cost figures in §5 after attribution. <code>tf-metrics.sh --phases .</code> prints the current ones.</p>
 <table>
 <thead><tr><th>Stream</th><th>Records</th></tr></thead>
 <tbody>
-<tr><td><code>runs.jsonl</code></td><td>139 live (11 voided, excluded)</td></tr>
-<tr><td><code>gates.jsonl</code></td><td>374 (0 backfilled, 0 malformed)</td></tr>
-<tr><td><code>sessions.jsonl</code></td><td>28 (1 duplicate collapsed)</td></tr>
-<tr><td><code>commits.jsonl</code></td><td>126 (commit hook installed)</td></tr>
-<tr><td><code>misses.jsonl</code></td><td>98 miss + 91 miss-fix (7 misses voided, 1 amendment applied, 0 orphans)</td></tr>
+<tr><td><code>runs.jsonl</code></td><td>148 live (11 voided, excluded)</td></tr>
+<tr><td><code>gates.jsonl</code></td><td>386 (0 backfilled, 0 malformed)</td></tr>
+<tr><td><code>sessions.jsonl</code></td><td>30 (1 duplicate collapsed)</td></tr>
+<tr><td><code>commits.jsonl</code></td><td>130 (commit hook installed)</td></tr>
+<tr><td><code>misses.jsonl</code></td><td>105 miss + 98 miss-fix (7 misses voided, 1 amendment applied, 0 orphans)</td></tr>
 <tr><td><code>estimates.jsonl</code></td><td>0 — no estimates yet</td></tr>
 </tbody>
 </table>
@@ -162,7 +162,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <table>
 <thead><tr><th>Provenance</th><th>project_type</th><th>REQs scored</th><th>First-pass</th><th>Rate</th></tr></thead>
 <tbody>
-<tr><td><strong>Live</strong></td><td>library</td><td>99</td><td>36</td><td>36%</td></tr>
+<tr><td><strong>Live</strong></td><td>library</td><td>105</td><td>36</td><td>34%</td></tr>
 <tr><td>Backfilled†</td><td>—</td><td>0</td><td>0</td><td>—</td></tr>
 </tbody>
 </table>
@@ -170,22 +170,22 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <p><strong>Excluded from the live rate:</strong> 0 REQs (no backfill-tainted REQs).</p>
 <hr>
 <h2 id="gate-catch-distribution"><a id="2-gate-catch-distribution"></a>2. Gate catch distribution<a class="anchor-link" href="#gate-catch-distribution">#</a></h2>
-<h3 id="live-library-130-failures"><a id="live--library--130-failures"></a>Live · <code>library</code> — 130 failures<a class="anchor-link" href="#live-library-130-failures">#</a></h3>
+<h3 id="live-library-136-failures"><a id="live--library--136-failures"></a>Live · <code>library</code> — 136 failures<a class="anchor-link" href="#live-library-136-failures">#</a></h3>
 <table>
 <thead><tr><th>Gate</th><th>Caught</th><th>Share</th></tr></thead>
 <tbody>
 <tr><td>acceptance</td><td>3</td><td>2%</td></tr>
-<tr><td><strong>escaped</strong> — no gate caught it</td><td>127</td><td>98%</td></tr>
+<tr><td><strong>escaped</strong> — no gate caught it</td><td>133</td><td>98%</td></tr>
 </tbody>
 </table>
 <p><strong>Late gates that have never run here:</strong> perf (since 2026-08-10), assets (since 2026-08-31), mockup-parity (since 2026-08-31), test-users (since 2026-11-01) — 0 runs, 0 catches each.</p>
-<p><strong>Most common failure classes</strong> (miss stream, §5): unspecified-gap ×59, wrong-behaviour ×17, regression ×15.</p>
+<p><strong>Most common failure classes</strong> (miss stream, §5): unspecified-gap ×65, wrong-behaviour ×17, regression ×15.</p>
 <hr>
 <h2 id="escape-rate"><a id="3-escape-rate"></a>3. Escape rate<a class="anchor-link" href="#escape-rate">#</a></h2>
 <table>
 <thead><tr><th>Provenance</th><th>project_type</th><th>REQs scored</th><th>Escaped failures</th><th>Rate</th></tr></thead>
 <tbody>
-<tr><td><strong>Live</strong></td><td>library</td><td>99</td><td>127</td><td>97%</td></tr>
+<tr><td><strong>Live</strong></td><td>library</td><td>105</td><td>133</td><td>98%</td></tr>
 </tbody>
 </table>
 <p>The miss stream's own escape share (91%, §5) is computed from different records by a different definition and is reported there, not merged here.</p>
@@ -195,59 +195,60 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <table>
 <thead><tr><th>Metric</th><th>Value</th></tr></thead>
 <tbody>
-<tr><td>Runs total</td><td>139</td></tr>
-<tr><td>Rework ratio (fix-mode ÷ build-phase runs)</td><td>700%</td></tr>
+<tr><td>Runs total</td><td>148</td></tr>
+<tr><td>Rework ratio (fix-mode ÷ build-phase runs)</td><td>750%</td></tr>
 <tr><td>Batch size — median REQs per <code>build-phase</code> run</td><td>3.0</td></tr>
-<tr><td>REQ throughput — median REQs/hour</td><td>13.9</td></tr>
-<tr><td>Sessions / total tokens</td><td>28 / 12,537,037</td></tr>
-<tr><td>Tokens per <code>Verified</code> REQ</td><td>51,381.3</td></tr>
-<tr><td>Commit cadence</td><td>2.62 commits/active day over 48 days</td></tr>
+<tr><td>REQ throughput — median REQs/hour</td><td>13.82</td></tr>
+<tr><td>Sessions / total tokens</td><td>30 / 13,023,669</td></tr>
+<tr><td>Tokens per <code>Verified</code> REQ</td><td>52,094.7</td></tr>
+<tr><td>Commit cadence</td><td>2.6 commits/active day over 50 days</td></tr>
 </tbody>
 </table>
-<p>Cost in USD is not reported here. Claude Code transcripts carry token counts but no per-message dollar cost (<code>cost_usd</code> is <code>null</code> on every Claude Code record); this framework runs on subscriptions where marginal per-token cost is not the real unit, and no rate-card estimate is printed. OpenCode runs do carry real provider cost — see §6. The tool also prints a <em>list price</em> ($1,361.30 over 122 priced runs, $5.58 per Verified REQ): the published rate applied to measured tokens, a comparison aid and not a bill.</p>
+<p>Cost in USD is not reported here. Claude Code transcripts carry token counts but no per-message dollar cost (<code>cost_usd</code> is <code>null</code> on every Claude Code record); this framework runs on subscriptions where marginal per-token cost is not the real unit, and no rate-card estimate is printed. OpenCode runs do carry real provider cost — see §6.</p>
 <hr>
 <h2 id="misses"><a id="5-misses"></a>5. Misses<a class="anchor-link" href="#misses">#</a></h2>
 <table>
 <thead><tr><th>Metric</th><th>Value</th></tr></thead>
 <tbody>
-<tr><td>Misses logged</td><td>98 (11 open, 87 resolved, 0 wont-fix)</td></tr>
-<tr><td>Design-miss share (<code>unspecified-gap</code>)</td><td>60%</td></tr>
+<tr><td>Misses logged</td><td>105 (11 open, 94 resolved, 0 wont-fix)</td></tr>
+<tr><td>Design-miss share (<code>unspecified-gap</code>)</td><td>62%</td></tr>
 <tr><td>Escape share (found by a human / outside a gate)</td><td>91%</td></tr>
-<tr><td>Found by</td><td>owner 86 · library-feedback 6 · gate 3 · production 3</td></tr>
+<tr><td>Found by</td><td>owner 93 · library-feedback 6 · gate 3 · production 3</td></tr>
 </tbody>
 </table>
 <p><strong>Miss classes</strong></p>
 <table>
 <thead><tr><th>Class</th><th>n</th><th>Share</th></tr></thead>
 <tbody>
-<tr><td>unspecified-gap</td><td>59</td><td>60%</td></tr>
+<tr><td>unspecified-gap</td><td>65</td><td>62%</td></tr>
 <tr><td>wrong-behaviour</td><td>17</td><td>17%</td></tr>
 <tr><td>regression</td><td>15</td><td>15%</td></tr>
 <tr><td>partial-implementation</td><td>5</td><td>5%</td></tr>
 <tr><td>missed-requirement</td><td>1</td><td>1%</td></tr>
 <tr><td>scope-creep</td><td>1</td><td>1%</td></tr>
+<tr><td>standards-violation</td><td>1</td><td>1%</td></tr>
 </tbody>
 </table>
-<p><strong>Why it was missed</strong> — 95 of 98 eligible misses assessed (0 predate the field; 0 escapes missing it)</p>
+<p><strong>Why it was missed</strong> — 102 of 105 eligible misses assessed (0 predate the field; 0 escapes missing it)</p>
 <table>
 <thead><tr><th>Practice</th><th>n</th><th>Share</th></tr></thead>
 <tbody>
-<tr><td>missing-checklist-item</td><td>61</td><td>64%</td></tr>
-<tr><td>insufficient-verify-method</td><td>32</td><td>34%</td></tr>
-<tr><td>instruction-ignored</td><td>2</td><td>2%</td></tr>
+<tr><td>missing-checklist-item</td><td>67</td><td>66%</td></tr>
+<tr><td>insufficient-verify-method</td><td>32</td><td>31%</td></tr>
+<tr><td>instruction-ignored</td><td>3</td><td>3%</td></tr>
 </tbody>
 </table>
-<p><strong>Gap sort</strong> — 85 of 87 eligible (11 misses predate the field and are outside the denominator)</p>
+<p><strong>Gap sort</strong> — 92 of 94 eligible (11 misses predate the field and are outside the denominator)</p>
 <table>
 <thead><tr><th>Sort</th><th>n</th><th>Share</th></tr></thead>
 <tbody>
-<tr><td>spec</td><td>57</td><td>67%</td></tr>
-<tr><td>weak-check</td><td>27</td><td>32%</td></tr>
-<tr><td>ignored</td><td>1</td><td>1%</td></tr>
+<tr><td>spec</td><td>62</td><td>67%</td></tr>
+<tr><td>weak-check</td><td>28</td><td>30%</td></tr>
+<tr><td>ignored</td><td>2</td><td>2%</td></tr>
 </tbody>
 </table>
 <h3 id="a-attribution-linked-records-only"><a id="5a-attribution--linked-records-only"></a>5a. Attribution — <code>linked</code> records only<a class="anchor-link" href="#a-attribution-linked-records-only">#</a></h3>
-<p><strong>12 of 98 misses are attributed; 86 excluded</strong> (<code>origin_confidence</code> not <code>linked</code>).</p>
+<p><strong>12 of 105 misses are attributed; 93 excluded</strong> (<code>origin_confidence</code> not <code>linked</code>).</p>
 <table>
 <thead><tr><th>By</th><th>Counts</th></tr></thead>
 <tbody>

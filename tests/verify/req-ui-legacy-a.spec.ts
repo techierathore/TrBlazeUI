@@ -4,19 +4,20 @@
 // "not measured" (seen 2026-11-05). Each test here runs one script against BASE_URL and fails
 // when the script exits non-zero. Titles start with the row id, which is how tf-verify-tests.sh
 // maps a test to a row. Part A: REQ-UI-004, REQ-UI-014, REQ-UI-016; part B is req-ui-legacy-b.spec.ts.
+import { setting } from './_settings';
 import { test, expect } from '@playwright/test';
 import { execFileSync } from 'child_process';
 import path from 'path';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 const REPO = path.resolve(__dirname, '../..');
 
 // Runs one standalone script and returns its last output lines; a non-zero exit throws.
-function runScript(aName: string, aExtraEnv: Record<string, string> = {}): string {
-  const vOut = execFileSync('node', [path.join(REPO, 'tests/verify', aName)], {
+function runScript(aName: string, aExtraArgs: Record<string, string> = {}): string {
+  const vOut = execFileSync('node', [path.join(REPO, 'tests/verify', aName), `--SMOKE_URL=${BASE}`,
+    ...Object.entries(aExtraArgs).map(([k, v]) => `--${k}=${v}`)], {
     cwd: REPO,
     encoding: 'utf8',
-    env: { ...process.env, SMOKE_URL: BASE, ...aExtraEnv },
     stdio: ['ignore', 'pipe', 'pipe'],
     timeout: 540_000,
   });

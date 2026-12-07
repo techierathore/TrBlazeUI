@@ -4,11 +4,11 @@
 |---|---|
 | App | Chatur |
 | Upstream | TrBlazeUI |
-| Updated | 2026-11-28 |
+| Updated | 2026-12-07 |
 
 ## Summary
 
-30 entries: nothing is blocked. TR-028 is fixed in the library for the next release; TR-030 is not a library fault (Mac run of 2026-11-29: Chatur's own start-up read through Dapper needs to make code at run time, which a precompiled Mac app without an interpreter cannot do, and Blazor's web view drops the first screen without logging it; Chatur sets `MtouchInterpreter`, see the reply of 2026-11-29); TR-029 asks for a new component and waits for the owner. TR-025, TR-026 and TR-027 were fixed in the release of 19 November; Chatur filed TR-030 on the release before it, so upgrading is the first step. The replies of 2026-11-29 and 2026-11-28 are at the foot.
+30 entries: nothing is blocked. TR-028 is fixed in the library for the next release; TR-030 is not a library fault (Mac run of 2026-11-29: Chatur's own start-up read through Dapper needs to make code at run time, which a precompiled Mac app without an interpreter cannot do, and Blazor's web view drops the first screen without logging it; Chatur sets `MtouchInterpreter`, see the reply of 2026-11-29); TR-029 is fixed in the library for the next release (2026-12-07). TR-025, TR-026 and TR-027 were fixed in the release of 19 November; Chatur filed TR-030 on the release before it, so upgrading is the first step. The replies of 2026-11-29 and 2026-11-28 are at the foot.
 
 Before 2026-11-28: 27 entries: nothing is blocked. 0 open, 0 fixed upstream and not yet re-checked, 27 closed. TR-025, TR-026, TR-027 and the output strip's count (an owner report, not a TR entry) are fixed in 2.2.6, prepared 2026-11-19 and not yet released; the reply of that date is at the foot.
 
@@ -413,9 +413,11 @@ Copied into TrBlazeUI 2026-11-02 by *fix-issues from `/mnt/c/1MyCode/Chatur/docs
 
 ### TR-029 — There is no read-only view that draws markdown, so a chat reply shows raw `**` marks
 
-> **Not fixed — a new component, not a fault (2026-11-28).** Nothing in the library draws markdown for display and nothing says it does: `Prose` lays out HTML you have already made. A read-only `Markdown` view built on `MarkdownEditor`'s pipeline and sanitizer is new scope and waits for the owner's decision (`docs/TrBlazeUI-Decision-Request.md`). Keep `MarkdownHtml.Reply` inside `Prose`; it is the right shape for now.
+> **Added 2026-12-07, new in the next release (owner chose to add it).** `<Markdown Text="@reply" />` in `TrBlazeUI.Components.Prose`: raw HTML shows as text, unsafe links lose their address. **Verify from here:** upgrade, replace `MarkdownHtml.Reply` in `Prose` with it, and check a reply with a list, a table and a `javascript:` link.
+>
+> **Earlier, not fixed — a new component, not a fault (2026-11-28).** Nothing in the library draws markdown for display and nothing says it does: `Prose` lays out HTML you have already made. A read-only `Markdown` view built on `MarkdownEditor`'s pipeline and sanitizer is new scope and waits for the owner's decision (`docs/TrBlazeUI-Decision-Request.md`). Keep `MarkdownHtml.Reply` inside `Prose`; it is the right shape for now.
 
-- **Status:** open. Filed 2026-11-22.
+- **Status:** fixed upstream on 2026-12-07, not yet re-checked. Filed 2026-11-22.
 - **Severity:** minor
 - **Blocks:** no. Chatur turns a reply's markdown into HTML with Markdig (the version TrBlazeUI 2.2.3 already brings) and draws it inside `Prose`.
 - **Repro:** TrBlazeUI 2.2.3. A chat reply holding `**bold**`, a list, `` `code` `` or a table. `ChatMessage`'s documentation says its body is "plain text, or rendered markdown through `Prose`", but nothing in the library renders markdown for display: `MarkdownEditor` renders only inside its own editor's preview, and its pipeline and sanitizer are private.

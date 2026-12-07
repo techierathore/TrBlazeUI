@@ -25,7 +25,7 @@
  * Component classes such as `bg-popover` / `text-popover-foreground` resolve to these custom
  * properties. Previously the library shipped none of them, so a host application that did not
  * define its own token set got `background-color: rgba(0,0,0,0)` on every popover surface —
- * an open Select painted a transparent panel with unreadable text (AstroLyfe TR-012).
+ * an open Select painted a transparent panel with unreadable text (consumer entry TR-012).
  *
  * These are declared inside `@layer base` AND wrapped in `:where()` (zero specificity) so that
  * ANY host declaration — layered or not, `:root` or `html` — overrides them. They are a floor,
@@ -428,7 +428,7 @@
    Tailwind's default .sr-only is position:absolute WITHOUT a left/top, so the span keeps
    its static-position x. When its nearest positioned ancestor is the <body> (none of the
    ancestors are positioned), it escapes any overflow-clipped card it visually sits in and
-   forces page-level horizontal overflow on narrow viewports (AstroLyfe issue TR-006,
+   forces page-level horizontal overflow on narrow viewports (a consuming app issue TR-006,
    DataTable pagination "Go to first/last page" spans). Pinning left to 0 with the standard
    clipped visually-hidden pattern guarantees a zero scroll footprint everywhere. */
 .sr-only {

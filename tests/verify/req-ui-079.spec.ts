@@ -8,12 +8,13 @@
 // APP_LOG; the test is skipped when it cannot be read, as req-ui-020's are.
 // The title starts with the checklist row id (tf-verify-tests.sh).
 // Base URL: BASE_URL, else the demo's default http://localhost:5213.
+import { setting } from './_settings';
 import { test, expect } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
-const APP_LOG = process.env.APP_LOG || path.join(process.cwd(), 'tests', '.artifacts', 'verify', 'app-5213.log');
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
+const APP_LOG = setting('APP_LOG') || path.join(process.cwd(), 'tests', '.artifacts', 'verify', 'app-5213.log');
 
 test.describe('Keyboard shortcuts — leaving the page logs no unobserved task exception', () => {
   test('REQ-UI-079 the Menubar demo, left after its circuit closed, leaves no unobserved JSDisconnectedException', async ({ browser }) => {

@@ -1,10 +1,11 @@
 // REQ-UI-004 focused runtime verification for reactive overlays rendered by PortalHost.
 // Run with: SMOKE_URL=http://localhost:5183 OUT_DIR=tests/.artifacts/req-ui-004 node tests/verify/ui-ui004.spec.js
+const { setting } = require('./_settings');
 const { chromium } = require('playwright');
 const fs = require('fs');
 
-const base = process.env.SMOKE_URL || 'http://localhost:5183';
-const output = process.env.OUT_DIR || 'tests/.artifacts/req-ui-004';
+const base = setting('SMOKE_URL') || 'http://localhost:5183';
+const output = setting('OUT_DIR') || 'tests/.artifacts/req-ui-004';
 fs.mkdirSync(output, { recursive: true });
 
 async function verifyViewport(browser, width, height, label) {

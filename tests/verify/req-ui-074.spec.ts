@@ -6,9 +6,10 @@
 //
 // Page: /verify-chatur-tr026. The title starts with the checklist row id (tf-verify-tests.sh).
 // Base URL: BASE_URL, else the demo's default http://localhost:5213.
+import { setting } from './_settings';
 import { test, expect, Page } from '@playwright/test';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 
 async function openList(aPage: Page, aTrigger: string) {
   const vTrigger = aPage.getByTestId(aTrigger);

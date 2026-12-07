@@ -4,13 +4,14 @@
 //   SMOKE_URL=http://<host>:<port> APP_LOG=tests/.artifacts/verify/app-<port>.log node tests/verify/ui-chatur.spec.js
 // Gates: data-render (behaviour measured in the DOM, not assumed) and visual-truth (1280 + 390,
 // no page overflow, zero console/page errors, screenshots under tests/.artifacts/chatur/).
+const { setting } = require('./_settings');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
-const BASE = process.env.SMOKE_URL || 'http://localhost:5213';
-const OUT = process.env.OUT_DIR || path.join(__dirname, '..', '.artifacts', 'chatur');
-const APP_LOG = process.env.APP_LOG || '';
+const BASE = setting('SMOKE_URL') || 'http://localhost:5213';
+const OUT = setting('OUT_DIR') || path.join(__dirname, '..', '.artifacts', 'chatur');
+const APP_LOG = setting('APP_LOG') || '';
 
 const results = [];
 function check(id, cond, detail) {

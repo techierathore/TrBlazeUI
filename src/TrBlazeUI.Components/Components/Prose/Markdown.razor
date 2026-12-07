@@ -1,0 +1,60 @@
+@namespace TrBlazeUI.Components.Prose
+
+@*
+    A read-only view of Markdown the developer RECEIVES, such as an assistant reply. It converts
+    with raw HTML turned off, sanitizes the result and renders it inside Prose.
+*@
+
+@if (!string.IsNullOrWhiteSpace(Text))
+{
+    <Prose Class="@CssClass" ConstrainWidth="@ConstrainWidth" AdditionalAttributes="@AdditionalAttributes">
+        @objHtml
+    </Prose>
+}
+
+@code {
+    private MarkupString objHtml;
+    private string? objConvertedText;
+
+    /// <summary>
+    /// Gets or sets the Markdown source to display. Nothing is rendered when it is null or blank.
+    /// </summary>
+    /// <remarks>
+    /// HTML written in the source is shown as text, and a link with an unsafe scheme loses its address.
+    /// </remarks>
+    [Parameter]
+    public string? Text { get; set; }
+
+    /// <summary>
+    /// Gets or sets additional CSS classes to apply to the Prose container.
+    /// </summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    /// <summary>
+    /// Gets or sets whether the text is capped at a comfortable line length. Defaults to <c>true</c>.
+    /// </summary>
+    [Parameter]
+    public bool ConstrainWidth { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets additional HTML attributes forwarded to the Prose container.
+    /// </summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    // min-w-0 and break-words keep a long unbroken word or address from widening a narrow page.
+    private string CssClass => ClassNames.cn("min-w-0 break-words", Class);
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (string.IsNullOrWhiteSpace(Text) || Text == objConvertedText)
+        {
+            return;
+        }
+
+        objHtml = new MarkupString(MarkdownRenderer.ToSafeHtml(Text, aAllowRawHtml: false));
+        objConvertedText = Text;
+    }
+}

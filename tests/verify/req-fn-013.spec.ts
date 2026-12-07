@@ -4,9 +4,10 @@
 // blazor.web.js, so the script answered 404 and no menu ever opened. Run with BASE_URL pointing at
 // the booted Auto host (tf-verify-boot.sh --project demos/TrBlazeUI.Demo.Auto/...). The same checks
 // hold on the Server host, so the test is safe under any head; the ledger records which one booted.
+import { setting } from './_settings';
 import { test, expect } from '@playwright/test';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 
 test.describe('Demo hosts', () => {
   test('REQ-FN-013 the host serves blazor.web.js and a menu opens on click', async ({ page, request }) => {

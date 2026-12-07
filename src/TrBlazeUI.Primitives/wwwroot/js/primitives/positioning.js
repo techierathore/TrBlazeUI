@@ -97,6 +97,66 @@ export async function waitForElement(elementId, maxWaitMs = 100, intervalMs = 10
 }
 
 /**
+ * Tells how many screen pixels one CSS pixel of `left`/`top` covers for content placed in the body.
+ * It is 1 unless the page is zoomed with CSS `zoom` (a desktop host's own zoom keys): then
+ * getBoundingClientRect answers in screen pixels while the coordinates written back are zoomed
+ * again, so every floating list landed that much further right and down (TR-023). Measured with a
+ * probe rather than read from a property, so an engine that does not scale the rects answers 1.
+ * @returns {number} The factor
+ */
+export function pageZoom() {
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;left:100px;top:0;width:0;height:0;margin:0;padding:0;border:0;visibility:hidden';
+    document.body.appendChild(probe);
+    const zoom = probe.getBoundingClientRect().left / 100;
+    probe.remove();
+    return zoom > 0 && Math.abs(zoom - 1) > 0.001 ? zoom : 1;
+}
+
+/**
+ * A Floating UI platform for a zoomed page that does all its sums in screen pixels. The stock one
+ * mixes screen pixels (rects) with CSS pixels (offsetWidth).
+ * @param {Object} lib - Floating UI
+ * @param {number} zoom - The page's zoom factor
+ * @returns {Object} The platform
+ */
+function zoomedPlatform(lib, zoom) {
+    // Where the floating element's coordinates start, in screen pixels from the viewport.
+    const origin = (floating, strategy) => {
+        if (strategy === 'fixed') return { x: 0, y: 0 };
+        const parent = floating.offsetParent;
+        if (!parent || parent === document.body || parent === document.documentElement) {
+            return { x: -window.scrollX, y: -window.scrollY };
+        }
+        const rect = parent.getBoundingClientRect();
+        return {
+            x: rect.left + (parent.clientLeft - parent.scrollLeft) * zoom,
+            y: rect.top + (parent.clientTop - parent.scrollTop) * zoom
+        };
+    };
+    const dimensions = element => ({ width: element.offsetWidth * zoom, height: element.offsetHeight * zoom });
+    let from = { x: 0, y: 0 };
+
+    return {
+        ...lib.platform,
+        getElementRects: ({ reference, floating, strategy }) => {
+            from = origin(floating, strategy);
+            const rect = reference.getBoundingClientRect();
+            return {
+                reference: { x: rect.left - from.x, y: rect.top - from.y, width: rect.width, height: rect.height },
+                floating: { x: 0, y: 0, ...dimensions(floating) }
+            };
+        },
+        getDimensions: dimensions,
+        getClippingRect: () => ({ x: 0, y: 0, width: window.innerWidth, height: window.innerHeight }),
+        convertOffsetParentRelativeRectToViewportRelativeRect: ({ rect }) =>
+            ({ ...rect, x: rect.x + from.x, y: rect.y + from.y }),
+        getOffsetParent: () => window,
+        getScale: () => ({ x: 1, y: 1 })
+    };
+}
+
+/**
  * Computes the optimal position for a floating element.
  * @param {HTMLElement} reference - Reference element
  * @param {HTMLElement} floating - Floating element to position
@@ -129,16 +189,19 @@ export async function computePosition(reference, floating, options = {}) {
         minReferenceWidth = false
     } = options;
 
+    const zoom = pageZoom();
+    const gap = padding * zoom;
+
     const middleware = [
-        lib.offset(offsetValue)
+        lib.offset(offsetValue * zoom)
     ];
 
     if (flip) {
-        middleware.push(lib.flip({ padding }));
+        middleware.push(lib.flip({ padding: gap }));
     }
 
     if (shift) {
-        middleware.push(lib.shift({ padding }));
+        middleware.push(lib.shift({ padding: gap }));
     }
 
     // Add arrow middleware if arrow element provided
@@ -151,9 +214,9 @@ export async function computePosition(reference, floating, options = {}) {
         middleware.push(lib.size({
             apply({ rects, elements }) {
                 Object.assign(elements.floating.style, {
-                    width: `${rects.reference.width}px`,
-                    minWidth: `${rects.reference.width}px`,
-                    maxWidth: `${rects.reference.width}px`
+                    width: `${rects.reference.width / zoom}px`,
+                    minWidth: `${rects.reference.width / zoom}px`,
+                    maxWidth: `${rects.reference.width / zoom}px`
                 });
             }
         }));
@@ -161,12 +224,14 @@ export async function computePosition(reference, floating, options = {}) {
         // At least as wide as the reference, wider when the content needs it, never wider than the
         // window (Chatur TR-026: a Select's long options wrapped inside a list held to its button).
         middleware.push(lib.size({
-            padding,
+            padding: gap,
             apply({ rects, elements }) {
                 Object.assign(elements.floating.style, {
                     width: '',
-                    minWidth: `${rects.reference.width}px`,
-                    maxWidth: `calc(100vw - ${2 * padding}px)`
+                    minWidth: `${rects.reference.width / zoom}px`,
+                    maxWidth: zoom === 1
+                        ? `calc(100vw - ${2 * padding}px)`
+                        : `${window.innerWidth / zoom - 2 * padding}px`
                 });
             }
         }));
@@ -175,12 +240,13 @@ export async function computePosition(reference, floating, options = {}) {
     const result = await lib.computePosition(reference, floating, {
         placement,
         middleware,
-        strategy
+        strategy,
+        ...(zoom === 1 ? {} : { platform: zoomedPlatform(lib, zoom) })
     });
 
         return {
-            x: result.x,
-            y: result.y,
+            x: result.x / zoom,
+            y: result.y / zoom,
             placement: result.placement,
             transformOrigin: getTransformOrigin(result.placement),
             strategy: result.strategy || strategy

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TrBlazeUI — decisions I need from you</title>
+<title>TrBlazeUI — Phases</title>
 <script>
 /* Resolve the theme BEFORE first paint (no flash). Saved choice wins; otherwise
    pick by time of day — light 07:00–19:00 local, softened dark at night. */
@@ -105,55 +105,25 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <button id="themeToggle" class="theme-toggle" title="Toggle light / dark">&#9790; Dark</button>
 <div class="layout no-toc">
   <main>
-    <h1>TrBlazeUI — decisions I need from you</h1>
-    <div class="subtitle">Rendered 2026-11-28 &middot; source <code>TrBlazeUI-Decision-Request.md</code></div>
+    <h1>TrBlazeUI — Phases</h1>
+    <div class="subtitle">Rendered 2026-12-07 &middot; source <code>TrBlazeUI-Phases.md</code></div>
 
-    <div class="toc-inline">
-      <div>Contents</div>
-      <ol>
-        <li><a href="#what-happened">What happened</a></li>
-        <li><a href="#what-i-need-you-to-decide">What I need you to decide</a></li>
-        <li class="h3"><a href="#add-a-read-only-markdown-view">1. Add a read-only markdown view</a></li>
-        <li><a href="#what-i-do-when-you-answer">What I do when you answer</a></li>
-        <li><a href="#copy-this-back-to-me">Copy this back to me</a></li>
-      </ol>
-    </div>
 <table>
 <thead><tr><th></th><th></th></tr></thead>
 <tbody>
 <tr><td>App</td><td>TrBlazeUI</td></tr>
-<tr><td>Written</td><td>2026-11-28</td></tr>
-<tr><td>Waiting on</td><td>1 decision. Nothing has been changed yet.</td></tr>
+<tr><td>Kind</td><td>library</td></tr>
+<tr><td>Size</td><td>Large</td></tr>
+<tr><td>Date</td><td>2026-12-07</td></tr>
 </tbody>
 </table>
-<h2 id="what-happened">What happened<a class="anchor-link" href="#what-happened">#</a></h2>
-<p>On 28 November I worked through the open entries in Chatur's feedback file. Your instruction was to fix what is a fault. One entry is not a fault: Chatur asks for a new component that shows a chat reply's markdown (bold, lists, code, tables) as formatted text. Today Chatur turns the markdown into HTML with its own code and puts the result in <code>Prose</code>.</p>
-<p>Nothing in the library promises such a view, so nothing is broken. But the library already carries everything the view needs: the markdown converter and the HTML cleaner that the markdown editor uses for its preview. Whether to add a new public component is your choice, because it adds to what the library must keep working in every later release.</p>
-<h2 id="what-i-need-you-to-decide">What I need you to decide<a class="anchor-link" href="#what-i-need-you-to-decide">#</a></h2>
-<h3 id="add-a-read-only-markdown-view"><a id="1-add-a-read-only-markdown-view"></a>1. Add a read-only markdown view<a class="anchor-link" href="#add-a-read-only-markdown-view">#</a></h3>
-<p>A small component, written <code>&lt;Markdown Text="@reply" /&gt;</code>, that turns markdown into cleaned HTML, drops raw HTML and unsafe links, and shows it inside <code>Prose</code>. It would reuse the editor's preview code, so every app gets the same result.</p>
+<h2 id="phases">Phases<a class="anchor-link" href="#phases">#</a></h2>
 <table>
-<thead><tr><th>Option</th><th>What happens</th><th>What it costs</th></tr></thead>
+<thead><tr><th>Phase</th><th>Name</th><th>Screens</th><th>BRD range</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td><strong>A — Add it</strong></td><td>Chatur, and any later chat screen built on the library, drops its own converter code and uses one component. Answers Chatur's entry fully.</td><td>About two hours: the component, a test page, a browser test, the AI reference and the guides. One more component to keep working.</td></tr>
-<tr><td><strong>B — Leave it</strong></td><td>Apps keep their own converter call. Chatur's entry stays answered "not a fault".</td><td>Nothing now. Each app keeps its own copy of the same small code and its own link check.</td></tr>
+<tr><td>1</td><td>The library as built to 2026-12-07</td><td>—</td><td>BRD-1 to BRD-53</td><td>kept-whole</td></tr>
 </tbody>
 </table>
-<p><strong>My recommendation: A</strong> — Chatur needs it now, the parts already exist in the library, and one shared cleaner is safer than one per app.</p>
-<h2 id="what-i-do-when-you-answer">What I do when you answer<a class="anchor-link" href="#what-i-do-when-you-answer">#</a></h2>
-<ol>
-<li>A: add the component in the Prose family, sharing the editor's converter and cleaner.
-</li>
-<li>A: add a test page and a browser test with bold, a list, code, a table and an unsafe link.
-</li>
-<li>A: add it to the AI reference, the UsageGuide and the CHANGELOG, and reply under Chatur's entry.
-</li>
-<li>B: reply under Chatur's entry that it stays with the app, and close this file.
-</li>
-</ol>
-<h2 id="copy-this-back-to-me">Copy this back to me<a class="anchor-link" href="#copy-this-back-to-me">#</a></h2>
-<pre><code>TrBlazeUI: decision 1 — go with option A. Add the read-only Markdown view for Chatur's markdown entry.</code></pre>
-<pre><code>TrBlazeUI: decision 1 — go with option B. No Markdown view; Chatur keeps its own converter.</code></pre>
   </main>
 </div>
 

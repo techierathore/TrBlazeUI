@@ -1,5 +1,9 @@
 # TrBlazeUI — Developer Guide (as-built screen map)
 
+| | |
+|---|---|
+| Phase | 1 of 1 |
+
 **Last updated:** 2026-10-15 (triage-and-fix + handoff — Lekhak TR-007, InputGroup)
 **Verification status:** ✅ **RUNTIME-VERIFIED.** On **2026-10-07** the anonymous demo visitor drove the 11 screens of the Chatur controls (§3, Chatur screens) at 1366 and 390 wide: all render, 0 console errors, 0 sideways scroll. Before that, the visitor drove the 8 screens changed by the TfLens passes on **2026-09-13** at 1366 and 390 wide, plus the phone menu at 390: all render, 0 console errors, 0 sideways scroll (screenshots in §6.3). Acceptance suite 33/33; Release build **0 warnings / 0 errors**. Earlier screens were last runtime-verified on 2026-08-25.
 
@@ -249,6 +253,22 @@ Where to break: `PopoverTrigger.razor:142`, `LogView.razor:527`, `submenu.js:19`
 
 - **⚠ Behaviour change (TR-021).** `Combobox.Id` used to be private and a caller's `Id`/`id` was splatted onto the wrapper `<div>`; it is now a `[Parameter]` written on the trigger button. Any code that selected the wrapper by that id (CSS, a test, a script) must change. A primitive `PopoverTrigger` that carries an `id` also reports it through `PopoverContext.CustomTriggerId`, so click-outside still knows the trigger.
 - **Never remove `CustomTriggerId`:** the click-outside handler excludes the trigger by id; an id the button carries but the context does not know makes a click on the trigger count as outside.
+
+### Consumer feedback of 7 Dec 2026 (REQ-UI-101…REQ-UI-105)
+
+`/verify-dec07`, `req-ui-101.spec.ts`.
+
+| What | Code path | Check |
+|---|---|---|
+| Caller-sorted rows (TR-032) | header click → `TableHeaderCell` → `SortingState.ToggleSort` → `DataTable.HandleSortChange` → `OnSort`; `ApplySorting` returns early when `ManualSorting` | REQ-UI-101 |
+| Year list (TR-029) | `Calendar.GetYears` | REQ-UI-102 |
+| Disabled attributes (TR-030) | `CommandItem.razor` | REQ-UI-103 |
+| Wider list (TR-031) | `Combobox.AutoWidth` → styled `PopoverContent.MinTriggerWidth` → primitive → `FloatingPortal.MinAnchorWidth` | REQ-UI-104 |
+| CSS zoom (TR-023) | `positioning.js` `pageZoom` + `zoomedPlatform`; also `element-utils.js`, `match-trigger-width.js` | REQ-UI-105 |
+
+### Markdown view (REQ-UI-106)
+
+`Prose/Markdown.razor` → `MarkdownRenderer` → `Prose`; `/verify-markdown`.
 
 ## 4. Library lineage — how a styled component resolves
 

@@ -4,11 +4,12 @@
 // Asserts the acceptance criteria for the splatting sweep (TR-021/030/040/046/047/048/051),
 // the accessibility fixes (TR-031/044/045/052/054/055/061/063/064), the behavioural fixes
 // (TR-020/049/053/057/058/065), the utility bundle (TR-019/043/050) and the new components.
+const { setting } = require('./_settings');
 const { chromium } = require('playwright');
 
-const BASE = process.env.SMOKE_URL || 'http://localhost:5183';
+const BASE = setting('SMOKE_URL') || 'http://localhost:5183';
 const PAGE_URL = BASE + '/verify-techieblog';
-const OUT = process.env.OUT_DIR || __dirname + '/../../test-results';
+const OUT = setting('OUT_DIR') || __dirname + '/../../test-results';
 
 const results = [];
 function check(id, cond, detail) {

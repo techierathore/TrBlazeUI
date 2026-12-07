@@ -106,7 +106,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <div class="layout">
   <nav class="side">
     <h1>TrBlazeUI — Status</h1>
-    <div class="sub">Last rendered: 2026-11-29</div>
+    <div class="sub">Last rendered: 2026-12-07</div>
     <div class="group">Contents</div>
     <ol>
         <li><a href="#where-i-am">Where I am</a></li>
@@ -121,7 +121,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
   </nav>
   <main>
     <h1>TrBlazeUI — Status</h1>
-    <div class="subtitle">Rendered 2026-11-29 &middot; source <code>PROJECT-STATUS.md</code></div>
+    <div class="subtitle">Rendered 2026-12-07 &middot; source <code>PROJECT-STATUS.md</code></div>
     <div class="cta-next" style="padding:20px; background:var(--cta-bg); border:2px solid var(--accent); border-radius:10px; margin:20px 0;">
       <div style="font-size:11px; color:var(--muted); letter-spacing:.5px;">NEXT COMMAND TO RUN</div>
       <div style="font-family:var(--mono); font-size:18px; margin-top:6px;">(owner) commit, then build and publish the package — its shipped documents are current; no agent command</div>
@@ -129,10 +129,10 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <table>
 <tbody>
 <tr><th>project</th><td>TrBlazeUI</td></tr>
-<tr><th>last_updated</th><td>2026-11-29</td></tr>
-<tr><th>current_phase</th><td>Release — handoff done, 103 of 103 verified</td></tr>
+<tr><th>last_updated</th><td>2026-12-07</td></tr>
+<tr><th>current_phase</th><td>Phase 1 of 1 (The library as built to 2026-12-07) · Release — handoff done, 109 of 109 verified</td></tr>
 <tr><th>last_verified_build</th><td>PASS</td></tr>
-<tr><th>last_verified_date</th><td>2026-11-28</td></tr>
+<tr><th>last_verified_date</th><td>2026-12-07</td></tr>
 </tbody>
 </table>
     <div class="toc-inline">
@@ -149,7 +149,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
       </ol>
     </div>
 <h2 id="where-i-am">Where I am<a class="anchor-link" href="#where-i-am">#</a></h2>
-<p>103 rows Verified. REQ-UI-092 to REQ-UI-095 join REQ-UI-084 to REQ-UI-087 in [Unreleased]. Full browser suite 2026-11-28: 154 of 155 passed, the one failure its own harness. Build 0 warnings. 2026-11-29, on the Mac: Chatur TR-030 is the app's own Dapper read in a precompiled build, not the icons; no library code changed, the AI reference tells apps what to set, <code>tests/mac-aot</code> is the Mac check. One decision waits: docs/TrBlazeUI-Decision-Request.md.</p>
+<p>Phase 1 of 1: 109 rows Verified, kept whole. Owner chose a second phase: the next new requirement opens it (new BRD and checklist for phase 2, phase setting 2), not a new phase 1 row. Next release prepared, not cut: REQ-UI-101 to REQ-UI-106; the owner names its number. Build 0 warnings. Browser suite 2026-12-07: 160 passed, 11 failed.</p>
 <h2 id="next-command-to-run">Next command to run<a class="anchor-link" href="#next-command-to-run">#</a></h2>
 <p>Claude Code:</p>
 <pre><code>(owner) commit, then build and publish the package — its shipped documents are current; no agent command</code></pre>
@@ -173,19 +173,21 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </ul>
 <h2 id="known-blockers">Known blockers<a class="anchor-link" href="#known-blockers">#</a></h2>
 <ul>
-<li>Chatur TR-030: not a library fault (<code>tests/mac-aot</code>, 2026-11-29). Chatur sets <code>MtouchInterpreter</code>; its own Mac run is still to do.
+<li>Mac suite failures: REQ-FN-004 (no Python <code>yaml</code>), REQ-FN-010 (needs a script run first), REQ-NFR-001 (axe scanner not found), REQ-UI-092 two tests (need <code>bin/Release</code>).
 </li>
-<li><code>tests/mac-aot/run.sh</code> opens a window; 51 demo pages and its <code>all</code> scenario were not run (window tests stopped 29 Nov).
+<li>Also failing, not traced to these changes: REQ-UI-020 TR-031 header alignment, REQ-UI-063 File menu arrows.
+</li>
+<li>Under the full suite only: REQ-UI-020 TR-039, REQ-UI-026, REQ-UI-028, REQ-UI-079; each passed alone.
+</li>
+<li>Submenu placement still mixes units under CSS <code>zoom</code>.
+</li>
+<li>Chatur TR-030: not a library fault; Chatur's own Mac run is still to do.
+</li>
+<li><code>tests/mac-aot/run.sh</code>: 51 demo pages and its <code>all</code> scenario were not run.
 </li>
 <li>Replies go only in this repository's <code>docs/</code> copies (owner's rule of 2026-11-19).
 </li>
 <li>TrStudio TR-016 needs the rendered class from TrStudio's Mac web view.
-</li>
-<li>REQ-UI-021, REQ-UI-028 and REQ-UI-063 can fail under load or two workers; each passes alone.
-</li>
-<li><code>tests/package/codex-agent-deployment.sh</code> drops the Primitives dll from <code>bin/</code>; rebuild before REQ-FN-012.
-</li>
-<li>The demo's gitignored <code>app.css</code> needs <code>tools/tailwindcss.exe</code>.
 </li>
 <li>CHANGELOG 2.2.3 to 2.2.5 not split by release; 2.1.10 and 2.2.0 have no section.
 </li>
@@ -197,32 +199,32 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <table>
 <thead><tr><th>Date</th><th>Phase</th><th>Result</th><th>Status table</th></tr></thead>
 <tbody>
-<tr><td>2026-11-05</td><td>build-phase + handoff</td><td>81/81 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
-<tr><td>2026-11-12</td><td>verify REQ-UI-065, REQ-UI-066</td><td>83/83 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
-<tr><td>2026-11-13</td><td>triage-and-fix + handoff</td><td>84/84 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
 <tr><td>2026-11-19</td><td>triage-and-fix + handoff</td><td>95/95 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
 <tr><td>2026-11-28</td><td>triage-and-fix + handoff</td><td>103/103 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
+<tr><td>2026-12-07</td><td>triage-and-fix + handoff</td><td>108/108 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
+<tr><td>2026-12-07</td><td>triage-and-fix + handoff</td><td>109/109 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
+<tr><td>2026-12-07</td><td>status</td><td>109/109 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
 </tbody>
 </table>
 <h2 id="library-feedback-summary">Library feedback summary<a class="anchor-link" href="#library-feedback-summary">#</a></h2>
 <ul>
-<li>TechieFlow: 0 open · 1 fixed upstream, not yet re-checked (TF-006) · 5 closed — docs/TrBlazeUI-TechieFlow-Feedback.md
+<li>TechieFlow: 3 open (TF-007, TF-008, TF-009) · 1 fixed upstream, not yet re-checked (TF-006) · 5 closed — docs/TrBlazeUI-TechieFlow-Feedback.md
 </li>
 </ul>
 <h2 id="standards-compliance">Standards compliance<a class="anchor-link" href="#standards-compliance">#</a></h2>
 <ul>
-<li>Last check 2026-11-28: 0 findings in the 15 source files this run changed, see the checklist Remarks.
+<li>Last check 2026-12-07: build 0 warnings; test-settings scan passes on 81 test files.
 </li>
 </ul>
 <h2 id="deferred-future"><a id="deferred--future"></a>Deferred / future<a class="anchor-link" href="#deferred-future">#</a></h2>
 <ul>
-<li>Owner's call, not built: Chip, read-only InputOTP, Calendar day counts (MyDiary GLM-5.3); a read-only Markdown view (Chatur TR-029, in the Decision Request).
+<li>Owner's call, not built: Chip, read-only InputOTP, Calendar day counts (MyDiary GLM-5.3).
 </li>
 <li>Register <code>ContextMenuSub</code> in its list as Menubar now does (TR-023 cause).
 </li>
 <li>Submenu pull-back margin as a parameter.
 </li>
-<li>Dark Destructive Button text 2.77:1 (seen again on /verify-nov28).
+<li>Dark Destructive Button text 2.77:1.
 </li>
 <li>No test forces the portal-timeout inline fallback.
 </li>

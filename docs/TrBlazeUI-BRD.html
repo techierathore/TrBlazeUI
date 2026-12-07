@@ -106,7 +106,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <div class="layout">
   <nav class="side">
     <h1>TrBlazeUI — Business Requirements</h1>
-    <div class="sub">Last rendered: 2026-11-29</div>
+    <div class="sub">Last rendered: 2026-12-07</div>
     <div class="group">Contents</div>
     <ol>
         <li><a href="#table-of-contents">Table of Contents</a></li>
@@ -135,7 +135,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
         <li class="h3"><a href="#f-ai-ai-agent-skills">F-AI: AI agent skills</a></li>
         <li><a href="#functional-requirements-brd-ledger">10. Functional requirements (BRD ledger)</a></li>
         <li><a href="#non-functional-requirements">11. Non-functional requirements</a></li>
-        <li><a href="#constraints-assumptions">12. Constraints &amp;amp; assumptions</a></li>
+        <li><a href="#constraints-and-assumptions">12. Constraints and assumptions</a></li>
         <li><a href="#success-metrics">13. Success metrics</a></li>
         <li><a href="#risks">14. Risks</a></li>
         <li><a href="#glossary">15. Glossary</a></li>
@@ -143,7 +143,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
   </nav>
   <main>
     <h1>TrBlazeUI — Business Requirements</h1>
-    <div class="subtitle">Rendered 2026-11-29 &middot; source <code>TrBlazeUI-BRD.md</code></div>
+    <div class="subtitle">Rendered 2026-12-07 &middot; source <code>TrBlazeUI-BRD.md</code></div>
 
     <div class="toc-inline">
       <div>Contents</div>
@@ -174,12 +174,18 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
         <li class="h3"><a href="#f-ai-ai-agent-skills">F-AI: AI agent skills</a></li>
         <li><a href="#functional-requirements-brd-ledger">10. Functional requirements (BRD ledger)</a></li>
         <li><a href="#non-functional-requirements">11. Non-functional requirements</a></li>
-        <li><a href="#constraints-assumptions">12. Constraints &amp;amp; assumptions</a></li>
+        <li><a href="#constraints-and-assumptions">12. Constraints and assumptions</a></li>
         <li><a href="#success-metrics">13. Success metrics</a></li>
         <li><a href="#risks">14. Risks</a></li>
         <li><a href="#glossary">15. Glossary</a></li>
       </ol>
     </div>
+<table>
+<thead><tr><th></th><th></th></tr></thead>
+<tbody>
+<tr><td>Phase</td><td>1 of 1</td></tr>
+</tbody>
+</table>
 <h2 id="table-of-contents">Table of Contents<a class="anchor-link" href="#table-of-contents">#</a></h2>
 <ol>
 <li><a href="#executive-summary">Executive summary</a>
@@ -234,7 +240,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </li>
 <li><a href="#non-functional-requirements">Non-functional requirements</a>
 </li>
-<li><a href="#constraints-assumptions">Constraints &amp; assumptions</a>
+<li><a href="#constraints-and-assumptions">Constraints and assumptions</a>
 </li>
 <li><a href="#success-metrics">Success metrics</a>
 </li>
@@ -297,7 +303,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </ul>
 <h2 id="development-status"><a id="4-development-status"></a>4. Development status<a class="anchor-link" href="#development-status">#</a></h2>
 <p>Written by the status gate after every build, verify and handoff; not by hand.</p>
-<p><strong>Snapshot as of 2026-11-29.</strong> Live per-requirement status: <code>PROJECT-STATUS.md</code> and the Requirements Status table in <code>docs/TrBlazeUI-Checklist.md</code>.</p>
+<p><strong>Snapshot as of 2026-12-07.</strong> Live per-requirement status: <code>PROJECT-STATUS.md</code> and the Requirements Status table in <code>docs/TrBlazeUI-Checklist.md</code>.</p>
 <table>
 <thead><tr><th>Screen</th><th>Requirements</th><th>Verified</th><th>Open</th><th>Status</th></tr></thead>
 <tbody>
@@ -322,14 +328,16 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <tr><td>Sidebar and every component with a JS teardown</td><td>1</td><td>1</td><td>0</td><td>Done</td></tr>
 <tr><td>DatePicker</td><td>1</td><td>1</td><td>0</td><td>Done</td></tr>
 <tr><td>Badge</td><td>1</td><td>1</td><td>0</td><td>Done</td></tr>
-<tr><td>DataTable</td><td>1</td><td>1</td><td>0</td><td>Done</td></tr>
+<tr><td>DataTable</td><td>2</td><td>2</td><td>0</td><td>Done</td></tr>
 <tr><td>Stylesheet</td><td>1</td><td>1</td><td>0</td><td>Done</td></tr>
 <tr><td>LogView</td><td>1</td><td>1</td><td>0</td><td>Done</td></tr>
 <tr><td>Menubar</td><td>1</td><td>1</td><td>0</td><td>Done</td></tr>
-<tr><td>Calendar</td><td>1</td><td>1</td><td>0</td><td>Done</td></tr>
-<tr><td>Combobox</td><td>2</td><td>2</td><td>0</td><td>Done</td></tr>
+<tr><td>Calendar</td><td>2</td><td>2</td><td>0</td><td>Done</td></tr>
+<tr><td>Combobox</td><td>4</td><td>4</td><td>0</td><td>Done</td></tr>
 <tr><td>KeyboardShortcutService</td><td>1</td><td>1</td><td>0</td><td>Done</td></tr>
 <tr><td>Icons</td><td>1</td><td>1</td><td>0</td><td>Done</td></tr>
+<tr><td>Positioning</td><td>1</td><td>1</td><td>0</td><td>Done</td></tr>
+<tr><td>verify-markdown</td><td>1</td><td>1</td><td>0</td><td>Done</td></tr>
 </tbody>
 </table>
 <h2 id="stakeholders-users"><a id="5-stakeholders--users"></a>5. Stakeholders / users<a class="anchor-link" href="#stakeholders-users">#</a></h2>
@@ -693,7 +701,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <tr><td>Theme compatibility</td><td>shadcn/ui + tweakcn, light + dark</td></tr>
 </tbody>
 </table>
-<h2 id="constraints-assumptions"><a id="12-constraints--assumptions"></a>12. Constraints &amp; assumptions<a class="anchor-link" href="#constraints-assumptions">#</a></h2>
+<h2 id="constraints-and-assumptions"><a id="12-constraints-and-assumptions"></a>12. Constraints and assumptions<a class="anchor-link" href="#constraints-and-assumptions">#</a></h2>
 <ul>
 <li>Apache 2.0 license; the NOTICE file (original <em>Blazor Blueprint</em> attribution) MUST ship with any distribution.
 </li>

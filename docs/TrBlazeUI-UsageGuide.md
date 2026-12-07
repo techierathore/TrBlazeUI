@@ -157,6 +157,13 @@ bash tests/package/codex-agent-deployment.sh
 
 ## Consumer integration notes
 
+### Added 2026-12-07 (REQ-UI-101…REQ-UI-106 — new in the next release)
+
+- `<Markdown Text="@reply" />` shows a reply's markdown.
+- `DataTable ManualSorting` for self-paged lists; `Combobox AutoWidth`.
+- Calendar years follow `MinDate`/`MaxDate`; lists open correctly under CSS zoom.
+- **⚠ Enabled list items no longer carry a `"false"` disabled attribute.**
+
 ### Added 2026-11-28 (Chatur TR-028, TR-030, TechieBlog TR-078, Sevak Senders — REQ-UI-092…REQ-UI-095 — next release)
 
 - **Icons in a precompiled Mac Catalyst or iOS app**: the Lucide, Heroicons and Feather tables are embedded data read once, and the icons no longer run a regular expression on each draw. Nothing changes in your markup. A Mac app that switched on `UseInterpreter` only for icons can try a Release build without it.

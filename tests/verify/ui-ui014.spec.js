@@ -5,9 +5,10 @@
 // getByRole name-matching + ariaSnapshot) and, when @axe-core is resolvable, the exact
 // axe `button-name` rule AstroLyfe used. A <button role="combobox"> is NOT a
 // name-from-content role, so this fails unless the trigger carries aria-labelledby/aria-label.
+const { setting } = require('./_settings');
 const { chromium } = require('playwright');
 
-const BASE = process.env.SMOKE_URL || 'http://localhost:5213';
+const BASE = setting('SMOKE_URL') || 'http://localhost:5213';
 const URL = BASE + '/verify-ui014';
 
 const results = [];

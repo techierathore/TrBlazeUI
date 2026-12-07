@@ -9,9 +9,10 @@
 // pressed, as Chatur's LoadRecentAsync does.
 // The title starts with the checklist row id (tf-verify-tests.sh).
 // Base URL: BASE_URL, else the demo's default http://localhost:5213.
+import { setting } from './_settings';
 import { test, expect } from '@playwright/test';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 const MARGIN = 8;
 
 test.describe('Chatur TR-025 — a pulled-back submenu keeps its 8 px margin when its rows wrap', () => {

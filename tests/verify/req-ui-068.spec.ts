@@ -14,11 +14,12 @@
 // The title starts with the checklist row id, which is how tf-verify-tests.sh maps a test to a row.
 // Harness page: demos/TrBlazeUI.Demo.Shared/Pages/VerifySevakTr049.razor (/verify-sevak-tr049).
 // Base URL: BASE_URL, else the demo's default http://localhost:5213.
+import { setting } from './_settings';
 import { test, expect, type Page } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 // Where every page is sent: a page whose own first render calls no script module.
 const AWAY = '/components/badge';
 
@@ -93,7 +94,7 @@ function allRoutes(): string[] {
   walk(vRoot);
   const vAll = [...vFound].filter(r => r !== AWAY).sort();
   // SWEEP_SHARD=i/n runs every n-th page from the i-th (0-based), so a long sweep can be split.
-  const vShard = /^(\d+)\/(\d+)$/.exec(process.env.SWEEP_SHARD || '');
+  const vShard = /^(\d+)\/(\d+)$/.exec(setting('SWEEP_SHARD') || '');
   return vShard ? vAll.filter((_, i) => i % Number(vShard[2]) === Number(vShard[1])) : vAll;
 }
 

@@ -1,0 +1,130 @@
+@page "/verify-dec07"
+@using TrBlazeUI.Components.Calendar
+@using TrBlazeUI.Components.Combobox
+@using TrBlazeUI.Components.Command
+@using TrBlazeUI.Components.DataTable
+@using TrBlazeUI.Components.DatePicker
+@using TrBlazeUI.Components.Popover
+@using TrBlazeUI.Components.Select
+@using TrBlazeUI.Primitives.Table
+
+@* Verification harness for the 7 Dec 2026 consumer feedback (TR-023, TR-029 to TR-032).
+   Not a documentation demo: tests/verify/req-ui-101.spec.ts drives each block. *@
+
+<PageTitle>Verify 7 Dec - TrBlazeUI</PageTitle>
+
+<div class="mx-auto max-w-md space-y-8 p-4">
+    <h1 class="text-2xl font-bold" data-testid="verify-heading">Feedback of 7 Dec</h1>
+
+    <section class="space-y-2" data-testid="zoom-block">
+        <h2 class="text-lg font-semibold">Lists under a zoomed page</h2>
+        <div class="pl-24">
+            <Select TValue="string" @bind-Value="objFruit">
+                <SelectTrigger Class="w-[160px]" data-testid="zoom-trigger">
+                    <SelectValue Placeholder="Pick one" />
+                </SelectTrigger>
+                <SelectContent data-testid="zoom-list">
+                    <SelectItem Value="@("a")" Text="Apple" />
+                    <SelectItem Value="@("b")" Text="Banana" />
+                </SelectContent>
+            </Select>
+        </div>
+        <div class="pl-24">
+            <Popover>
+                <PopoverTrigger data-testid="zoom-popover-trigger">Open popover</PopoverTrigger>
+                <PopoverContent Class="w-40" Align="TrBlazeUI.Primitives.Services.PopoverAlign.Start" data-testid="zoom-popover">Popover body</PopoverContent>
+            </Popover>
+        </div>
+    </section>
+
+    <section class="space-y-2">
+        <h2 class="text-lg font-semibold">Years from MinDate to MaxDate</h2>
+        <DatePicker @bind-Value="objBirth"
+                    MinDate="@(new DateTime(1900, 1, 1))"
+                    MaxDate="@DateTime.Today"
+                    data-testid="birth-trigger" />
+        <p data-testid="birth-echo">@objBirth?.ToString("yyyy-MM-dd")</p>
+        <Calendar data-testid="open-calendar" />
+        <Calendar data-testid="old-calendar" Selected="@(new DateTime(1850, 6, 1))" />
+    </section>
+
+    <section class="space-y-2">
+        <h2 class="text-lg font-semibold">Combobox list items</h2>
+        <div style="width: 220px">
+            <Combobox TItem="Person"
+                      Items="@People"
+                      @bind-Value="objPerson"
+                      ValueSelector="@(aPerson => aPerson.Key)"
+                      DisplaySelector="@(aPerson => aPerson.Name)"
+                      Placeholder="Pick a person"
+                      Class="w-full"
+                      AutoWidth="true"
+                      Id="pick-person" />
+        </div>
+        <p data-testid="person-echo">@objPerson</p>
+        <Command data-testid="plain-command">
+            <CommandList>
+                <CommandItem Value="on">Available</CommandItem>
+                <CommandItem Value="off" Disabled="true">Unavailable</CommandItem>
+            </CommandList>
+        </Command>
+    </section>
+
+    <section class="space-y-2">
+        <h2 class="text-lg font-semibold">Sorting a list the page cuts itself</h2>
+        <DataTable TData="Ticket" Data="@objPageRows" ShowPagination="false"
+                   ManualSorting="true" OnSort="HandleSort" data-testid="ticket-table">
+            <Columns>
+                <DataTableColumn TData="Ticket" TValue="string" Property="@(aTicket => aTicket.Title)" Header="Title" Id="title" Sortable />
+                <DataTableColumn TData="Ticket" TValue="string" Property="@(aTicket => aTicket.Priority)" Header="Priority" Id="priority" Sortable />
+            </Columns>
+        </DataTable>
+        <p data-testid="sort-echo">@objSortEcho</p>
+    </section>
+</div>
+
+@code {
+    private const int PageSize = 3;
+
+    private record Person(string Key, string Name);
+
+    private record Ticket(string Title, string Priority, int Rank);
+
+    private static readonly Person[] People =
+    [
+        new("1", "Ann Lee"),
+        new("2", "Bartholomew Featherstonehaugh-Cholmondeley"),
+        new("3", "Cy Dunn"),
+    ];
+
+    // Priority sorts by its rank, not by its spelling: only the page knows that order.
+    private static readonly Ticket[] Tickets =
+    [
+        new("Golf", "Medium", 2),
+        new("Foxtrot", "Low", 1),
+        new("Echo", "High", 3),
+        new("Delta", "Low", 1),
+        new("Charlie", "Medium", 2),
+        new("Bravo", "High", 3),
+        new("Alpha", "Low", 1),
+    ];
+
+    private string? objFruit;
+    private string? objPerson;
+    private DateTime? objBirth;
+    private string objSortEcho = "unsorted";
+    private List<Ticket> objPageRows = Tickets.Take(PageSize).ToList();
+
+    private void HandleSort((string ColumnId, SortDirection Direction) aSort)
+    {
+        Func<Ticket, object> vKey = aSort.ColumnId == "priority" ? aTicket => aTicket.Rank : aTicket => aTicket.Title;
+        IEnumerable<Ticket> vSorted = aSort.Direction switch
+        {
+            SortDirection.Ascending => Tickets.OrderBy(vKey).ThenBy(aTicket => aTicket.Title),
+            SortDirection.Descending => Tickets.OrderByDescending(vKey).ThenBy(aTicket => aTicket.Title),
+            _ => Tickets,
+        };
+        objSortEcho = $"{aSort.ColumnId} {aSort.Direction}";
+        objPageRows = vSorted.Take(PageSize).ToList();
+    }
+}

@@ -2,13 +2,14 @@
 // Each title starts with the checklist row id, which is how tf-verify-tests.sh maps a test to a row.
 // Most of these rows are about the repository and the build rather than a screen, so the checks are
 // made against the files and the build log; the ones that are about behaviour drive the running app.
+import { setting } from './_settings';
 import { test, expect, Page } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
 import { execFileSync } from 'child_process';
 
 const REPO = path.resolve(__dirname, '../..');
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 
 /** Every file under `dir` whose name ends with one of `exts`, skipping build output. */
 function walk(dir: string, exts: string[], out: string[] = []): string[] {

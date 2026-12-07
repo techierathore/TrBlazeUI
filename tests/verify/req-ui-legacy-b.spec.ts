@@ -2,18 +2,19 @@
 // REQ-UI-015 (ui-trstudio.spec.js), REQ-UI-018 and REQ-UI-012 (ui-techieblog.spec.js, the
 // attribute-splatting sweep), REQ-UI-019 and REQ-UI-009 (ui-tflens.spec.js, whose TR-008 checks are
 // the icon-name resolution). A title carrying two ids proves both rows with one script run.
+import { setting } from './_settings';
 import { test, expect } from '@playwright/test';
 import { execFileSync } from 'child_process';
 import path from 'path';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 const REPO = path.resolve(__dirname, '../..');
 
-function runScript(aName: string, aExtraEnv: Record<string, string> = {}): string {
-  const vOut = execFileSync('node', [path.join(REPO, 'tests/verify', aName)], {
+function runScript(aName: string, aExtraArgs: Record<string, string> = {}): string {
+  const vOut = execFileSync('node', [path.join(REPO, 'tests/verify', aName), `--SMOKE_URL=${BASE}`,
+    ...Object.entries(aExtraArgs).map(([k, v]) => `--${k}=${v}`)], {
     cwd: REPO,
     encoding: 'utf8',
-    env: { ...process.env, SMOKE_URL: BASE, ...aExtraEnv },
     stdio: ['ignore', 'pipe', 'pipe'],
     timeout: 540_000,
   });
