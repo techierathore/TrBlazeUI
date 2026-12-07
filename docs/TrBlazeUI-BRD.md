@@ -1,9 +1,5 @@
 # TrBlazeUI — Business Requirements
 
-| | |
-|---|---|
-| Phase | 1 of 1 |
-
 ## Table of Contents
 
 1. [Executive summary](#executive-summary)
@@ -31,7 +27,7 @@
    - [F-AI: AI agent skills](#f-ai-ai-agent-skills)
 10. [Functional requirements (BRD ledger)](#functional-requirements-brd-ledger)
 11. [Non-functional requirements](#non-functional-requirements)
-12. [Constraints and assumptions](#constraints-and-assumptions)
+12. [Constraints & assumptions](#constraints-assumptions)
 13. [Success metrics](#success-metrics)
 14. [Risks](#risks)
 15. [Glossary](#glossary)
@@ -76,7 +72,7 @@ This document captures, for the product owner, what TrBlazeUI delivers today (th
 
 Written by the status gate after every build, verify and handoff; not by hand.
 
-**Snapshot as of 2026-12-07.** Live per-requirement status: `PROJECT-STATUS.md` and the Requirements Status table in `docs/TrBlazeUI-Checklist.md`.
+**Snapshot as of 2026-12-04.** Live per-requirement status: `PROJECT-STATUS.md` and the Requirements Status table in `docs/TrBlazeUI-Checklist.md`.
 
 | Screen | Requirements | Verified | Open | Status |
 |---|---|---|---|---|
@@ -101,16 +97,14 @@ Written by the status gate after every build, verify and handoff; not by hand.
 | Sidebar and every component with a JS teardown | 1 | 1 | 0 | Done |
 | DatePicker | 1 | 1 | 0 | Done |
 | Badge | 1 | 1 | 0 | Done |
-| DataTable | 2 | 2 | 0 | Done |
+| DataTable | 1 | 1 | 0 | Done |
 | Stylesheet | 1 | 1 | 0 | Done |
 | LogView | 1 | 1 | 0 | Done |
 | Menubar | 1 | 1 | 0 | Done |
-| Calendar | 2 | 2 | 0 | Done |
-| Combobox | 4 | 4 | 0 | Done |
+| Calendar | 1 | 1 | 0 | Done |
+| Combobox | 2 | 2 | 0 | Done |
 | KeyboardShortcutService | 1 | 1 | 0 | Done |
 | Icons | 1 | 1 | 0 | Done |
-| Positioning | 1 | 1 | 0 | Done |
-| verify-markdown | 1 | 1 | 0 | Done |
 
 ## 5. Stakeholders / users
 
@@ -429,7 +423,7 @@ Claude Code (`/trblazeui`) and OpenCode agent skills (distributable copies in `d
 | Build warnings | 0 (warnings-as-errors) |
 | Theme compatibility | shadcn/ui + tweakcn, light + dark |
 
-## 12. Constraints and assumptions
+## 12. Constraints & assumptions
 
 - Apache 2.0 license; the NOTICE file (original *Blazor Blueprint* attribution) MUST ship with any distribution.
 - Distribution is via GitHub Packages under `techierathore`; consumers need a PAT with `read:packages`.

@@ -25,7 +25,8 @@ If you find a bug or have a feature request, please create an issue on GitHub:
 
 ### Prerequisites
 
-- **.NET 8 SDK** or later
+- **.NET 10 SDK** or later. Every project targets `net10.0`; `global.json` asks for 10.0.100 and
+  rolls forward to any newer SDK, so a machine that has only the .NET 11 SDK also builds the repo.
 - **Git** for version control
 - **IDE**: Visual Studio 2022, VS Code, or Rider (recommended)
 - **Tailwind CSS standalone CLI** (included in demo app, no Node.js required)

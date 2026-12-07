@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | App | TrBlazeUI |
-| Count | 112 logged: 11 open, 94 fixed, 0 will not fix, 7 withdrawn |
+| Count | 107 logged: 11 open, 89 fixed, 0 will not fix, 7 withdrawn |
 | Source | `docs/metrics/misses.jsonl`, one row per miss record. Rewritten by `tf-misses-md.sh` on every new record. Never edit it: a wrong row is corrected by a new record. |
-| Updated | 2026-12-07 |
+| Updated | 2026-12-04 |
 
 **Whose gap** answers the four questions of the miss protocol: **the app's spec** did not say it, so the checklist line is fixed; **the framework never said it**, so one requirement line and a check are added; **the check was too weak** (a review, or a script that did not fire), so the check is fixed; **said and ignored**, so the rule becomes a hook or is deleted. **not sorted** means the record predates the sort or nobody has answered yet; `bash .tfcore/utils/tf-emit.sh --amend <miss> sort <spec|unsaid|weak-check|ignored>` completes it.
 
@@ -25,17 +25,12 @@
 | MISS-TrBlazeUI-20260912-09 (REQ-UI-008) | 2026-09-12 by owner | the check was too weak | TfLens TR-028 (High, reproduced live on /charts/bar @1280): BarChart exposes no axis, grid or data-label control and no route to ApexChartOptions, so a chart cannot be made to match an approved design. Measured: 32 .apexcharts-gridline and 30 .apexcharts-yaxis-label rendered with no parameter to tur |
 | MISS-TrBlazeUI-20260912-08 (REQ-UI-020) | 2026-09-12 by owner | the app's spec | TfLens post-2.1.0 consumer-feedback fixes (TR-028…TR-035) |
 
-## Fixed (94)
+## Fixed (89)
 
 | Miss | Found | Closed | Whose gap | What went wrong |
 |---|---|---|---|---|
-| MISS-TrBlazeUI-20261207-07 (REQ-UI-106) | 2026-12-07 by owner | 2026-12-07 by triage-and-fix | the app's spec | A read-only Markdown view (Chatur markdown entry, decision 1 option A) |
-| MISS-TrBlazeUI-20261207-06 | 2026-12-07 by owner | 2026-12-07 by log-miss | said and ignored | The agent wrote a release number of its own choosing into this repository; the number is the owner's, set by the release tag |
-| MISS-TrBlazeUI-20261207-05 (REQ-UI-105) | 2026-12-07 by owner | 2026-12-07 by triage-and-fix | the app's spec | Floating lists open under their box on a page zoomed with CSS zoom (consumer entry TR-023) |
-| MISS-TrBlazeUI-20261207-04 (REQ-UI-104) | 2026-12-07 by owner | 2026-12-07 by triage-and-fix | the app's spec | A Combobox list can grow to its longest item (consumer entry TR-031) |
-| MISS-TrBlazeUI-20261207-03 (REQ-UI-103) | 2026-12-07 by owner | 2026-12-07 by triage-and-fix | the check was too weak | Only a disabled Command or Combobox item carries a disabled attribute (consumer entry TR-030) |
-| MISS-TrBlazeUI-20261207-02 (REQ-UI-102) | 2026-12-07 by owner | 2026-12-07 by triage-and-fix | the app's spec | The calendar year list follows MinDate and MaxDate (consumer entry TR-029) |
-| MISS-TrBlazeUI-20261207-01 (REQ-UI-101) | 2026-12-07 by owner | 2026-12-07 by triage-and-fix | the app's spec | A caller that pages its own rows can sort the whole list (consumer entry TR-032) |
+| MISS-TrBlazeUI-20261204-02 (REQ-UI-010) | 2026-12-04 by owner | 2026-12-04 by triage-and-fix | the check was too weak | Dark mode: Destructive button and badge text is 2.77:1 (white on red, 3:1 minimum) on /components/button, /components/datatable and /components/dialog. The demo's theme.css still carries the pre-2.1.0 palette (dark --destructive-foreground white) that the library fixed. |
+| MISS-TrBlazeUI-20261204-01 (REQ-FN-001) | 2026-12-04 by owner | 2026-12-04 by triage-and-fix | the check was too weak | Owner cannot build the demo Blazor Server app: dotnet reports 'A compatible .NET SDK was not found, requested 10.0.100'. The .NET 11 SDK install on 2026-11-17 removed the .NET 10 SDKs; global.json rollForward latestMinor never moves to SDK 11. |
 | MISS-TrBlazeUI-20261128-04 (REQ-UI-095) | 2026-11-28 by owner | 2026-11-28 by triage-and-fix | the app's spec | A Select with MatchTriggerWidth false opens and picks without error (Sevak Senders) |
 | MISS-TrBlazeUI-20261128-03 (REQ-UI-094) | 2026-11-28 by owner | 2026-11-28 by triage-and-fix | the app's spec | SelectSeparator exists and the AlertDialog example shows Button children (Chatur TR-028) |
 | MISS-TrBlazeUI-20261128-02 (REQ-UI-093) | 2026-11-28 by owner | 2026-11-28 by triage-and-fix | the app's spec | A whole-box padding replaces earlier per-side classes, so header-less CardContent keeps its top padding (TechieBlog TR-078) |

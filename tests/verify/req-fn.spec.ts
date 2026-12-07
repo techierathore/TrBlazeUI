@@ -88,6 +88,14 @@ test.describe('Functional requirements', () => {
     const log = latestBuildLog();
     expect(log, 'a build log exists').not.toBeNull();
     expect(log!, 'the build restored and compiled').not.toMatch(/\berror\s+[A-Z]{2}\d{4}/);
+
+    // 2026-12-04 owner report: installing the .NET 11 SDK removed every .NET 10 SDK, and a
+    // global.json pin of 10.0.100 with rollForward latestMinor then refused to build anything
+    // ("A compatible .NET SDK was not found"). The pin must accept a newer major SDK, which still
+    // compiles the net10.0 targets; CI installs 10.0.x, so it keeps building on .NET 10.
+    const globalJson = JSON.parse(read('global.json'));
+    expect(globalJson.sdk.version, 'global.json floor is a .NET 10 SDK').toMatch(/^10\./);
+    expect(['latestMajor', 'major'], 'global.json rolls forward to a newer major SDK').toContain(globalJson.sdk.rollForward);
   });
 
   test('REQ-FN-002 the coding standards hold across src and demos', () => {

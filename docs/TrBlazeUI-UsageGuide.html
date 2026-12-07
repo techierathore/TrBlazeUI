@@ -106,7 +106,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <div class="layout">
   <nav class="side">
     <h1>TrBlazeUI — Usage Guide (Test Users · Test Plan · Setup)</h1>
-    <div class="sub">Last rendered: 2026-12-07</div>
+    <div class="sub">Last rendered: 2026-12-04</div>
     <div class="group">Contents</div>
     <ol>
         <li><a href="#test-users-canonical-use-these-for-all-smoke-verify-uat">Test users (canonical — use THESE for all smoke / verify / UAT)</a></li>
@@ -136,7 +136,6 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
         <li><a href="#test-automated">Test (automated)</a></li>
         <li><a href="#smoke-checklist-quick-capability-pass">Smoke checklist (quick capability pass)</a></li>
         <li><a href="#consumer-integration-notes">Consumer integration notes</a></li>
-        <li class="h3"><a href="#added-2026-12-07-req-ui-101-req-ui-106-new-in-the-next-release">Added 2026-12-07 (REQ-UI-101…REQ-UI-106 — new in the next release)</a></li>
         <li class="h3"><a href="#added-2026-11-28-chatur-tr-028-tr-030-techieblog-tr-078-sevak-senders-req-ui-092-req-ui-095-next-release">Added 2026-11-28 (Chatur TR-028, TR-030, TechieBlog TR-078, Sevak Senders — REQ-UI-092…REQ-UI-095 — next release)</a></li>
         <li class="h3"><a href="#added-2026-11-21-astrolyfe-tr-016-tr-019-tr-021-tr-022-req-ui-084-req-ui-087-after-2-2-6">Added 2026-11-21 (AstroLyfe TR-016, TR-019, TR-021, TR-022 — REQ-UI-084…REQ-UI-087 — after 2.2.6)</a></li>
         <li class="h3"><a href="#added-2026-11-19-sevak-tr-050-chatur-tr-025-tr-027-tflens-tr-041-trstudio-tr-015-mydiary-tr-001-req-ui-069-req-ui-078-2-2-6-released-2026-11-19">Added 2026-11-19 (Sevak TR-050, Chatur TR-025…TR-027, TfLens TR-041, TrStudio TR-015, MyDiary TR-001 — REQ-UI-069…REQ-UI-078 — 2.2.6, released 2026-11-19)</a></li>
@@ -160,7 +159,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
   </nav>
   <main>
     <h1>TrBlazeUI — Usage Guide (Test Users · Test Plan · Setup)</h1>
-    <div class="subtitle">Rendered 2026-12-07 &middot; source <code>TrBlazeUI-UsageGuide.md</code></div>
+    <div class="subtitle">Rendered 2026-12-04 &middot; source <code>TrBlazeUI-UsageGuide.md</code></div>
 
     <div class="toc-inline">
       <div>Contents</div>
@@ -192,7 +191,6 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
         <li><a href="#test-automated">Test (automated)</a></li>
         <li><a href="#smoke-checklist-quick-capability-pass">Smoke checklist (quick capability pass)</a></li>
         <li><a href="#consumer-integration-notes">Consumer integration notes</a></li>
-        <li class="h3"><a href="#added-2026-12-07-req-ui-101-req-ui-106-new-in-the-next-release">Added 2026-12-07 (REQ-UI-101…REQ-UI-106 — new in the next release)</a></li>
         <li class="h3"><a href="#added-2026-11-28-chatur-tr-028-tr-030-techieblog-tr-078-sevak-senders-req-ui-092-req-ui-095-next-release">Added 2026-11-28 (Chatur TR-028, TR-030, TechieBlog TR-078, Sevak Senders — REQ-UI-092…REQ-UI-095 — next release)</a></li>
         <li class="h3"><a href="#added-2026-11-21-astrolyfe-tr-016-tr-019-tr-021-tr-022-req-ui-084-req-ui-087-after-2-2-6">Added 2026-11-21 (AstroLyfe TR-016, TR-019, TR-021, TR-022 — REQ-UI-084…REQ-UI-087 — after 2.2.6)</a></li>
         <li class="h3"><a href="#added-2026-11-19-sevak-tr-050-chatur-tr-025-tr-027-tflens-tr-041-trstudio-tr-015-mydiary-tr-001-req-ui-069-req-ui-078-2-2-6-released-2026-11-19">Added 2026-11-19 (Sevak TR-050, Chatur TR-025…TR-027, TfLens TR-041, TrStudio TR-015, MyDiary TR-001 — REQ-UI-069…REQ-UI-078 — 2.2.6, released 2026-11-19)</a></li>
@@ -411,7 +409,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </ul>
 <h2 id="prerequisites">Prerequisites<a class="anchor-link" href="#prerequisites">#</a></h2>
 <ul>
-<li>.NET 10 SDK
+<li>.NET 10 SDK or later (global.json rolls forward to a newer SDK)
 </li>
 <li>A web browser
 </li>
@@ -472,17 +470,6 @@ bash tests/package/codex-agent-deployment.sh</code></pre>
 </li>
 </ul>
 <h2 id="consumer-integration-notes">Consumer integration notes<a class="anchor-link" href="#consumer-integration-notes">#</a></h2>
-<h3 id="added-2026-12-07-req-ui-101-req-ui-106-new-in-the-next-release"><a id="added-2026-12-07-req-ui-101req-ui-106--new-in-the-next-release"></a>Added 2026-12-07 (REQ-UI-101…REQ-UI-106 — new in the next release)<a class="anchor-link" href="#added-2026-12-07-req-ui-101-req-ui-106-new-in-the-next-release">#</a></h3>
-<ul>
-<li><code>&lt;Markdown Text="@reply" /&gt;</code> shows a reply's markdown.
-</li>
-<li><code>DataTable ManualSorting</code> for self-paged lists; <code>Combobox AutoWidth</code>.
-</li>
-<li>Calendar years follow <code>MinDate</code>/<code>MaxDate</code>; lists open correctly under CSS zoom.
-</li>
-<li><strong>⚠ Enabled list items no longer carry a <code>"false"</code> disabled attribute.</strong>
-</li>
-</ul>
 <h3 id="added-2026-11-28-chatur-tr-028-tr-030-techieblog-tr-078-sevak-senders-req-ui-092-req-ui-095-next-release"><a id="added-2026-11-28-chatur-tr-028-tr-030-techieblog-tr-078-sevak-senders--req-ui-092req-ui-095--next-release"></a>Added 2026-11-28 (Chatur TR-028, TR-030, TechieBlog TR-078, Sevak Senders — REQ-UI-092…REQ-UI-095 — next release)<a class="anchor-link" href="#added-2026-11-28-chatur-tr-028-tr-030-techieblog-tr-078-sevak-senders-req-ui-092-req-ui-095-next-release">#</a></h3>
 <ul>
 <li><strong>Icons in a precompiled Mac Catalyst or iOS app</strong>: the Lucide, Heroicons and Feather tables are embedded data read once, and the icons no longer run a regular expression on each draw. Nothing changes in your markup. A Mac app that switched on <code>UseInterpreter</code> only for icons can try a Release build without it.

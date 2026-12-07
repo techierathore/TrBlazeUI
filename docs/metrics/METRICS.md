@@ -4,17 +4,17 @@
      never hand-edited. Source: docs/metrics/*.jsonl (append-only) — schema at
      .tfcore/telemetry/SCHEMA.md. Figures from tf-metrics.sh --report --json / --phases / --estimates. -->
 
-**Snapshot as of 2026-12-07** (after the second 7 Dec triage-and-fix run, REQ-UI-106) · project_type `library` · schema v1
+**Snapshot as of 2026-12-04** (after the 4 Dec triage-and-fix run, REQ-FN-001 and REQ-UI-010) · project_type `library` · schema v1
 
-Sections 1 to 5 are refreshed to 2026-12-07; the per-phase tables from section 6 on are as of 2026-11-19, and so are the cost figures in §5 after attribution. `tf-metrics.sh --phases .` prints the current ones.
+Sections 1 to 5 are refreshed to 2026-12-04; the per-phase tables from section 6 on are as of 2026-11-19. `tf-metrics.sh --phases .` prints the current ones.
 
 | Stream | Records |
 |---|---|
-| `runs.jsonl` | 148 live (11 voided, excluded) |
-| `gates.jsonl` | 386 (0 backfilled, 0 malformed) |
+| `runs.jsonl` | 144 live (11 voided, excluded) |
+| `gates.jsonl` | 378 (0 backfilled, 0 malformed) |
 | `sessions.jsonl` | 30 (1 duplicate collapsed) |
 | `commits.jsonl` | 130 (commit hook installed) |
-| `misses.jsonl` | 105 miss + 98 miss-fix (7 misses voided, 1 amendment applied, 0 orphans) |
+| `misses.jsonl` | 100 miss + 93 miss-fix (7 misses voided, 1 amendment applied, 0 orphans) |
 | `estimates.jsonl` | 0 — no estimates yet |
 
 ---
@@ -23,7 +23,7 @@ Sections 1 to 5 are refreshed to 2026-12-07; the per-phase tables from section 6
 
 | Provenance | project_type | REQs scored | First-pass | Rate |
 |---|---|---|---|---|
-| **Live** | library | 105 | 36 | 34% |
+| **Live** | library | 100 | 36 | 36% |
 | Backfilled† | — | 0 | 0 | — |
 
 † No backfilled REQ records exist.
@@ -34,16 +34,16 @@ Sections 1 to 5 are refreshed to 2026-12-07; the per-phase tables from section 6
 
 ## 2. Gate catch distribution
 
-### Live · `library` — 136 failures
+### Live · `library` — 132 failures
 
 | Gate | Caught | Share |
 |---|---|---|
 | acceptance | 3 | 2% |
-| **escaped** — no gate caught it | 133 | 98% |
+| **escaped** — no gate caught it | 129 | 98% |
 
 **Late gates that have never run here:** perf (since 2026-08-10), assets (since 2026-08-31), mockup-parity (since 2026-08-31), test-users (since 2026-11-01) — 0 runs, 0 catches each.
 
-**Most common failure classes** (miss stream, §5): unspecified-gap ×65, wrong-behaviour ×17, regression ×15.
+**Most common failure classes** (miss stream, §5): unspecified-gap ×59, wrong-behaviour ×18, regression ×16.
 
 ---
 
@@ -51,7 +51,7 @@ Sections 1 to 5 are refreshed to 2026-12-07; the per-phase tables from section 6
 
 | Provenance | project_type | REQs scored | Escaped failures | Rate |
 |---|---|---|---|---|
-| **Live** | library | 105 | 133 | 98% |
+| **Live** | library | 100 | 129 | 97% |
 
 The miss stream's own escape share (91%, §5) is computed from different records by a different definition and is reported there, not merged here.
 
@@ -63,15 +63,15 @@ Commit-derived rows are exempt from the provenance split; the rest are live `lib
 
 | Metric | Value |
 |---|---|
-| Runs total | 148 |
-| Rework ratio (fix-mode ÷ build-phase runs) | 750% |
+| Runs total | 144 |
+| Rework ratio (fix-mode ÷ build-phase runs) | 730% |
 | Batch size — median REQs per `build-phase` run | 3.0 |
 | REQ throughput — median REQs/hour | 13.82 |
 | Sessions / total tokens | 30 / 13,023,669 |
-| Tokens per `Verified` REQ | 52,094.7 |
+| Tokens per `Verified` REQ | 52,941.7 |
 | Commit cadence | 2.6 commits/active day over 50 days |
 
-Cost in USD is not reported here. Claude Code transcripts carry token counts but no per-message dollar cost (`cost_usd` is `null` on every Claude Code record); this framework runs on subscriptions where marginal per-token cost is not the real unit, and no rate-card estimate is printed. OpenCode runs do carry real provider cost — see §6.
+Cost in USD is not reported here. Claude Code transcripts carry token counts but no per-message dollar cost (`cost_usd` is `null` on every Claude Code record); this framework runs on subscriptions where marginal per-token cost is not the real unit, and no rate-card estimate is printed. OpenCode runs do carry real provider cost — see §6. The tool also prints a *list price* ($1,366.74 over 125 priced runs, $5.56 per Verified REQ): the published rate applied to measured tokens, a comparison aid and not a bill.
 
 ---
 
@@ -79,42 +79,41 @@ Cost in USD is not reported here. Claude Code transcripts carry token counts but
 
 | Metric | Value |
 |---|---|
-| Misses logged | 105 (11 open, 94 resolved, 0 wont-fix) |
-| Design-miss share (`unspecified-gap`) | 62% |
+| Misses logged | 100 (11 open, 89 resolved, 0 wont-fix) |
+| Design-miss share (`unspecified-gap`) | 59% |
 | Escape share (found by a human / outside a gate) | 91% |
-| Found by | owner 93 · library-feedback 6 · gate 3 · production 3 |
+| Found by | owner 88 · library-feedback 6 · gate 3 · production 3 |
 
 **Miss classes**
 
 | Class | n | Share |
 |---|---|---|
-| unspecified-gap | 65 | 62% |
-| wrong-behaviour | 17 | 17% |
-| regression | 15 | 15% |
+| unspecified-gap | 59 | 59% |
+| wrong-behaviour | 18 | 18% |
+| regression | 16 | 16% |
 | partial-implementation | 5 | 5% |
 | missed-requirement | 1 | 1% |
 | scope-creep | 1 | 1% |
-| standards-violation | 1 | 1% |
 
-**Why it was missed** — 102 of 105 eligible misses assessed (0 predate the field; 0 escapes missing it)
+**Why it was missed** — 97 of 100 eligible misses assessed (0 predate the field; 0 escapes missing it)
 
 | Practice | n | Share |
 |---|---|---|
-| missing-checklist-item | 67 | 66% |
-| insufficient-verify-method | 32 | 31% |
-| instruction-ignored | 3 | 3% |
+| missing-checklist-item | 61 | 63% |
+| insufficient-verify-method | 34 | 35% |
+| instruction-ignored | 2 | 2% |
 
-**Gap sort** — 92 of 94 eligible (11 misses predate the field and are outside the denominator)
+**Gap sort** — 87 of 89 eligible (11 misses predate the field and are outside the denominator)
 
 | Sort | n | Share |
 |---|---|---|
-| spec | 62 | 67% |
-| weak-check | 28 | 30% |
-| ignored | 2 | 2% |
+| spec | 57 | 66% |
+| weak-check | 29 | 33% |
+| ignored | 1 | 1% |
 
 ### 5a. Attribution — `linked` records only
 
-**12 of 105 misses are attributed; 93 excluded** (`origin_confidence` not `linked`).
+**12 of 100 misses are attributed; 88 excluded** (`origin_confidence` not `linked`).
 
 | By | Counts |
 |---|---|
