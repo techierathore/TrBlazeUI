@@ -11,7 +11,35 @@ All five packages share a single version number: **TrBlazeUI.Primitives**,
 
 ## [Unreleased]
 
-Answers AstroLyfe TR-016, TR-019, TR-021 and TR-022 (read on 21 Nov 2026), and re-checks Sevak
+### Added
+
+- **`Markdown`, a read-only markdown view (Chatur TR-029).** `<Markdown Text="@reply" />` in
+  `TrBlazeUI.Components.Prose`: the `MarkdownEditor` preview's converter and sanitizer, with raw
+  HTML and the `{...}` attribute syntax off. Row REQ-UI-106.
+
+Five consumer entries (TR-023, TR-029 to TR-032). Rows REQ-UI-101 to REQ-UI-105; test
+`tests/verify/req-ui-101.spec.ts`, harness `/verify-dec07`.
+
+### Added
+
+- **`DataTable.ManualSorting` (TR-032).** For a page that gives the grid one page of a longer list:
+  headers still show their arrow and raise `OnSort`, and the grid draws `Data` in the order given.
+  `OnSort` already existed and is now in the AI reference.
+- **`Combobox.AutoWidth` (TR-031)** and `PopoverContent.MinTriggerWidth`: the list is at least as
+  wide as the button, grows to its longest item and stays inside the window.
+
+### Fixed
+
+- **The calendar's year list follows `MinDate` and `MaxDate` (TR-029).** It was fixed at fifty years
+  either side of today, so a birth date before then could not be picked from it.
+- **Floating lists on a page zoomed with CSS `zoom` (TR-023).** `Select`, `Popover`, menus and
+  tooltips opened further right and down than their box (or left and up below 1). Measured in
+  Chromium and in WebKit (`tests/verify/tools/zoom-check.js`).
+- **An enabled `Command` or `Combobox` item no longer writes a disabled attribute (TR-030).** It
+  wrote `data-disabled="false"`, which anything testing for the attribute reads as disabled.
+  **Behaviour change** for a selector that matched the `"false"` value.
+
+Answers consumer entry TR-016, TR-019, TR-021 and TR-022 (read on 21 Nov 2026), and re-checks Sevak
 TR-047, TR-048, TR-050 and TrStudio TR-015, TR-016 against the code. Rows REQ-UI-084 to REQ-UI-087;
 test `tests/verify/req-ui-084.spec.ts`, harness `/verify-astrolyfe`.
 
@@ -21,28 +49,32 @@ Also answers Chatur TR-025 to TR-030, TechieBlog TR-078 and Sevak's Senders cras
 
 ### Fixed
 
-- **A `SelectItem` with only `Text` draws it (AstroLyfe TR-016).** The styled item drew only its
+- **A `SelectItem` with only `Text` draws it (consumer entry TR-016).** The styled item drew only its
   child content, so `<SelectItem Value="K" Text="KP" />` showed a blank row. It now draws `Text`
   when it has no child content (child content still wins), and the closed trigger reads the same
   text.
-- **`Combobox.Id` reaches the trigger button (AstroLyfe TR-021).** `Id` is now a real parameter
+- **`Combobox.Id` reaches the trigger button (consumer entry TR-021).** `Id` is now a real parameter
   (`id="..."` binds to it too) and is written on the `role="combobox"` button, so
   `<Label For="...">` can point at it. Before, the id went to the wrapper `<div>`, which a label
   cannot be tied to. Underneath, a primitive `PopoverTrigger` that carries an `id` now tells its
   context (`PopoverContext.CustomTriggerId`), so click-outside still recognises the trigger.
   **Behaviour change:** an `Id` set on a `Combobox` used to land on the wrapper; it now lands on the
   button.
-- **Icons in a precompiled Mac Catalyst or iOS app (Chatur TR-030).** A Release Mac Catalyst build
-  (Mono AOT, no interpreter) stopped rendering at its first `LucideIcon` with nothing logged. The
-  icon tables of all three sets were generated C# dictionary initialisers, one static constructor
-  of 30 KB of IL for Lucide and 21 KB for Heroicons, and each icon ran two `Regex.Replace` calls on
-  every draw. The tables are now tab-separated files embedded in each assembly and read once
-  (`Data/*.tsv`, written by the packages' generator scripts), and the colour attributes are removed
-  by plain string code, cached per icon. The data is byte for byte what it was (every name, alias and
-  SVG body compared), and the new stripping matches the old regular expressions on every icon. The
-  Mono full-AOT compiler builds all three assemblies. Not proven on a Mac: this machine has none,
-  and the old assembly also compiled under full AOT here, so Chatur's next Mac Release run is the
-  proof.
+- **The icon tables are embedded data (first made for Chatur TR-030, which they did not cause).**
+  The icon tables of all three sets were generated C# dictionary initialisers, one static
+  constructor of 30 KB of IL for Lucide and 21 KB for Heroicons, and each icon ran two
+  `Regex.Replace` calls on every draw. The tables are now tab-separated files embedded in each
+  assembly and read once (`Data/*.tsv`, written by the packages' generator scripts), and the colour
+  attributes are removed by plain string code, cached per icon. The data is byte for byte what it
+  was (every name, alias and SVG body compared), and the new stripping matches the old regular
+  expressions on every icon. Each icon assembly is about half the size. **This did not fix TR-030
+  and was never its cause:** on a Mac (29 Nov 2026) a precompiled Mac Catalyst app draws the icons
+  with the old tables and with the new ones. The stall belongs to the app: a library that makes
+  code at run time (Dapper, in Chatur's start-up read) cannot do so in a precompiled app without
+  an interpreter, and Blazor's web view drops the first screen without logging the exception. The
+  AI reference (§1, "A Mac Catalyst or iOS app") now gives apps the setting,
+  `<MtouchInterpreter>-all</MtouchInterpreter>`, with its measured cost. `tests/mac-aot/run.sh` is
+  the Mac check.
 - **A whole-box class replaces the per-side classes before it (TechieBlog TR-078).** `cn("p-6 pt-0",
   "p-6")` kept the default `pt-0`, which the stylesheet places after `p-6`, so a `CardContent` (or
   `CardFooter`) without a header above it lost its top padding whatever the caller wrote. `cn()`
@@ -54,6 +86,17 @@ Also answers Chatur TR-025 to TR-030, TechieBlog TR-078 and Sevak's Senders cras
 - **`SelectSeparator` exists (Chatur TR-028).** The reference listed it among Select's parts, but
   `TrBlazeUI.Components.Select` had none, so it failed to compile (RZ10012). It draws the same line
   as `DropdownMenuSeparator` and is not an option.
+- **The repository builds with a newer .NET SDK (repository only; the packages are unchanged).**
+  `global.json` asked for SDK 10.0.100 with `rollForward: latestMinor`, which never moves to a new
+  major, so a machine where installing the .NET 11 SDK had removed the .NET 10 SDKs could not
+  build anything ("A compatible .NET SDK was not found"). It now rolls forward with `latestMajor`;
+  every project still targets `net10.0`, and CI still installs 10.0.x. Row REQ-FN-001.
+- **The demos' dark-mode Destructive text is readable again (demos only; the packages are
+  unchanged).** The demos' `theme.css` overrides the library's tokens and still held the palette
+  from before 2.1.0, so a dark-mode Destructive button or badge drew white text on red at
+  2.77 : 1. Its contrast tokens (`--muted-foreground`, `--accent`, `--destructive`,
+  `--destructive-foreground`, `--input`, `--ring`, `--sidebar-ring`) now match the library's.
+  Row REQ-UI-010; test `tests/verify/req-ui-010.spec.ts`.
 
 ### ⚠ Behaviour changes to review before upgrading
 
@@ -72,7 +115,7 @@ Also answers Chatur TR-025 to TR-030, TechieBlog TR-078 and Sevak's Senders cras
 
 ### Documentation
 
-- `TrBlazeUI-AI-Reference.md`: `FileUpload.DropzoneContent` with an example (AstroLyfe TR-019), the
+- `TrBlazeUI-AI-Reference.md`: `FileUpload.DropzoneContent` with an example (consumer entry TR-019), the
   `Combobox.Id` row, and the `SelectItem` `Text` rule.
 - `TrBlazeUI-AI-Reference.md`: the AlertDialog example puts a `Button` inside `AlertDialogCancel` and
   `AlertDialogAction` (with plain text the default `AsChild` draws plain text, Chatur TR-028);
@@ -81,7 +124,7 @@ Also answers Chatur TR-025 to TR-030, TechieBlog TR-078 and Sevak's Senders cras
 
 ### Not changed
 
-- **AstroLyfe TR-022 (a `Select` in a modal `Dialog`)** was fixed after 2.1.4; it opens above the
+- **consumer entry TR-022 (a `Select` in a modal `Dialog`)** was fixed after 2.1.4; it opens above the
   dialog and keeps its choice. Now held by a test for the row it never had.
 - **Sevak TR-047** (2.2.4), **TR-048** (2.2.2) and **TR-050** (2.2.6) are in the code; their
   tests pass.
@@ -1346,7 +1389,7 @@ Every fix and every new component is demonstrated in the demo apps, not just des
 
 ## [2.0.0] — published to nuget.org
 
-Consumer-feedback release closing the AstroLyfe UAT-2/UAT-3 findings (`REQ-UI-016`).
+Consumer-feedback release closing the a consuming app UAT-2/UAT-3 findings (`REQ-UI-016`).
 Verified 2026-07-21: Release build 0 warnings / 0 errors; 21/21 headless-Chromium checks.
 
 > **Why a major bump:** `DataTable.ShowToolbar` changes its default value, which alters the
@@ -1370,7 +1413,7 @@ Verified 2026-07-21: Release build 0 warnings / 0 errors; 21/21 headless-Chromiu
   gated on `objProcessedData.Any()`, so a one-row grid still painted
   "Showing 1-1 of 1 / Rows per page / Page 1 of 1 / « ‹ › »". The guard is now
   `TotalItems > PageSize`, so pagination appears only when there is more than one page.
-  `ShowPagination="false"` still suppresses it unconditionally. *(AstroLyfe TR-010)*
+  `ShowPagination="false"` still suppresses it unconditionally. *(consumer entry TR-010)*
 
 - **`DialogContent` / `AlertDialogContent` can no longer render above the top of the viewport.**
   A dialog taller than the viewport used to position its header off-screen — measured
@@ -1383,7 +1426,7 @@ Verified 2026-07-21: Release build 0 warnings / 0 errors; 21/21 headless-Chromiu
   immune to the `transform`-vs-standalone-`translate` distinction that made consumer-side CSS
   overrides version-fragile. **If you shipped such an override, you can remove it** — it is no
   longer needed, and it remains compatible if you keep it. `Sheet`/`Drawer` position with
-  `inset-y-0` and are deliberately untouched. *(AstroLyfe TR-011)*
+  `inset-y-0` and are deliberately untouched. *(consumer entry TR-011)*
 
 - **Popover surfaces are opaque without host-defined theme tokens.** `SelectContent` and the
   other `bg-popover` surfaces resolve `var(--popover)`, which the library never defined — so an
@@ -1394,7 +1437,7 @@ Verified 2026-07-21: Release build 0 warnings / 0 errors; 21/21 headless-Chromiu
   `--popover-foreground`, `--background`, `--foreground`, `--border`, `--muted`, `--accent`,
   `--ring`, … in both light and `.dark`). They are declared inside `@layer base` **and** wrapped
   in `:where()` so they carry zero specificity — **any** host declaration still wins, layered or
-  not. This is a floor, not a ceiling: themed applications are unaffected. *(AstroLyfe TR-012)*
+  not. This is a floor, not a ceiling: themed applications are unaffected. *(consumer entry TR-012)*
 
 ### Changed
 
@@ -1415,7 +1458,7 @@ Verified 2026-07-21: Release build 0 warnings / 0 errors; 21/21 headless-Chromiu
 ## [1.0.7]
 
 Consumer-feedback release closing the TrStudio findings (`REQ-UI-015`) and the earlier
-AstroLyfe findings (`REQ-UI-014`).
+a consuming app findings (`REQ-UI-014`).
 
 ### Fixed
 

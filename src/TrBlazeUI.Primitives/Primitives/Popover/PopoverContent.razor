@@ -19,6 +19,7 @@
                     Align="@Align"
                     Offset="@Offset"
                     MatchAnchorWidth="@MatchTriggerWidth"
+                    MinAnchorWidth="@MinTriggerWidth"
                     Strategy="@Strategy"
                     ZIndex="@ZIndex"
                     OnReady="@HandleFloatingReady">
@@ -83,6 +84,13 @@
     /// </summary>
     [Parameter]
     public bool MatchTriggerWidth { get; set; } = false;
+
+    /// <summary>
+    /// Whether the popover is at least as wide as the trigger and may grow to its content, up to
+    /// the window. Ignored when <see cref="MatchTriggerWidth"/> is true. Default is false.
+    /// </summary>
+    [Parameter]
+    public bool MinTriggerWidth { get; set; }
 
     /// <summary>
     /// CSS positioning strategy: "absolute" or "fixed".

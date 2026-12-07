@@ -5,11 +5,12 @@
 //
 // Each title starts with the checklist row id, which is how tf-verify-tests.sh maps a test to a
 // row. Measured in-process against the demo pages. Base URL: BASE_URL, else http://localhost:5213.
+import { setting } from './_settings';
 import { test, expect, Page } from '@playwright/test';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 const INVARIANT_NUMBER = /^-?\d+(\.\d+)?$/;
 
 async function open(aPage: Page, aRoute: string): Promise<void> {

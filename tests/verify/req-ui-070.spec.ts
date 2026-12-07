@@ -5,9 +5,10 @@
 //
 // The title starts with the checklist row id, which is how tf-verify-tests.sh maps a test to a row.
 // Page: /verify-trstudio-tr016. Base URL: BASE_URL, else the demo's default http://localhost:5213.
+import { setting } from './_settings';
 import { test, expect } from '@playwright/test';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 
 test.describe('TrStudio TR-016 — a Badge draws its new Class when the value changes', () => {
   test('REQ-UI-070 the class and colour of an Outline badge follow its Class both ways', async ({ page }) => {

@@ -1,0 +1,68 @@
+@namespace MacAot.Shape
+@using System.Data
+@using Dapper
+@using Microsoft.Data.Sqlite
+
+@* Not a TrBlazeUI component and it draws almost nothing. It does what an app's start-up component
+   does: reads a table while it initialises. The table lives in memory only (:memory:), never in a
+   file. The "data-" scenarios pick how the rows are read. *@
+<p id="data" data-rows="@objRows">rows read: @objRows</p>
+
+@code {
+    private int objRows = -1;
+
+    /// <summary>
+    /// How the rows are read: "plain" (a data reader), "class", "tuple" or "scalar" (all three Dapper).
+    /// </summary>
+    [Parameter, EditorRequired]
+    public string Kind { get; set; } = "plain";
+
+    /// <inheritdoc />
+    protected override async Task OnInitializedAsync()
+    {
+        RunLog.Write($"MACAOT data probe ({Kind}) starts reading");
+        try
+        {
+            objRows = await ReadAsync();
+            RunLog.Write($"MACAOT data probe ({Kind}) read {objRows} rows");
+        }
+        catch (NotImplementedException)
+        {
+            // The only failure this component expects, as the app it is modelled on does.
+        }
+    }
+
+    private async Task<int> ReadAsync()
+    {
+        using var vConnection = new SqliteConnection("Data Source=:memory:");
+        vConnection.Open();
+        using (var vSetUp = vConnection.CreateCommand())
+        {
+            vSetUp.CommandText = MemoryTable.SetUpSql;
+            vSetUp.ExecuteNonQuery();
+        }
+
+        switch (Kind)
+        {
+            case "tuple":
+                return (await vConnection.QueryAsync<(string Name, string Values, string Source)>(new CommandDefinition(MemoryTable.ReadSql)).ConfigureAwait(false)).Count();
+            case "class":
+                return (await vConnection.QueryAsync<ThemeRow>(new CommandDefinition(MemoryTable.ReadSql)).ConfigureAwait(false)).Count();
+            case "scalar":
+                return (int)await vConnection.ExecuteScalarAsync<long>(MemoryTable.CountSql).ConfigureAwait(false);
+            default:
+                using (var vCommand = vConnection.CreateCommand())
+                {
+                    vCommand.CommandText = MemoryTable.ReadSql;
+                    using var vReader = await vCommand.ExecuteReaderAsync().ConfigureAwait(false);
+                    var vCount = 0;
+                    while (await vReader.ReadAsync().ConfigureAwait(false))
+                    {
+                        vCount++;
+                    }
+
+                    return vCount;
+                }
+        }
+    }
+}

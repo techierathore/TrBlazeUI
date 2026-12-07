@@ -3,18 +3,19 @@
 // (ToggleGroup OnVariant) and the TR-013 defect on REQ-UI-021 (ToggleGroup dispose).
 // Run: SMOKE_URL=http://localhost:PORT node tests/verify/ui-chatur-3.spec.js
 //      APP_LOG=<the server log> is read from tests/.artifacts/verify/ when it is not given.
+const { setting } = require('./_settings');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
-const BASE = process.env.SMOKE_URL;
+const BASE = setting('SMOKE_URL');
 if (!BASE) { console.error('SMOKE_URL is not set'); process.exit(2); }
-const OUT = process.env.OUT_DIR || path.join(process.cwd(), 'tests', '.artifacts', 'chatur-3');
+const OUT = setting('OUT_DIR') || path.join(process.cwd(), 'tests', '.artifacts', 'chatur-3');
 fs.mkdirSync(OUT, { recursive: true });
 
 // The server log is the only place TR-013 shows: the browser has gone by the time it is written.
 const findAppLog = () => {
-  if (process.env.APP_LOG) return process.env.APP_LOG;
+  if (setting('APP_LOG')) return setting('APP_LOG');
   const vDir = path.join(process.cwd(), 'tests', '.artifacts', 'verify');
   const vPort = new URL(BASE).port;
   const vKeyed = path.join(vDir, `app-${vPort}.log`);
@@ -257,7 +258,7 @@ async function toggleGroupDispose(browser) {
   }
 
   // Past the server's one-minute limit on an unanswered call, with room to write the log.
-  await page.waitForTimeout(Number(process.env.TR013_WAIT_MS || 72000));
+  await page.waitForTimeout(Number(setting('TR013_WAIT_MS') || 72000));
   const tail = fs.readFileSync(APP_LOG, 'utf8').slice(start);
   const lines = tail.split('\n');
   const unhandled = lines.filter(l => /Unhandled exception/.test(l));

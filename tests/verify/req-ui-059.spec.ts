@@ -7,9 +7,10 @@
 // The title starts with the checklist row id, which is how tf-verify-tests.sh maps a test to a row.
 // Harness page: demos/TrBlazeUI.Demo.Shared/Pages/VerifyTr076.razor (/verify-tr076).
 // Base URL: BASE_URL, else the demo's default http://localhost:5213.
+import { setting } from './_settings';
 import { test, expect, Page } from '@playwright/test';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 
 interface Probe {
   openTag: string;

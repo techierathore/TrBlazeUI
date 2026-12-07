@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The page as an app usually writes it: the web view and its root component declared in XAML. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:shape="clr-namespace:MacAot.Shape"
+             x:Class="MacAot.XamlStartPage"
+             AutomationId="macaot-start-page">
+
+    <BlazorWebView x:Name="blazorWebView" HostPage="wwwroot/index.html" AutomationId="macaot-start-webview">
+        <BlazorWebView.RootComponents>
+            <RootComponent Selector="#app" ComponentType="{x:Type shape:Routes}" />
+        </BlazorWebView.RootComponents>
+    </BlazorWebView>
+
+</ContentPage>

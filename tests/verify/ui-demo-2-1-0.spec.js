@@ -4,8 +4,9 @@
 //   SMOKE_URL=http://<host>:<port> node tests/verify/ui-demo-2-1-0.spec.js
 // Complements tests/verify/ui-techieblog.spec.js, which asserts the library behaviour itself on
 // the /verify-techieblog harness; this one asserts that the DOCUMENTED EXAMPLES actually work.
+const { setting } = require('./_settings');
 const { chromium } = require('playwright');
-const BASE = process.env.SMOKE_URL;
+const BASE = setting('SMOKE_URL');
 const results = [];
 const check = (id, cond, detail) => { results.push({id, pass: !!cond}); console.log(`${cond?'PASS':'FAIL'}  ${id}  ${detail||''}`); };
 
@@ -123,7 +124,7 @@ const check = (id, cond, detail) => { results.push({id, pass: !!cond}); console.
   p = await open('/whats-new');
   const hooks = await p.evaluate(() => document.querySelectorAll('[data-testid^="wn-"]').length);
   check('whatsnew-splatting', hooks >= 12, `${hooks} elements carry a data-testid`);
-  await p.screenshot({ path: process.env.OUT_DIR + '/whats-new-1280.png', fullPage: false });
+  await p.screenshot({ path: setting('OUT_DIR') + '/whats-new-1280.png', fullPage: false });
   await p.close();
 
   check('no-page-errors', errs.length === 0, errs.join(' | ') || 'none');

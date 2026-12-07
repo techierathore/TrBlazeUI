@@ -112,7 +112,7 @@
         // offsets. Auto margins are never negative, so combined with the max-height cap below
         // the top can never sit above y=0 no matter how many stray -50% transform/translate
         // offsets a consumer stylesheet (or a future refactor) contributes. This removes the
-        // whole class of clipping bug AstroLyfe reported (transform + translate stacking),
+        // whole class of clipping bug a consuming app reported (transform + translate stacking),
         // rather than relying on there being exactly one offset for the height cap to absorb.
         //
         // TR-019: the panel is a COLUMN FLEX box, not a plain grid. That is what lets a

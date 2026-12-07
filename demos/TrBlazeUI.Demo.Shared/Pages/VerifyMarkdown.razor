@@ -1,0 +1,52 @@
+@page "/verify-markdown"
+@using TrBlazeUI.Components.Prose
+
+@* Verification harness for REQ-UI-106, the read-only Markdown view.
+   Not a documentation demo: tests/verify/req-ui-106.spec.ts drives each block. *@
+
+<PageTitle>Verify Markdown - TrBlazeUI</PageTitle>
+
+<div class="mx-auto max-w-2xl min-w-0 space-y-8 p-4">
+    <h1 class="text-2xl font-bold" data-testid="verify-heading">Markdown view</h1>
+
+    <section class="min-w-0 space-y-2" data-testid="reply-block">
+        <h2 class="text-lg font-semibold">A formatted reply</h2>
+        <Markdown Text="@Reply" data-testid="reply" />
+    </section>
+
+    <section class="space-y-2" data-testid="empty-block">
+        <h2 class="text-lg font-semibold">Empty text</h2>
+        <Markdown Text="" data-testid="empty-reply" />
+    </section>
+</div>
+
+@code {
+    private const string Reply = """
+        ## Weekly summary
+
+        The build is **ready for review**.
+
+        - First item
+        - Second item
+
+        Run `dotnet test` before you merge:
+
+        ```csharp
+        var vResult = await service.GetSummaryAsync("a deliberately long argument that is wider than a phone screen");
+        ```
+
+        | Area | Owner | Status | Notes about the current state of the work |
+        |------|-------|--------|-------------------------------------------|
+        | Forms | Team A | Done | Checked on desktop and on a narrow screen |
+
+        A styled word *here*{style="position:fixed;inset:0" class="fixed"}
+
+        <img src="x" onerror="window.markdownInjected = true">
+
+        <script>window.markdownInjected = true</script>
+
+        [Safe link](https://example.com/docs) and [unsafe link](javascript:window.markdownInjected=true)
+
+        https://example.com/a/very/long/address/without/any/spaces/that/would/otherwise/widen/the/page/considerably
+        """;
+}

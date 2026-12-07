@@ -3,6 +3,7 @@
 // tf-verify-tests.sh maps a test to a row. The measurements live in tests/verify/ui-chatur.spec.js
 // (a plain-Playwright script, 1280 + 390, screenshots under tests/.artifacts/chatur/); this file is
 // the runner-visible form: it runs that script once and asserts its checks entry by entry.
+import { setting } from './_settings';
 import { test, expect } from '@playwright/test';
 import { execFileSync } from 'child_process';
 import * as fs from 'fs';
@@ -18,8 +19,7 @@ test.describe.configure({ mode: 'serial' });
 test.beforeAll(async () => {
   test.setTimeout(480000);
   try {
-    execFileSync('node', [path.join('tests', 'verify', 'ui-chatur.spec.js')], {
-      env: { ...process.env, SMOKE_URL: process.env.BASE_URL || 'http://localhost:5213', OUT_DIR: OUT },
+    execFileSync('node', [path.join('tests', 'verify', 'ui-chatur.spec.js'), `--OUT_DIR=${OUT}`, `--SMOKE_URL=${setting('BASE_URL') || 'http://localhost:5213'}`], {
       stdio: 'pipe',
       timeout: 470000,
     });

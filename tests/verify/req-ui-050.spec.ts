@@ -7,9 +7,10 @@
 //
 // Titles start with the checklist row id, which is how tf-verify-tests.sh maps a test to a row.
 // Base URL: BASE_URL, else the demo's default http://localhost:5213.
+import { setting } from './_settings';
 import { test, expect, Page, Locator } from '@playwright/test';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 
 async function open(aPage: Page, aPath: string, aWidth = 1280): Promise<void> {
   await aPage.setViewportSize({ width: aWidth, height: 900 });

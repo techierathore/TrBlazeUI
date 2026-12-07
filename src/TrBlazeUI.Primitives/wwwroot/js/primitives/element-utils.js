@@ -1,3 +1,5 @@
+import { pageZoom } from './positioning.js';
+
 /**
  * Element utilities for common DOM operations
  * Provides reusable functions to replace eval() calls
@@ -31,8 +33,10 @@ export function placeUnderAnchor(anchor, floating, offset = 4) {
         return null;
     }
     const rect = anchor.getBoundingClientRect();
-    const x = Math.max(0, rect.left);
-    const y = rect.bottom + offset;
+    // The rect is in screen pixels; left/top are CSS pixels, which a zoomed page scales (TR-023).
+    const zoom = pageZoom();
+    const x = Math.max(0, rect.left / zoom);
+    const y = rect.bottom / zoom + offset;
     floating.style.position = 'fixed';
     floating.style.left = `${x}px`;
     floating.style.top = `${y}px`;

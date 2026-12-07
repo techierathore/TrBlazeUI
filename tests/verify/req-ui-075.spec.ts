@@ -10,9 +10,10 @@
 // <aside data-side>; in phone mode it is a Sheet that renders no aside until opened.
 // The title starts with the checklist row id (tf-verify-tests.sh).
 // Base URL: BASE_URL, else the demo's default http://localhost:5213.
+import { setting } from './_settings';
 import { test, expect, Page } from '@playwright/test';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 
 const dockedSidebars = (aPage: Page) => aPage.locator('aside[data-side]').count();
 

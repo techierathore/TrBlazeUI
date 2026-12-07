@@ -1,0 +1,93 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!-- The Mac check for Chatur TR-030: a MAUI Blazor Hybrid app for Mac Catalyst only, built against
+       this repository's source. Build and run it with ../run.sh, never by hand: the script keeps
+       every output under tests/mac-aot/bin and tests/mac-aot/obj. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-maccatalyst</TargetFramework>
+    <RuntimeIdentifier>maccatalyst-arm64</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>MacAot</RootNamespace>
+    <AssemblyName>MacAot</AssemblyName>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCssItems>false</EnableDefaultCssItems>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+
+    <ApplicationTitle>MacAot</ApplicationTitle>
+    <ApplicationId>dev.trblazeui.tests.macaot</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <!-- The installed Mac Catalyst workload names one Xcode release and stops the build on any
+         other; this Mac's Xcode is newer. The check is switched off, the tools are used as they are. -->
+    <ValidateXcodeVersion>false</ValidateXcodeVersion>
+
+    <!-- The three switches run.sh turns. Defaults are the failing shape Chatur reported:
+         library source from this repository, trimming off, no interpreter. -->
+    <MacAotSrc Condition="'$(MacAotSrc)' == ''">$(MSBuildThisFileDirectory)..\..\..\src</MacAotSrc>
+    <MacAotLink Condition="'$(MacAotLink)' == ''">None</MacAotLink>
+    <MtouchLink>$(MacAotLink)</MtouchLink>
+    <UseInterpreter Condition="'$(MacAotInterpreter)' != ''">$(MacAotInterpreter)</UseInterpreter>
+    <MtouchInterpreter Condition="'$(MacAotMtouchInterpreter)' != ''">$(MacAotMtouchInterpreter)</MtouchInterpreter>
+  </PropertyGroup>
+
+  <!-- run.sh sends every project's output to tests/mac-aot/bin and tests/mac-aot/obj (ArtifactsPath),
+       and the SDK leaves everything under that path out of its default file lists. This folder is
+       under it, so its files are listed here by hand. -->
+  <ItemGroup>
+    <Compile Include="**\*.cs" />
+    <RazorComponent Include="**\*.razor" />
+    <Content Include="wwwroot\**" />
+    <MauiXaml Include="**\*.xaml" />
+  </ItemGroup>
+
+  <!-- The MAUI packages: the installed workload's own, unless MacAotMauiVersion pins others. -->
+  <ItemGroup Condition="'$(MacAotMauiVersion)' != ''">
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MacAotMauiVersion)" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MacAotMauiVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(MacAotMauiVersion)' == ''">
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
+  </ItemGroup>
+
+  <!-- Not used by TrBlazeUI. The "data-" scenarios read an in-memory table the way an app does,
+       with and without Dapper, to show what a precompiled Mac app does when a library needs to
+       generate code at run time (Chatur TR-030). -->
+  <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.1.79" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+  </ItemGroup>
+
+  <!-- "run.sh demos": the library's own demo pages, one launch per page, as a sweep of every
+       component under full AOT. Off by default, so the usual check stays small. -->
+  <PropertyGroup Condition="'$(MacAotDemos)' == 'true'">
+    <DefineConstants>$(DefineConstants);MACAOT_DEMOS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MacAotDemos)' == 'true'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\..\..\demos\TrBlazeUI.Demo.Shared\TrBlazeUI.Demo.Shared.csproj" />
+  </ItemGroup>
+
+  <!-- With MacAotPackage set, Components, Primitives and Lucide come from that released package
+       instead of the source, to compare a release with the source in the same app. -->
+  <ItemGroup Condition="'$(MacAotPackage)' != ''">
+    <PackageReference Include="TrBlazeUI.Components" Version="$(MacAotPackage)" />
+    <PackageReference Include="TrBlazeUI.Icons.Lucide" Version="$(MacAotPackage)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(MacAotPackage)' == ''">
+    <ProjectReference Include="$(MacAotSrc)\TrBlazeUI.Components\TrBlazeUI.Components.csproj" />
+    <ProjectReference Include="$(MacAotSrc)\TrBlazeUI.Icons.Lucide\TrBlazeUI.Icons.Lucide.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(MacAotSrc)\TrBlazeUI.Icons.Heroicons\TrBlazeUI.Icons.Heroicons.csproj" />
+    <ProjectReference Include="$(MacAotSrc)\TrBlazeUI.Icons.Feather\TrBlazeUI.Icons.Feather.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -416,6 +416,53 @@ other library.
 beats every rule in `trblazeui.css`, which is all in cascade layers. Put it in the
 `trblazeui-host` layer — see "CSS Imports" below.
 
+### A Mac Catalyst or iOS app: the Release build and code made at run time
+
+A Release build for Mac Catalyst or iOS is precompiled (Mono AOT) and, unless the project says
+otherwise, has no interpreter. A precompiled app cannot make code at run time
+(`System.Reflection.Emit`). A library that does so throws
+`PlatformNotSupportedException` at its first such call. **Dapper does**, on the first query that
+maps rows to a class or to a group of values. TrBlazeUI does not: its components, the three icon sets included,
+were drawn in a precompiled Mac Catalyst app with nothing thrown (`tests/mac-aot`, 29 Nov 2026).
+
+What you see when it happens is misleading. This was Chatur TR-030, answered upstream on 2026-11-29 as not a library fault; `bash tests/mac-aot/run.sh` re-checks it on a Mac. If the exception leaves a component's
+`OnInitializedAsync` or `OnParametersSet` during the first render, Blazor's web view sends it to the
+page's console only. Nothing is written to the .NET log, the first screen is thrown away, and the
+window stays on the host page's loading text. With `Microsoft.AspNetCore.Components` logged at
+Debug, the last line is `Rendering component N of type …` for the deepest component of the screen,
+which is usually an icon. The icon is not the cause; it is only the last thing rendered before the
+screen was dropped.
+
+**Put this in the app's project**, so every assembly stays precompiled and the interpreter is
+present only for code made at run time:
+
+```xml
+<PropertyGroup Condition="'$(Configuration)' == 'Release' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">
+  <MtouchInterpreter>-all</MtouchInterpreter>
+</PropertyGroup>
+```
+
+Do not set `UseInterpreter=true` for this: it interprets the whole app. Measured on one Apple
+silicon Mac with trimming off (`MtouchLink=None`), same app, same screen, time from launch to the
+end of the first render:
+
+| Build | A Dapper read at start-up | First render | App size |
+|---|---|---|---|
+| Precompiled, no interpreter (the Release default) | stalls on the loading text | about 0.71 s (without the read) | 360 MB |
+| Precompiled + `MtouchInterpreter=-all` | draws | about 0.72 s | 386 MB |
+| Precompiled + `MtouchInterpreter=-all,Dapper` (Dapper itself interpreted) | draws | about 0.73 s | 384 MB |
+| `UseInterpreter=true` (everything interpreted) | draws | about 0.96 s | 80 MB |
+
+**And make the failure visible**, because the web view will not. In `MauiProgram`, before the app
+is built:
+
+```csharp
+AppDomain.CurrentDomain.FirstChanceException += (_, aArgs) =>
+    yourLogger.LogWarning(aArgs.Exception, "First-chance exception");
+```
+
+With that line the stalled build names its own cause in the first second.
+
 ### App.razor / MainLayout.razor Setup
 
 ```razor
@@ -1470,6 +1517,7 @@ and is capped at the window (Chatur TR-026). Do not widen the button to make the
 | Disabled | bool | false | Disabled state |
 | PopoverWidth | string | "w-[200px]" | Dropdown width |
 | MatchTriggerWidth | bool | false | Match trigger width |
+| AutoWidth | bool | false | New in the next release. The list is at least as wide as the button and grows to its longest item, never wider than the window; `PopoverWidth` then sizes only a button that has no `Class`. `MatchTriggerWidth` wins over it |
 | Id | string? | null | Id of the trigger button (`role="combobox"`), so `<Label For="pick">` reaches it; `id="pick"` binds too. Not on the wrapper (after 2.2.6) |
 
 ```razor
@@ -1481,6 +1529,11 @@ and is capped at the window (Chatur TR-026). Do not widen the button to make the
           Placeholder="Select framework..."
           SearchPlaceholder="Search framework..."
           EmptyMessage="No framework found." />
+
+@* Long names in a narrow box: let the list grow instead of wrapping them (new in the next release) *@
+<Combobox TItem="Framework" Items="frameworks" @bind-Value="selectedValue"
+          ValueSelector="@(f => f.Value)" DisplaySelector="@(f => f.Label)"
+          Class="w-full" AutoWidth="true" />
 
 @code {
     record Framework(string Value, string Label);
@@ -1535,7 +1588,7 @@ compile (MyDiary TR-002).
 |-----------|------|---------|-------------|
 | Selected | DateTime? | null | The selected day; `@bind-Selected` |
 | OnSelect | EventCallback<DateTime> | - | A day was picked — open that day's entries here |
-| MinDate / MaxDate | DateTime? | null | Days outside are disabled |
+| MinDate / MaxDate | DateTime? | null | Days outside are disabled. New in the next release: they also bound the year list: `MinDate`'s year to `MaxDate`'s year, fifty years either side of today for one not set, and always the year on show. Set `MinDate` for a birth date older than that |
 | DisabledDates | Func<DateTime, bool>? | null | Days that cannot be picked |
 | MarkedDates | Func<DateTime, bool>? | null | (after 2.2.5) Days that carry a dot under the number, for "this day has content" |
 | MarkedLabel | string | "marked" | (after 2.2.5) What a screen reader hears after a marked day's number |
@@ -1563,6 +1616,9 @@ grid on the parent's next render (up to 2.2.5 the calendar skipped those renders
 
 ```razor
 <DatePicker @bind-Value="selectedDate" Placeholder="Pick a date" />
+
+@* A birth date: the year list runs from 1900 to this year (new in the next release) *@
+<DatePicker @bind-Value="birthDate" MinDate="@(new DateTime(1900, 1, 1))" MaxDate="@DateTime.Today" />
 ```
 
 **Closing it (after 2.2.5, Sevak TR-050).** Escape closes the calendar whether the focus is on the
@@ -1979,6 +2035,8 @@ Every part takes `Class` (merged) and unmatched attributes (`colspan`, `data-tes
 | RowAttributes | Func<TData, IReadOnlyDictionary<string, object>?>? | null | **2.1.0.** HTML attributes for each body row, from the row's item — for example a `data-testid` per row. See "Naming a row, the header row and the choose-all control" below |
 | HeaderRowAttributes | IReadOnlyDictionary<string, object>? | null | **2.1.0.** HTML attributes for the header row (the `<tr>` in `<thead>`) |
 | SelectAllAttributes | IReadOnlyDictionary<string, object>? | null | **2.1.0.** HTML attributes for the choose-all control that `SelectionMode="Multiple"` draws |
+| OnSort | EventCallback<(string ColumnId, SortDirection Direction)> | - | A sortable header was clicked: the column's `Id` (else its header, lower-cased, spaces as `-`) and the new direction, `None` on the third click. See "Sorting a list your page cuts into pages itself" |
+| ManualSorting | bool | false | **New in the next release.** Your page sorts: headers still show the arrow and raise `OnSort`, and the grid draws `Data` in exactly the order given |
 | Class | string? | null | Additional CSS classes |
 
 #### Naming a row, the header row and the choose-all control — test hooks on the parts of a grid
@@ -2020,6 +2078,41 @@ which a test, a mockup anchor or a script needs — use these three parameters (
 - `HeaderRowAttributes` does nothing with `ShowHeader="false"`, because no header row is drawn.
 - The three are read when the grid paints. The grid skips repainting while its `Data` reference is
   unchanged, so after changing what they return for rows already on screen, call `Refresh()`.
+
+#### Sorting a list your page cuts into pages itself — `OnSort` + `ManualSorting`
+
+A grid given one page of rows (`ShowPagination="false"` and your own pager) can only sort that page.
+Sort the whole list in `OnSort`, cut the page again, and set `ManualSorting="true"` so the grid does
+not sort your page a second time by the column's own value. `SortDirection` is in
+`TrBlazeUI.Primitives.Table`.
+
+```razor
+<DataTable TData="Ticket" Data="@objPageRows" ShowPagination="false"
+           ManualSorting="true" OnSort="SortAll">
+    <Columns>
+        <DataTableColumn TData="Ticket" TValue="string" Property="@(t => t.Title)" Header="Title" Id="title" Sortable />
+    </Columns>
+</DataTable>
+
+@code {
+    private record Ticket(string Title);
+    private readonly List<Ticket> objAll = [new("Bravo"), new("Alpha"), new("Charlie")];
+    private List<Ticket> objPageRows = [];
+
+    protected override void OnInitialized() => objPageRows = objAll.Take(2).ToList();
+
+    private void SortAll((string ColumnId, SortDirection Direction) aSort)
+    {
+        IEnumerable<Ticket> vSorted = aSort.Direction switch
+        {
+            SortDirection.Ascending => objAll.OrderBy(t => t.Title),
+            SortDirection.Descending => objAll.OrderByDescending(t => t.Title),
+            _ => objAll,
+        };
+        objPageRows = vSorted.Take(2).ToList();   // a new list, so the grid repaints
+    }
+}
+```
 
 #### Letting the user choose rows — `SelectionMode` + `@bind-SelectedItems`
 
@@ -3209,6 +3302,32 @@ instead of pushing the whole page sideways at 390 px (WCAG 1.4.10 Reflow).
 <Prose ConstrainWidth="false">@((MarkupString)previewHtml)</Prose>
 ```
 
+### Markdown (a read-only view, new in the next release)
+
+For markdown the app did not write, such as a chat reply. It draws inside `Prose`. HTML written in
+the text shows as text, a link with an unsafe scheme loses its address, and the `{...}` attribute
+syntax is off. Blank text draws nothing.
+
+```razor
+@using TrBlazeUI.Components.Prose
+
+<Markdown Text="@reply" />
+<Markdown Text="@reply" ConstrainWidth="false" />
+
+@code {
+    private string reply = "**Done.** Run `dotnet test`.";
+}
+```
+
+| Parameter | Type | Default | Notes |
+|---|---|---|---|
+| `Text` | `string?` | null | The markdown |
+| `Class` | `string?` | null | Classes for the `Prose` container |
+| `ConstrainWidth` | `bool` | true | Cap the line length |
+
+A file that also has `@using Markdig` must write `Markdig.Markdown` for Markdig's class. The
+`MarkdownEditor` Underline button writes `<u>`, which this view shows as text.
+
 ### CodeBlock
 
 Monochrome code block with an optional language label and a copy button. It deliberately bundles no
@@ -4173,7 +4292,7 @@ source* — see the next heading — and only rarely *wait for it to be built*.
 
 | Version | Released | Component namespaces | What it added |
 |---|---|---|---|
-| **Next release** (not yet cut) | — | 87 | `SelectSeparator` (Chatur TR-028); the Lucide, Heroicons and Feather icon tables are embedded data read once and the icons strip colours without `Regex`, so a precompiled (Mono AOT) Mac Catalyst or iOS app renders them (Chatur TR-030); `cn()` lets a whole-box `p-*`, `m-*`, `gap-*` or `border-*` replace the per-side classes before it, so `<CardContent Class="p-6">` and `<CardFooter Class="p-6">` get their top padding (TechieBlog TR-078) |
+| **Next release** (not yet cut) | — | 87 | `Markdown`, a read-only markdown view (Chatur TR-029); `DataTable.ManualSorting`; `Combobox.AutoWidth`; `PopoverContent.MinTriggerWidth`; the `Calendar`/`DatePicker` year list follows `MinDate`/`MaxDate`; floating lists open under their box on a page zoomed with CSS `zoom`; a `Command`/`Combobox` item writes `data-disabled`/`aria-disabled` only when it is disabled; `SelectSeparator` (Chatur TR-028); the Lucide, Heroicons and Feather icon tables are embedded data read once and the icons strip colours without `Regex` (each icon assembly is half the size; this was not the cause of Chatur TR-030, see §1 "A Mac Catalyst or iOS app"); `cn()` lets a whole-box `p-*`, `m-*`, `gap-*` or `border-*` replace the per-side classes before it, so `<CardContent Class="p-6">` and `<CardFooter Class="p-6">` get their top padding (TechieBlog TR-078) |
 | **After 2.2.4** | — | 87 | Removing a component whose JavaScript side is already gone no longer ends the session ("JS object instance with ID … does not exist" from `DisposeAsync`, e.g. after a WebView reload): `SidebarProvider`, `AnchorNav`, `ChatComposer`, `CodeEditor`, `FileUpload`, `NavList`, `ResponsiveNavProvider`, `RichTextEditor`, `ScrollArea`, `ToggleGroup`, `TreeView` (Sevak TR-049); `TrBlazeUI.Primitives.Utilities.JSTeardown` (`InvokeVoidAsync`, `ReleaseAsync`, `IsTeardownFault`) for an app's own `DisposeAsync` |
 | **After 2.2.2** | — | 87 | `CodeBlock.CopyLabel`, `CopyButtonAttributes` and `OnCopied` (`CodeBlockCopyResult`) (Sevak TR-047); the arrow keys reach a `MenubarSubTrigger` in its on-screen place, not after every plain item (Chatur TR-023); a submenu of `Menubar`, `DropdownMenu` or `ContextMenu` that fits neither side of the window is pulled back inside it instead of running off (Chatur TR-024); the demo hosts moved to ASP.NET Core 10.0.14 (10.0.13 carries GHSA-g27p-qf6j-c96c), and the Auto demo host calls `MapStaticAssets()` so `blazor.web.js` is served (see §1) |
 | **After 2.2.1** | — | 87 | A `Select` bound to a value no item carries no longer throws on re-render (TechieBlog TR-077); a focused `Input`/`SelectTrigger` draws its ring on the border (no `ring-offset-2`); a field right after a `Label` in a block container gets a 6px gap; menu items, sub-triggers and menu labels in `DropdownMenu`, `Menubar` and `ContextMenu` are 10px across (`px-2.5`) (Chatur TR-022) |

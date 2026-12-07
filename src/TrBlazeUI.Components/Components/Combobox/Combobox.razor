@@ -30,7 +30,7 @@
                     <path d="m6 9 6 6 6-6" />
                 </svg>
             </PopoverTrigger>
-            <PopoverContent Side="@PopoverSide.Bottom" Align="@PopoverAlign.Start" MatchTriggerWidth="@MatchTriggerWidth" OnContentReady="@HandleContentReady" Class="@(MatchTriggerWidth ? "!p-0" : $"{PopoverWidth} !p-0")">
+            <PopoverContent Side="@PopoverSide.Bottom" Align="@PopoverAlign.Start" MatchTriggerWidth="@MatchTriggerWidth" MinTriggerWidth="@AutoWidth" OnContentReady="@HandleContentReady" Class="@(MatchTriggerWidth || AutoWidth ? "!p-0" : $"{PopoverWidth} !p-0")">
                 <Command>
                     <CommandInput @ref="objCommandInputRef" Placeholder="@SearchPlaceholder" />
                     <CommandList>

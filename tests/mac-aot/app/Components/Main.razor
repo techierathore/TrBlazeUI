@@ -1,0 +1,275 @@
+@namespace MacAot.Components
+
+@* One screen. The scenario (run.sh passes it) picks what is drawn, so the fault can be narrowed
+   without a rebuild. "button-lucide" is the shape Chatur reported. *@
+<div id="screen" data-scenario="@RunOptions.Scenario">
+    @switch (RunOptions.Scenario)
+    {
+        case "text":
+            <p id="plain">plain text</p>
+            break;
+        case "button":
+            <Button>Save</Button>
+            break;
+        case "lucide":
+            <LucideIcon Name="save" />
+            break;
+        case "heroicons":
+            <HeroIcon Name="home" />
+            break;
+        case "feather":
+            <FeatherIcon Name="save" />
+            break;
+        case "all":
+            <Button><LucideIcon Name="save" /> Save</Button>
+            <HeroIcon Name="home" />
+            <FeatherIcon Name="save" />
+            break;
+        case "lucide-size":
+            <LucideIcon Name="save" Size="16" />
+            break;
+        case "lucide-stroke":
+            <LucideIcon Name="save" StrokeWidth="1.5" />
+            break;
+        case "lucide-class":
+            <LucideIcon Name="save" Class="h-4 w-4" />
+            break;
+        case "lucide-label":
+            <LucideIcon Name="save" AriaLabel="Save" />
+            break;
+        case "lucide-colour":
+            <LucideIcon Name="save" Color="red" Fill="currentColor" />
+            break;
+        case "lucide-splat":
+            <LucideIcon Name="save" data-x="1" style="color:red" />
+            break;
+        case "lucide-alias":
+            <LucideIcon Name="check-circle" />
+            break;
+        case "lucide-upper":
+            <LucideIcon Name="Save" />
+            break;
+        case "lucide-unknown":
+            <LucideIcon Name="no-such-icon" />
+            <p id="plain">after the unknown icon</p>
+            break;
+        case "lucide-full":
+            <LucideIcon Name="save" Size="16" StrokeWidth="1.5" Class="h-4 w-4" Color="red" AriaLabel="Save" data-x="1" />
+            break;
+        case "button-full":
+            <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Small" OnClick="OnClicked" Class="w-40" AriaLabel="Save">
+                <LucideIcon Name="save" Size="16" Class="h-4 w-4" /> Save
+            </Button>
+            break;
+        case "button-icon":
+            <Button Size="ButtonSize.Icon">
+                <Icon><LucideIcon Name="save" Size="16" /></Icon>
+            </Button>
+            break;
+        case "many":
+            @foreach (var vName in ManyNames)
+            {
+                <LucideIcon Name="@vName" Size="16" />
+            }
+            break;
+        case "data-plain":
+        case "data-class":
+        case "data-tuple":
+        case "data-scalar":
+            <Button><LucideIcon Name="save" /> Save</Button>
+            <MacAot.Shape.DataProbe Kind="@RunOptions.Scenario["data-".Length..]" />
+            break;
+        case "hosts":
+            <p>hosts only</p>
+            break;
+        case "toggle":
+            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSmall" OnClick="OnClickedAsync" AriaLabel="Light or dark" data-testid="theme-toggle">
+                <LucideIcon Name="@(objIsDark ? "sun" : "moon")" Size="16" />
+            </Button>
+            break;
+        case "sheet":
+            <Sheet @bind-Open="objIsOpen">
+                <SheetTrigger AsChild>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSmall" Class="sm:hidden" AriaLabel="Open navigation" data-testid="subnav-trigger">
+                        <LucideIcon Name="menu" Size="16" />
+                    </Button>
+                </SheetTrigger>
+                <SheetContent Side="TrBlazeUI.Primitives.Sheet.SheetSide.Left" Class="w-64" data-testid="subnav-sheet">
+                    <SheetHeader>
+                        <SheetTitle>MacAot</SheetTitle>
+                    </SheetHeader>
+                    <nav><LucideIcon Name="file" Size="14" Class="flex-none" /> item</nav>
+                </SheetContent>
+            </Sheet>
+            break;
+        case "sheet-text":
+            <Sheet @bind-Open="objIsOpen">
+                <SheetTrigger AsChild>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSmall" AriaLabel="Open navigation">menu</Button>
+                </SheetTrigger>
+                <SheetContent Side="TrBlazeUI.Primitives.Sheet.SheetSide.Left" Class="w-64">
+                    <SheetHeader>
+                        <SheetTitle>MacAot</SheetTitle>
+                    </SheetHeader>
+                </SheetContent>
+            </Sheet>
+            break;
+        case "dropdown":
+            <DropdownMenu>
+                <DropdownMenuTrigger AsChild>
+                    <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Small" Class="shrink-0" AriaLabel="Palette" data-testid="palette">
+                        <LucideIcon Name="palette" Size="14" Class="sm:hidden" />
+                        <span>theme</span>
+                        <LucideIcon Name="chevron-down" Size="14" />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent data-testid="palette-pop">
+                    <DropdownMenuItem OnClick="OnClickedAsync"><LucideIcon Name="check" Size="14" /><span class="ml-2 capitalize">one</span></DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+            break;
+        case "bar":
+            <div class="flex h-11 flex-none items-center gap-1.5 border-b bg-card px-3">
+                <Sheet @bind-Open="objIsOpen">
+                    <SheetTrigger AsChild>
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSmall" Class="sm:hidden" AriaLabel="Open navigation">
+                            <LucideIcon Name="menu" Size="16" />
+                        </Button>
+                    </SheetTrigger>
+                    <SheetContent Side="TrBlazeUI.Primitives.Sheet.SheetSide.Left" Class="w-64">
+                        <SheetHeader>
+                            <SheetTitle>MacAot</SheetTitle>
+                        </SheetHeader>
+                    </SheetContent>
+                </Sheet>
+                <Badge Variant="BadgeVariant.Secondary" Class="hidden rounded-full sm:inline-flex">MacAot</Badge>
+                <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.IconSmall" OnClick="OnClickedAsync" AriaLabel="Light or dark">
+                    <LucideIcon Name="@(objIsDark ? "sun" : "moon")" Size="16" />
+                </Button>
+                <DropdownMenu>
+                    <DropdownMenuTrigger AsChild>
+                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Small" Class="shrink-0" AriaLabel="Palette">
+                            <LucideIcon Name="palette" Size="14" Class="sm:hidden" />
+                            <LucideIcon Name="chevron-down" Size="14" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent>
+                        <DropdownMenuItem OnClick="OnClickedAsync"><LucideIcon Name="check" Size="14" /></DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Small" Class="shrink-0 rounded-full" OnClick="OnClickedAsync" AriaLabel="Close">
+                    <LucideIcon Name="x" Size="14" />
+                    <span class="hidden sm:inline">Close</span>
+                </Button>
+            </div>
+            break;
+        default:
+            <Button><LucideIcon Name="save" /> Save</Button>
+            break;
+    }
+    @* A "js-" scenario asks the page a question after the first render and only then counts as drawn. *@
+    @if (!RunOptions.Scenario.StartsWith("js-", StringComparison.Ordinal) || objIsJsDone)
+    {
+        <p id="done" data-expect-svg="@ExpectedSvg">end of the screen</p>
+    }
+    else
+    {
+        <p id="waiting">waiting for the page to answer</p>
+    }
+</div>
+
+@* The two hosts an app puts at its root for overlays and toasts, for the scenarios that use them. *@
+@if (RunOptions.Scenario is "hosts" or "sheet" or "sheet-text" or "dropdown" or "bar")
+{
+    <ToastProvider Position="ToastPosition.BottomRight" />
+    <PortalHost />
+}
+
+@code {
+    private bool objIsOpen;
+    private bool objIsDark;
+
+    /// <summary>
+    /// How many icons the scenario must show before the page counts as drawn.
+    /// </summary>
+    private static int ExpectedSvg => RunOptions.Scenario switch
+    {
+        "text" or "button" or "lucide-unknown" or "hosts" or "sheet-text" => 0,
+        "js-void" or "js-string" or "js-bool" or "js-int" or "js-double" or "js-point" or "js-import" => 0,
+        "all" => 3,
+        "many" => 30,
+        "dropdown" => 2,
+        "bar" => 5,
+        _ => 1,
+    };
+
+    private Task OnClickedAsync()
+    {
+        objIsDark = !objIsDark;
+        return Task.CompletedTask;
+    }
+
+    private static readonly string[] ManyNames =
+    [
+        "save", "home", "user", "settings", "search", "plus", "x", "check", "chevron-down", "chevron-right",
+        "folder", "file", "trash-2", "pencil", "copy", "play", "square", "refresh-cw", "send", "bot",
+        "message-square", "panel-left", "sun", "moon", "git-branch", "terminal", "circle-alert", "info", "loader", "ellipsis",
+    ];
+
+    private static void OnClicked()
+    {
+    }
+
+    private bool objIsJsDone;
+
+    [Inject]
+    private IJSRuntime Js { get; set; } = default!;
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        RunLog.Write("MACAOT first render of the root component finished");
+        if (!RunOptions.Scenario.StartsWith("js-", StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        RunLog.Write($"MACAOT asking the page ({RunOptions.Scenario})");
+        var vAnswer = await AskPageAsync();
+        RunLog.Write($"MACAOT the page answered: {vAnswer}");
+        objIsJsDone = true;
+        StateHasChanged();
+    }
+
+    /// <summary>
+    /// One call into the page, with the result type the scenario names.
+    /// </summary>
+    /// <returns>The answer as text.</returns>
+    private async Task<string> AskPageAsync()
+    {
+        switch (RunOptions.Scenario)
+        {
+            case "js-void":
+                await Js.InvokeVoidAsync("eval", "1");
+                return "(nothing asked for)";
+            case "js-string":
+                return await Js.InvokeAsync<string>("eval", "'text'");
+            case "js-bool":
+                return (await Js.InvokeAsync<bool>("eval", "true")).ToString();
+            case "js-int":
+                return (await Js.InvokeAsync<int>("eval", "42")).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            case "js-double":
+                return (await Js.InvokeAsync<double>("eval", "1.5")).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            case "js-point":
+                return (await Js.InvokeAsync<PagePoint>("eval", "({ x: 1, y: 2 })")).ToString();
+            default:
+                var vModule = await Js.InvokeAsync<IJSObjectReference>("import", "./probe.js");
+                return (await vModule.InvokeAsync<bool>("isSystemDark")).ToString();
+        }
+    }
+}

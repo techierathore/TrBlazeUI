@@ -1,6 +1,4 @@
 using TrBlazeUI.Components.Utilities;
-using Ganss.Xss;
-using Markdig;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
@@ -83,25 +81,12 @@ public partial class MarkdownEditor : ComponentBase, IAsyncDisposable
     public bool? AriaInvalid { get; set; }
 
     /// <summary>
-    /// Markdig pipeline for converting markdown to HTML.
-    /// </summary>
-    private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
-        .UseAdvancedExtensions()
-        .UseAutoLinks()
-        .Build();
-
-    /// <summary>
-    /// HTML sanitizer for XSS prevention. Thread-safe for static usage.
-    /// </summary>
-    private static readonly HtmlSanitizer Sanitizer = new();
-
-    /// <summary>
     /// Gets the rendered HTML from the markdown content.
     /// HTML is sanitized to prevent XSS attacks.
     /// </summary>
     private string RenderedHtml => string.IsNullOrWhiteSpace(Value)
         ? "<p class=\"text-muted-foreground italic\">Nothing to preview</p>"
-        : Sanitizer.Sanitize(Markdown.ToHtml(Value, Pipeline));
+        : MarkdownRenderer.ToSafeHtml(Value, aAllowRawHtml: true);
 
     /// <summary>
     /// Gets the CSS classes for the editor container.

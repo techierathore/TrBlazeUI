@@ -116,7 +116,7 @@ The demo app exposes the whole library through a sidebar navigation. Walk these 
 - **Covers:** REQ-NFR-004 (BRD-40), REQ-UI-011
 
 ## Prerequisites
-- .NET 10 SDK
+- .NET 10 SDK or later (global.json rolls forward to a newer SDK)
 - A web browser
 - Node.js — only for the browser tests
 - Python 3 — only for `tools/token-contrast.py`
@@ -156,6 +156,13 @@ bash tests/package/codex-agent-deployment.sh
 - [ ] Open a date picker and press Escape — the calendar closes and the focus stays on its button
 
 ## Consumer integration notes
+
+### Added 2026-12-07 (REQ-UI-101…REQ-UI-106 — new in the next release)
+
+- `<Markdown Text="@reply" />` shows a reply's markdown.
+- `DataTable ManualSorting` for self-paged lists; `Combobox AutoWidth`.
+- Calendar years follow `MinDate`/`MaxDate`; lists open correctly under CSS zoom.
+- **⚠ Enabled list items no longer carry a `"false"` disabled attribute.**
 
 ### Added 2026-11-28 (Chatur TR-028, TR-030, TechieBlog TR-078, Sevak Senders — REQ-UI-092…REQ-UI-095 — next release)
 
@@ -289,5 +296,5 @@ bash tests/package/codex-agent-deployment.sh
 - **`HtmlSanitizer 9.1.949-beta` is a pre-release dependency**, taken for the AngleSharp CVE-2026-54570 fix. Revisit when 9.1.x is stable.
 - **Consumer feedback fixed library-side, waiting for the consumer's own re-check:** Sevak TR-050, Chatur TR-025…TR-027 and the output strip's count, TfLens TR-041, TrStudio TR-015, MyDiary TR-001 (all in 2.2.6, prepared 2026-11-19); Lekhak TR-007 (2.1.7).
 - **TrStudio TR-016 (a Badge kept its first colour) did not reproduce** in Chromium; it was seen in a Mac Catalyst WKWebView, which this machine cannot run. The entry asks TrStudio for the rendered class attribute.
-- **Chatur TR-030 is fixed from its most likely cause, not proven on a Mac.** The icon code that ran differently under a precompiled build was removed and the Mono AOT compiler builds it; only Chatur's next Mac Release run proves the window renders.
+- **Chatur TR-030 was not a library fault (Mac run of 2026-11-29).** In a precompiled Mac Catalyst app the icons draw, with the icon tables of 28 November and with the older ones. The stall is the app's own: a Dapper read at start-up needs to make code at run time, which a precompiled app without an interpreter cannot do, and Blazor's web view drops the first screen without logging the exception. The app sets `<MtouchInterpreter>-all</MtouchInterpreter>` (AI reference §1, "A Mac Catalyst or iOS app"). The Mac check is `bash tests/mac-aot/run.sh`. Not yet done: Chatur's own Mac run with that setting.
 - **Not built (new features, owner's decision):** Chatur TR-029 (a read-only Markdown view); MyDiary GLM-5.3 TR-004 (a Chip component) and TR-005 (a read-only masked InputOTP); a per-day count or link on Calendar.

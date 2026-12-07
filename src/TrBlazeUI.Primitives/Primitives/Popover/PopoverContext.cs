@@ -36,7 +36,7 @@ public class PopoverContext : PrimitiveContextWithEvents<PopoverState>
     /// <summary>
     /// Gets or sets an id the caller gave the trigger button (<c>id="..."</c> on the trigger). The
     /// click-outside handler finds the trigger by this id, so the id the button carries and the id
-    /// used there must be one value (AstroLyfe TR-021).
+    /// used there must be one value (consumer entry TR-021).
     /// </summary>
     public string? CustomTriggerId { get; set; }
 

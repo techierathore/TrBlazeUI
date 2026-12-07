@@ -6,9 +6,10 @@
 // Page: /verify-sevak-tr042, Sevak's Add task dialog with Id and id on two pickers.
 // The title starts with the checklist row id (tf-verify-tests.sh).
 // Base URL: BASE_URL, else the demo's default http://localhost:5213.
+import { setting } from './_settings';
 import { test, expect } from '@playwright/test';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 
 test.describe('Sevak TR-042 — a Combobox takes Id or id inside a Dialog', () => {
   test('REQ-UI-078 the dialog opens, both ids reach the page and the session keeps answering', async ({ page }) => {

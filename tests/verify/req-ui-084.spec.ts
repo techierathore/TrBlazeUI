@@ -3,11 +3,12 @@
 //
 // Page: /verify-astrolyfe. The title starts with the checklist row id (tf-verify-tests.sh).
 // Base URL: BASE_URL, else the demo's default http://localhost:5213.
+import { setting } from './_settings';
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 
 /** Opens the harness and collects page errors so a render exception cannot slip by. */
 async function openPage(aPage: Page): Promise<string[]> {

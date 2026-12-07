@@ -1,6 +1,7 @@
 ---
 App: TrBlazeUI
 Size: Medium
+Phase: 1 of 1
 ---
 
 # TrBlazeUI — Checklist
@@ -32,7 +33,7 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 | REQ-UI-007 | Toolbar component family | Done (pre-existing) | 100% | 2026-11-05 verify: not measured — no test named REQ-UI-007 ran | [view](#d-req-ui-007) |
 | REQ-UI-008 | Charts (6 types) | Verified | 100% | 2026-11-05 verify: PASS — test `Rows the fix cycle touched REQ-UI-008 each chart type still ` | [view](#d-req-ui-008) |
 | REQ-UI-009 | Icon libraries (Lucide/Heroicons/Feather) | Verified | 100% | 2026-11-05 verify: PASS — test `Standalone verifier scripts, one per row — part B REQ-UI-019` | [view](#d-req-ui-009) |
-| REQ-UI-010 | Theming & dark mode | Done (pre-existing) | 100% | 2026-11-05 verify: not measured — no test named REQ-UI-010 ran | [view](#d-req-ui-010) |
+| REQ-UI-010 | Theming & dark mode | Verified | 100% | 2026-12-04 verify: PASS — test `Theming & dark mode REQ-UI-010 dark mode toggles, restyles c` | [view](#d-req-ui-010) |
 | REQ-UI-011 | Demo apps (Server/WASM/Auto) + layout toggle | Done (pre-existing) | 100% | 2026-11-05 verify: not measured — no test named REQ-UI-011 ran | [view](#d-req-ui-011) |
 | REQ-UI-012 | Universal `CaptureUnmatchedValues` attribute splatting | Verified | 100% | 2026-11-05 verify: PASS — test `Standalone verifier scripts, one per row — part B REQ-UI-018` | [view](#d-req-ui-012) |
 | REQ-UI-013 | `ButtonIcon`/`AlertIcon` wrappers (RZ10012-free) | Done (pre-existing) | 100% | 2026-11-05 verify: not measured — no test named REQ-UI-013 ran | [view](#d-req-ui-013) |
@@ -42,7 +43,7 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 | REQ-UI-017 | TechieBlog consumer-feedback fixes (TR-001…TR-065): catalog-wide attribute splatting, accessibility corrections, Blazor Server text entry, full utility layer, contrast-validated tokens, 12 new components | Verified | 100% | 2026-11-05 verify: PASS — test `Chatur batch 2 — consumer-feedback fixes REQ-UI-017 Sortable` | [view](#d-req-ui-017) |
 | REQ-UI-018 | Resolve TechieBlog post-2.0.2 feedback (TR-068…TR-074 and related sub-findings) | Verified | 100% | 2026-11-05 verify: PASS — test `Standalone verifier scripts, one per row — part B REQ-UI-018` | [view](#d-req-ui-018) |
 | REQ-UI-019 | TfLens consumer-feedback fixes (TR-001…TR-027) | Verified | 100% | 2026-11-05 verify: PASS — test `Standalone verifier scripts, one per row — part B REQ-UI-019` | [view](#d-req-ui-019) |
-| REQ-FN-001 | .NET 8 → .NET 10 upgrade (all 10 projects) | Verified | 100% | 2026-11-05 verify: PASS — test `Functional requirements REQ-FN-001 every project targets net` | [view](#d-req-fn-001) |
+| REQ-FN-001 | .NET 8 → .NET 10 upgrade (all 10 projects) | Verified | 100% | 2026-12-04 verify: PASS — test `Functional requirements REQ-FN-001 every project targets net` | [view](#d-req-fn-001) |
 | REQ-FN-002 | Coding-standards enforcement (obj fields, file-scoped ns, ConfigureAwait) | Verified | 100% | 2026-11-05 verify: PASS — test `Functional requirements REQ-FN-002 the coding standards hold` | [view](#d-req-fn-002) |
 | REQ-FN-003 | XML documentation on public members | Verified | 100% | 2026-11-05 verify: PASS — test `Functional requirements REQ-FN-003 public members carry XML ` | [view](#d-req-fn-003) |
 | REQ-FN-004 | GitHub Packages CI/CD (publish-github-packages.yml + build.yml) | Verified | 100% | 2026-11-05 verify: PASS — test `Functional requirements REQ-FN-004 a published release puts ` | [view](#d-req-fn-004) |
@@ -122,10 +123,16 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 | REQ-UI-085 | A Combobox Id lands on its trigger so a Label For reaches it (AstroLyfe TR-021) | Verified | 100% | 2026-11-21 verify: PASS — test `AstroLyfe TR-021 — Combobox Id reaches the trigger REQ-UI-08` | [d](#d-req-ui-085) |
 | REQ-UI-086 | A Select inside a modal Dialog opens and takes a choice (AstroLyfe TR-022) | Verified | 100% | 2026-11-21 verify: PASS — test `AstroLyfe TR-022 — a Select inside a modal Dialog opens REQ-` | [d](#d-req-ui-086) |
 | REQ-UI-087 | FileUpload DropzoneContent is drawn and listed in the AI reference (AstroLyfe TR-019) | Verified | 100% | 2026-11-21 verify: PASS — test `AstroLyfe TR-019 — FileUpload DropzoneContent is drawn and l` | [d](#d-req-ui-087) |
-| REQ-UI-092 | Icon tables are embedded data with no large method, so a precompiled Mac app renders icons (Chatur TR-030) | Verified | 100% | 2026-11-28 verify: PASS — test `Chatur TR-030 — icons render in a precompiled Mac app REQ-UI` | [d](#d-req-ui-092) |
+| REQ-UI-092 | Icon tables are embedded data with no large method, so a precompiled Mac app renders icons (Chatur TR-030) | Verified | 100% | 2026-11-29 [REQ-UI-092] Mac run (`tests/mac-aot/run.sh`, Release, precompiled, no interpreter): the page reports its icons drawn, with these tables and the old ones. Chatur TR-030 was the app's own Dapper read, not the icons; the AI reference tells apps what to set. Not run on the Mac: the browser suite, 51 demo pages. | [d](#d-req-ui-092) |
 | REQ-UI-093 | A whole-box padding replaces earlier per-side classes, so header-less CardContent keeps its top padding (TechieBlog TR-078) | Verified | 100% | 2026-11-28 verify: PASS — test `TechieBlog TR-078 — a card part keeps the caller's padding R` | [d](#d-req-ui-093) |
 | REQ-UI-094 | SelectSeparator exists and the AlertDialog example shows Button children (Chatur TR-028) | Verified | 100% | 2026-11-28 verify: PASS — test `Chatur TR-028 — SelectSeparator compiles and the AlertDialog` | [d](#d-req-ui-094) |
 | REQ-UI-095 | A Select with MatchTriggerWidth false opens and picks without error (Sevak Senders) | Verified | 100% | 2026-11-28 verify: PASS — test `Sevak Senders — a Select with MatchTriggerWidth="false" REQ-` | [d](#d-req-ui-095) |
+| REQ-UI-101 | A caller that pages its own rows can sort the whole list (consumer entry TR-032) | Verified | 100% | 2026-12-07 verify: PASS — test `REQ-UI-101 the page that cuts its own rows sorts the whole l` | [d](#d-req-ui-101) |
+| REQ-UI-102 | The calendar year list follows MinDate and MaxDate (consumer entry TR-029) | Verified | 100% | 2026-12-07 verify: PASS — test `REQ-UI-102 the year list runs from MinDate to MaxDate and a ` | [d](#d-req-ui-102) |
+| REQ-UI-103 | Only a disabled Command or Combobox item carries a disabled attribute (consumer entry TR-030) | Verified | 100% | 2026-12-07 verify: PASS — test `REQ-UI-103 only a disabled list item carries a disabled attr` | [d](#d-req-ui-103) |
+| REQ-UI-104 | A Combobox list can grow to its longest item (consumer entry TR-031) | Verified | 100% | 2026-12-07 verify: PASS — test `REQ-UI-104 a Combobox with AutoWidth grows to its longest it` | [d](#d-req-ui-104) |
+| REQ-UI-105 | Floating lists open under their box on a page zoomed with CSS zoom (consumer entry TR-023) | Verified | 100% | 2026-12-07 verify: PASS — test `REQ-UI-105 a Select opens under its box at CSS zoom 1` | [d](#d-req-ui-105) |
+| REQ-UI-106 | A read-only Markdown view (Chatur markdown entry, decision 1 option A) | Verified | 100% | 2026-12-07 verify: PASS — test `REQ-UI-106 a reply is shown formatted inside Prose` | [d](#d-req-ui-106) |
 
 **Status values:** `Not Started` · `In Progress` · `Implemented` · `Verified` · `Done (pre-existing)` (migrated as already complete — do NOT rebuild) · `Needs re-verify` · `PARTIAL` · `FAIL` · `Blocked` · `N/A`.
 
@@ -592,6 +599,9 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 - <a id="d-req-ui-071"></a> **REQ-UI-071** (BRD-pending) A DataTable column header can explain itself: HeaderTitle and HeaderTemplate (TfLens TR-041)
   - *Acceptance:* When a DataTableColumn sets HeaderTitle or HeaderTemplate on /verify-tflens-tr041, then the header cell shows that title or content
 
+- <a id="d-req-ui-101"></a> **REQ-UI-101** (BRD-pending) A caller that pages its own rows can sort the whole list (consumer entry TR-032)
+  - *Acceptance:* When a DataTable with ManualSorting on /verify-dec07 has a sortable header clicked, then OnSort names the column and direction and the rows stay in the order the page gave
+
 
 ## Stylesheet
 
@@ -616,6 +626,9 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 - <a id="d-req-ui-077"></a> **REQ-UI-077** (BRD-pending) The Calendar can mark the days that have content (MyDiary TR-001)
   - *Acceptance:* When a Calendar sets MarkedDates on /verify-mydiary-tr001, then each marked day shows a dot and says so to screen readers
 
+- <a id="d-req-ui-102"></a> **REQ-UI-102** (BRD-pending) The calendar year list follows MinDate and MaxDate (consumer entry TR-029)
+  - *Acceptance:* When a DatePicker with MinDate 1900 and MaxDate today on /verify-dec07 opens its year list, then it runs from 1900 to this year
+
 
 ## Combobox
 
@@ -624,6 +637,12 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 
 - <a id="d-req-ui-085"></a> **REQ-UI-085** (extends BRD-4 to BRD-12) A Combobox Id lands on its trigger so a Label For reaches it (AstroLyfe TR-021)
   - *Acceptance:* When a Combobox sets Id on /verify-astrolyfe, then the combobox button carries that id and still opens and closes
+
+- <a id="d-req-ui-103"></a> **REQ-UI-103** (BRD-pending) Only a disabled Command or Combobox item carries a disabled attribute (consumer entry TR-030)
+  - *Acceptance:* When a Combobox opens on /verify-dec07, then no enabled item carries data-disabled or aria-disabled
+
+- <a id="d-req-ui-104"></a> **REQ-UI-104** (BRD-pending) A Combobox list can grow to its longest item (consumer entry TR-031)
+  - *Acceptance:* When a Combobox with AutoWidth opens at 390 px on /verify-dec07, then its long item is on one line inside the window
 
 
 ## KeyboardShortcutService
@@ -635,4 +654,16 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 ## Icons
 
 - <a id="d-req-ui-092"></a> **REQ-UI-092** (extends BRD-33 icons) Icon tables are embedded data with no large method, so a precompiled Mac app renders icons (Chatur TR-030)
-  - *Acceptance:* When the icon assemblies are built, then no method exceeds 8 KB of IL, none uses Regex, and /verify-nov28 draws every set
+  - *Acceptance:* When a developer opens the demo on /verify-nov28, then every icon set draws, and no built icon method exceeds 8 KB or uses Regex
+
+
+## Positioning
+
+- <a id="d-req-ui-105"></a> **REQ-UI-105** (BRD-pending) Floating lists open under their box on a page zoomed with CSS zoom (consumer entry TR-023)
+  - *Acceptance:* When a Select or Popover opens on /verify-dec07 with CSS zoom 1.3 or 0.8, then it opens against its own box
+
+
+## verify-markdown
+
+- <a id="d-req-ui-106"></a> **REQ-UI-106** (BRD-26) A read-only Markdown view (Chatur markdown entry, decision 1 option A)
+  - *Acceptance:* When a reply is shown on /verify-markdown, then its markdown is formatted, its HTML is plain text, and its unsafe link has no address

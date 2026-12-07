@@ -1,0 +1,5 @@
+{
+  "Verify": {
+    "Db": { "Engine": "sqlite" }
+  }
+}

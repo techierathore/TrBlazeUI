@@ -6,13 +6,14 @@
 // Each title starts with the checklist row id, which is how tf-verify-tests.sh maps a test to a row.
 // Host CSS is injected into the running demo as a <style> tag, which is what a host's own stylesheet
 // is to the cascade. Base URL: BASE_URL, else the demo's default http://localhost:5213.
+import { setting } from './_settings';
 import { test, expect, Page } from '@playwright/test';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { execFileSync } from 'child_process';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 const REPO = path.resolve(__dirname, '../..');
 
 async function open(aPage: Page, aRoute: string): Promise<void> {

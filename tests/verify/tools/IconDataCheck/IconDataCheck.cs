@@ -8,10 +8,11 @@
 //   dotnet run tests/verify/tools/IconDataCheck/IconDataCheck.cs -- strip <dll>
 //
 // size:  fails when an icon assembly has a method body larger than MaxIlBytes, or references
-//        System.Text.RegularExpressions. A precompiled (Mono AOT) Mac Catalyst app stopped
-//        rendering at its first LucideIcon (Chatur TR-030). The two things the icon components did
-//        that no other component did were a generated table of about 1,900 entries in one static
-//        constructor and a Regex.Replace on every render; both are gone, and this keeps them out.
+//        System.Text.RegularExpressions. The icon components used to hold a generated table of
+//        about 1,900 entries in one static constructor and ran a Regex.Replace on every render;
+//        both went on 28 Nov 2026 as the suspected cause of Chatur TR-030. The Mac run of 29 Nov
+//        showed they were not the cause (tests/mac-aot), but the assemblies are half the size
+//        without them, and this keeps them out.
 // dump:  writes every icon name and SVG body, one per line, so the data before and after a
 //        change can be compared byte for byte.
 // strip: compares the component's attribute stripping (IconDataFile.RemoveAttribute) with the

@@ -4,13 +4,14 @@
 //   SMOKE_URL=http://<host>:<port> APP_LOG=tests/.artifacts/verify/app-5213.log node tests/verify/ui-tflens-3.spec.js
 // Gates: data-render (labels, colours and log actually measured) and visual-truth
 // (desktop + mobile, no page overflow, zero console/page errors).
+const { setting } = require('./_settings');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 
-const BASE = process.env.SMOKE_URL || 'http://localhost:5213';
-const OUT = process.env.OUT_DIR || path.join(__dirname, '..', '.artifacts', 'tflens-3');
-const APP_LOG = process.env.APP_LOG || path.join(__dirname, '..', '.artifacts', 'verify', 'app-5213.log');
+const BASE = setting('SMOKE_URL') || 'http://localhost:5213';
+const OUT = setting('OUT_DIR') || path.join(__dirname, '..', '.artifacts', 'tflens-3');
+const APP_LOG = setting('APP_LOG') || path.join(__dirname, '..', '.artifacts', 'verify', 'app-5213.log');
 
 const results = [];
 function check(id, cond, detail) {

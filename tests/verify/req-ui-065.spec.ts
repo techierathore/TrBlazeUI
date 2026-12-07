@@ -8,9 +8,10 @@
 // The title starts with the checklist row id, which is how tf-verify-tests.sh maps a test to a row.
 // Harness page: demos/TrBlazeUI.Demo.Shared/Pages/VerifySevakTr048.razor (/verify-sevak-tr048).
 // Base URL: BASE_URL, else the demo's default http://localhost:5213.
+import { setting } from './_settings';
 import { test, expect, type Page } from '@playwright/test';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 
 const CASES = [
   { id: 'plain', placeholder: 'Choose a status', pick: 'Closed' },

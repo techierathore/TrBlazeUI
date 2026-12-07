@@ -7,9 +7,10 @@
 // Page: /verify-mydiary-tr001, November 2026 with entries on the 3rd, 10th and 19th.
 // The title starts with the checklist row id (tf-verify-tests.sh).
 // Base URL: BASE_URL, else the demo's default http://localhost:5213.
+import { setting } from './_settings';
 import { test, expect, Page } from '@playwright/test';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 
 const day = (aPage: Page, aDay: number) =>
   aPage.getByTestId('diary-calendar').locator('button[id]:not([disabled])', { hasText: new RegExp(`^${aDay}\\b`) }).first();

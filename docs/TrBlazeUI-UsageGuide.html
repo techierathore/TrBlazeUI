@@ -106,7 +106,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <div class="layout">
   <nav class="side">
     <h1>TrBlazeUI — Usage Guide (Test Users · Test Plan · Setup)</h1>
-    <div class="sub">Last rendered: 2026-11-28</div>
+    <div class="sub">Last rendered: 2026-12-04</div>
     <div class="group">Contents</div>
     <ol>
         <li><a href="#test-users-canonical-use-these-for-all-smoke-verify-uat">Test users (canonical — use THESE for all smoke / verify / UAT)</a></li>
@@ -159,7 +159,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
   </nav>
   <main>
     <h1>TrBlazeUI — Usage Guide (Test Users · Test Plan · Setup)</h1>
-    <div class="subtitle">Rendered 2026-11-28 &middot; source <code>TrBlazeUI-UsageGuide.md</code></div>
+    <div class="subtitle">Rendered 2026-12-04 &middot; source <code>TrBlazeUI-UsageGuide.md</code></div>
 
     <div class="toc-inline">
       <div>Contents</div>
@@ -409,7 +409,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </ul>
 <h2 id="prerequisites">Prerequisites<a class="anchor-link" href="#prerequisites">#</a></h2>
 <ul>
-<li>.NET 10 SDK
+<li>.NET 10 SDK or later (global.json rolls forward to a newer SDK)
 </li>
 <li>A web browser
 </li>
@@ -680,7 +680,7 @@ bash tests/package/codex-agent-deployment.sh</code></pre>
 </li>
 <li><strong>TrStudio TR-016 (a Badge kept its first colour) did not reproduce</strong> in Chromium; it was seen in a Mac Catalyst WKWebView, which this machine cannot run. The entry asks TrStudio for the rendered class attribute.
 </li>
-<li><strong>Chatur TR-030 is fixed from its most likely cause, not proven on a Mac.</strong> The icon code that ran differently under a precompiled build was removed and the Mono AOT compiler builds it; only Chatur's next Mac Release run proves the window renders.
+<li><strong>Chatur TR-030 was not a library fault (Mac run of 2026-11-29).</strong> In a precompiled Mac Catalyst app the icons draw, with the icon tables of 28 November and with the older ones. The stall is the app's own: a Dapper read at start-up needs to make code at run time, which a precompiled app without an interpreter cannot do, and Blazor's web view drops the first screen without logging the exception. The app sets <code>&lt;MtouchInterpreter&gt;-all&lt;/MtouchInterpreter&gt;</code> (AI reference §1, "A Mac Catalyst or iOS app"). The Mac check is <code>bash tests/mac-aot/run.sh</code>. Not yet done: Chatur's own Mac run with that setting.
 </li>
 <li><strong>Not built (new features, owner's decision):</strong> Chatur TR-029 (a read-only Markdown view); MyDiary GLM-5.3 TR-004 (a Chip component) and TR-005 (a read-only masked InputOTP); a per-day count or link on Calendar.
 </li>

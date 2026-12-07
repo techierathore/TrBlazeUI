@@ -32,7 +32,7 @@
   </ItemGroup>
 
   <!-- The icon data is an embedded table read once, not a generated dictionary initialiser:
-       a precompiled (Mono AOT) Mac Catalyst app stopped rendering at the first icon (Chatur TR-030).
+       it was moved out as the suspected cause of Chatur TR-030, which the Mac run of 29 Nov 2026 showed it was not (tests/mac-aot); it stays because the assembly is half the size.
        tests/verify/tools/IconDataCheck fails the build output if a large method comes back. -->
   <ItemGroup>
     <EmbeddedResource Include="Data\heroicons.tsv" LogicalName="TrBlazeUI.Icons.Heroicons.Data.heroicons.tsv" />

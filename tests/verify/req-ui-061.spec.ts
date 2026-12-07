@@ -8,9 +8,10 @@
 // The title starts with the checklist row id, which is how tf-verify-tests.sh maps a test to a row.
 // Harness page: demos/TrBlazeUI.Demo.Shared/Pages/VerifyTr077.razor (/verify-tr077).
 // Base URL: BASE_URL, else the demo's default http://localhost:5213.
+import { setting } from './_settings';
 import { test, expect } from '@playwright/test';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 
 test.describe('TechieBlog TR-077 — Select bound to an unmatched value survives a re-render', () => {
   test('REQ-UI-061 a Select bound to an empty string keeps its placeholder and does not throw when the page re-renders', async ({ page }) => {

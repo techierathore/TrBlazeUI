@@ -8,13 +8,14 @@
 // Base URL: BASE_URL, else the demo's default http://localhost:5213.
 // REQ-UI-092's first test needs no browser: it runs tests/verify/tools/IconDataCheck on the
 // Release build output (build first: tf-build.sh build TrBlazeUI.sln -- -c Release -p:CI=true).
+import { setting } from './_settings';
 import { test, expect, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 const ROOT = resolve(__dirname, '..', '..');
 
 /** Opens the harness and collects page errors so a render exception cannot slip by. */
@@ -31,7 +32,7 @@ async function openPage(aPage: Page): Promise<string[]> {
 /** Runs the IconDataCheck file-based app; returns its output and exit code. */
 function iconDataCheck(aArgs: string[]): { out: string; code: number } {
   const vHomeDotnet = join(homedir(), '.dotnet', 'dotnet');
-  const vDotnet = process.env.DOTNET_EXE || (existsSync(vHomeDotnet) ? vHomeDotnet : 'dotnet');
+  const vDotnet = setting('DOTNET_EXE') || (existsSync(vHomeDotnet) ? vHomeDotnet : 'dotnet');
   const vTool = join(ROOT, 'tests', 'verify', 'tools', 'IconDataCheck', 'IconDataCheck.cs');
   try {
     // The tool's build output stays inside the repository (tests/.artifacts), not in dotnet's per-user cache.

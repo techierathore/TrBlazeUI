@@ -3,11 +3,12 @@
 //   SMOKE_URL=http://<host>:<port> node tests/verify/ui-tflens.spec.js
 // Gates: §4a data-render (controls actually render their data) and §4b visual-truth
 // (desktop + mobile, no page overflow, zero console/page errors).
+const { setting } = require('./_settings');
 const { chromium } = require('playwright');
 const fs = require('fs');
 
-const BASE = process.env.SMOKE_URL || 'http://localhost:5213';
-const OUT = process.env.OUT_DIR || __dirname + '/../.artifacts/req-ui-019';
+const BASE = setting('SMOKE_URL') || 'http://localhost:5213';
+const OUT = setting('OUT_DIR') || __dirname + '/../.artifacts/req-ui-019';
 
 const results = [];
 function check(id, cond, detail) {

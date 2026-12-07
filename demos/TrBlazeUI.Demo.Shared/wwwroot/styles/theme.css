@@ -1,6 +1,13 @@
 /* TrBlazeUI Theme - OKLCH Color Space with Single Theme Pattern
  * Compatible with Shadcn themes from tweakcn.com and ui.shadcn.com/themes
  * Based on Claude theme - Warm orange/amber accent with professional aesthetics
+ *
+ * Contrast tokens: --muted-foreground, --accent (dark), --destructive, --destructive-foreground,
+ * --input, --ring and --sidebar-ring carry the library's contrast-validated values from
+ * src/TrBlazeUI.Components/wwwroot/css/trblazeui-input.css (tools/token-contrast.py). This file
+ * overrides the library's :where(:root) tokens, so a stale value here fails WCAG contrast on the
+ * demo even though the library passes. Change those tokens there first, then copy them here.
+ * [REQ-UI-010] 2026-12-04: dark --destructive-foreground was white (2.77:1 on --destructive).
  */
 
 @layer base {
@@ -21,14 +28,14 @@
      0.5560 it measures 4.34:1 against the 4.5:1 floor and fails WCAG AA, which is what axe found
      on the kbd hint across four screens (REQ-NFR-001, 2026-09-12). 0.5200 gives 5.05:1 on --muted
      and keeps real headroom, rather than sitting a hundredth above the line the way 0.5420 does. */
-  --muted-foreground: oklch(0.5200 0 0);
+  --muted-foreground: oklch(0.5420 0 0);
   --accent: oklch(0.9700 0 0);
   --accent-foreground: oklch(0.2050 0 0);
-  --destructive: oklch(0.5770 0.2450 27.3250);
+  --destructive: oklch(0.5590 0.2450 27.3250);
   --destructive-foreground: oklch(1 0 0);
   --border: oklch(0.9220 0 0);
-  --input: oklch(0.9220 0 0);
-  --ring: oklch(0.7080 0 0);
+  --input: oklch(0.6600 0 0);
+  --ring: oklch(0.6600 0 0);
   --chart-1: oklch(0.8100 0.1000 252);
   --chart-2: oklch(0.6200 0.1900 260);
   --chart-3: oklch(0.5500 0.2200 263);
@@ -41,7 +48,7 @@
   --sidebar-accent: oklch(0.9700 0 0);
   --sidebar-accent-foreground: oklch(0.2050 0 0);
   --sidebar-border: oklch(0.9220 0 0);
-  --sidebar-ring: oklch(0.7080 0 0);
+  --sidebar-ring: oklch(0.6600 0 0);
   --alert-success: oklch(0.55 0.20 142);
   --alert-success-foreground: oklch(0.30 0.09 142);
   --alert-success-bg: oklch(0.993 0.003 142);
@@ -89,12 +96,12 @@
   --secondary-foreground: oklch(0.9850 0 0);
   --muted: oklch(0.2690 0 0);
   --muted-foreground: oklch(0.7080 0 0);
-  --accent: oklch(0.3710 0 0);
+  --accent: oklch(0.3000 0 0);
   --accent-foreground: oklch(0.9850 0 0);
   --destructive: oklch(0.7040 0.1910 22.2160);
-  --destructive-foreground: oklch(0.9850 0 0);
+  --destructive-foreground: oklch(0.1450 0 0);
   --border: oklch(0.2750 0 0);
-  --input: oklch(0.3250 0 0);
+  --input: oklch(0.5500 0 0);
   --ring: oklch(0.5560 0 0);
   --chart-1: oklch(0.8100 0.1000 252);
   --chart-2: oklch(0.6200 0.1900 260);
@@ -108,7 +115,7 @@
   --sidebar-accent: oklch(0.2690 0 0);
   --sidebar-accent-foreground: oklch(0.9850 0 0);
   --sidebar-border: oklch(0.2750 0 0);
-  --sidebar-ring: oklch(0.4390 0 0);
+  --sidebar-ring: oklch(0.5560 0 0);
   --alert-success: oklch(0.60 0.18 142);
   --alert-success-foreground: oklch(0.90 0.06 142);
   --alert-success-bg: oklch(0.18 0.008 142);

@@ -126,6 +126,17 @@ public partial class Combobox<TItem> : ComponentBase
     public bool MatchTriggerWidth { get; set; }
 
     /// <summary>
+    /// Gets or sets whether the list grows to its longest item. Default is false.
+    /// </summary>
+    /// <remarks>
+    /// The list is then at least as wide as the button and never wider than the window, and
+    /// <see cref="PopoverWidth"/> no longer sizes it. <see cref="MatchTriggerWidth"/> wins when
+    /// both are true.
+    /// </remarks>
+    [Parameter]
+    public bool AutoWidth { get; set; }
+
+    /// <summary>
     /// Tracks whether the popover is currently open.
     /// </summary>
     private bool objIsOpen { get; set; }
@@ -142,7 +153,7 @@ public partial class Combobox<TItem> : ComponentBase
 
     /// <summary>
     /// Gets or sets the id of the trigger button, so a <c>&lt;Label For="..."&gt;</c> can point at it
-    /// (AstroLyfe TR-021).
+    /// (consumer entry TR-021).
     /// </summary>
     /// <remarks>
     /// Matching is case-insensitive, so <c>id="x"</c> binds here too. The id lands on the

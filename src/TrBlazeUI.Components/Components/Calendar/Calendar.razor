@@ -591,14 +591,27 @@
         }
     }
 
+    /// <summary>
+    /// Gets the years the year list offers: <see cref="MinDate"/>'s year to <see cref="MaxDate"/>'s
+    /// year, and fifty years either side of today for a limit that is not set. The year on show is
+    /// always among them.
+    /// </summary>
     private IEnumerable<int> GetYears()
     {
-        var currentYear = DateTime.Today.Year;
-        // Show 100 years range: 50 years back and 50 years forward
-        for (int year = currentYear - 50; year <= currentYear + 50; year++)
+        var vCurrentYear = DateTime.Today.Year;
+        var vFirst = MinDate?.Year ?? vCurrentYear - 50;
+        var vLast = MaxDate?.Year ?? vCurrentYear + 50;
+
+        // One limit set beyond the other's default: the unset side moves with it.
+        if (vFirst > vLast)
         {
-            yield return year;
+            if (MaxDate is null) vLast = Math.Min(vFirst + 50, DateTime.MaxValue.Year);
+            else if (MinDate is null) vFirst = Math.Max(vLast - 50, DateTime.MinValue.Year);
         }
+
+        vFirst = Math.Min(vFirst, DisplayDate.Year);
+        vLast = Math.Max(vLast, DisplayDate.Year);
+        return Enumerable.Range(vFirst, vLast - vFirst + 1);
     }
 
     #endregion

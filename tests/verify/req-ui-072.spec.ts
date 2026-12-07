@@ -7,9 +7,10 @@
 // app.css can never supply the class and hide a gap in the shipped bundle.
 // The title starts with the checklist row id, which is how tf-verify-tests.sh maps a test to a row.
 // Base URL: BASE_URL, else the demo's default http://localhost:5213.
+import { setting } from './_settings';
 import { test, expect } from '@playwright/test';
 
-const BASE = process.env.BASE_URL || 'http://localhost:5213';
+const BASE = setting('BASE_URL') || 'http://localhost:5213';
 const CSS = `${BASE}/_content/TrBlazeUI.Components/trblazeui.css`;
 
 test.describe('Chatur TR-027 — the shipped stylesheet carries the place-* utilities', () => {
