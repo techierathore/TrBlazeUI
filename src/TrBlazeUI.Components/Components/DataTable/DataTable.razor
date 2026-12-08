@@ -36,8 +36,11 @@
                     </div>
                 }
             }
-            else if (!objProcessedData.Any())
+            else if (!objProcessedData.Any() && !ShowHeader)
             {
+                @* With no header there is nothing to keep, so an empty grid is the empty state alone.
+                   With a header the table is drawn and the empty state is its only body row, so a
+                   control in a column header (a search box) stays in reach (AstroLyfe TR-033). *@
                 @if (EmptyTemplate != null)
                 {
                     @EmptyTemplate
@@ -180,6 +183,21 @@
                     </TableHeader>
                     }
                     <TableBody>
+                        @if (!objProcessedData.Any())
+                        {
+                            <tr class="border-b" data-slot="datatable-empty-row">
+                                <td colspan="@EmptyRowColumnSpan" class="@ClassNames.cn(BodyCellCssClass, "text-center")" data-slot="datatable-empty-cell">
+                                    @if (EmptyTemplate != null)
+                                    {
+                                        @EmptyTemplate
+                                    }
+                                    else
+                                    {
+                                        <Empty Title="No results found" Size="EmptySize.Small" />
+                                    }
+                                </td>
+                            </tr>
+                        }
                         @foreach (var item in objProcessedData)
                         {
                             var isSelected = objTableState.Selection.IsSelected(item);

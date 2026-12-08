@@ -106,7 +106,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <div class="layout">
   <nav class="side">
     <h1>TrBlazeUI — Developer Guide (as-built screen map)</h1>
-    <div class="sub">Last rendered: 2026-12-07</div>
+    <div class="sub">Last rendered: 2026-12-08</div>
     <div class="group">Contents</div>
     <ol>
         <li><a href="#table-of-contents">Table of Contents</a></li>
@@ -119,6 +119,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
         <li class="h3"><a href="#consumer-feedback-of-19-nov-2026-req-ui-069-req-ui-078-runtime-verified-2026-11-19">Consumer feedback of 19 Nov 2026 (REQ-UI-069…REQ-UI-078 — runtime-verified 2026-11-19)</a></li>
         <li class="h3"><a href="#consumer-feedback-of-21-nov-2026-req-ui-084-req-ui-087-astrolyfe-tr-016-tr-019-tr-021-tr-022">Consumer feedback of 21 Nov 2026 (REQ-UI-084…REQ-UI-087 — AstroLyfe TR-016, TR-019, TR-021, TR-022)</a></li>
         <li class="h3"><a href="#consumer-feedback-of-7-dec-2026-req-ui-101-req-ui-105">Consumer feedback of 7 Dec 2026 (REQ-UI-101…REQ-UI-105)</a></li>
+        <li class="h3"><a href="#astrolyfe-feedback-of-8-dec-2026-req-ui-005-req-ui-002-req-fn-006">AstroLyfe feedback of 8 Dec 2026 (REQ-UI-005, REQ-UI-002, REQ-FN-006)</a></li>
         <li class="h3"><a href="#markdown-view-req-ui-106">Markdown view (REQ-UI-106)</a></li>
         <li><a href="#library-lineage-how-a-styled-component-resolves">4. Library lineage — how a styled component resolves</a></li>
         <li><a href="#known-issues">5. Known issues</a></li>
@@ -130,7 +131,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
   </nav>
   <main>
     <h1>TrBlazeUI — Developer Guide (as-built screen map)</h1>
-    <div class="subtitle">Rendered 2026-12-07 &middot; source <code>TrBlazeUI-DevGuide.md</code></div>
+    <div class="subtitle">Rendered 2026-12-08 &middot; source <code>TrBlazeUI-DevGuide.md</code></div>
 
     <div class="toc-inline">
       <div>Contents</div>
@@ -145,6 +146,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
         <li class="h3"><a href="#consumer-feedback-of-19-nov-2026-req-ui-069-req-ui-078-runtime-verified-2026-11-19">Consumer feedback of 19 Nov 2026 (REQ-UI-069…REQ-UI-078 — runtime-verified 2026-11-19)</a></li>
         <li class="h3"><a href="#consumer-feedback-of-21-nov-2026-req-ui-084-req-ui-087-astrolyfe-tr-016-tr-019-tr-021-tr-022">Consumer feedback of 21 Nov 2026 (REQ-UI-084…REQ-UI-087 — AstroLyfe TR-016, TR-019, TR-021, TR-022)</a></li>
         <li class="h3"><a href="#consumer-feedback-of-7-dec-2026-req-ui-101-req-ui-105">Consumer feedback of 7 Dec 2026 (REQ-UI-101…REQ-UI-105)</a></li>
+        <li class="h3"><a href="#astrolyfe-feedback-of-8-dec-2026-req-ui-005-req-ui-002-req-fn-006">AstroLyfe feedback of 8 Dec 2026 (REQ-UI-005, REQ-UI-002, REQ-FN-006)</a></li>
         <li class="h3"><a href="#markdown-view-req-ui-106">Markdown view (REQ-UI-106)</a></li>
         <li><a href="#library-lineage-how-a-styled-component-resolves">4. Library lineage — how a styled component resolves</a></li>
         <li><a href="#known-issues">5. Known issues</a></li>
@@ -429,6 +431,16 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <tr><td>Disabled attributes (TR-030)</td><td><code>CommandItem.razor</code></td><td>REQ-UI-103</td></tr>
 <tr><td>Wider list (TR-031)</td><td><code>Combobox.AutoWidth</code> → styled <code>PopoverContent.MinTriggerWidth</code> → primitive → <code>FloatingPortal.MinAnchorWidth</code></td><td>REQ-UI-104</td></tr>
 <tr><td>CSS zoom (TR-023)</td><td><code>positioning.js</code> <code>pageZoom</code> + <code>zoomedPlatform</code>; also <code>element-utils.js</code>, <code>match-trigger-width.js</code></td><td>REQ-UI-105</td></tr>
+</tbody>
+</table>
+<h3 id="astrolyfe-feedback-of-8-dec-2026-req-ui-005-req-ui-002-req-fn-006">AstroLyfe feedback of 8 Dec 2026 (REQ-UI-005, REQ-UI-002, REQ-FN-006)<a class="anchor-link" href="#astrolyfe-feedback-of-8-dec-2026-req-ui-005-req-ui-002-req-fn-006">#</a></h3>
+<p><code>/verify-astrolyfe-tr033</code> (<code>Pages/VerifyAstroLyfeTr033.razor</code>), <code>ui-astrolyfe-tr033.spec.ts</code>; renders at 1280 and 390, light and dark (smoked 2026-12-08).</p>
+<table>
+<thead><tr><th>What</th><th>Code path</th><th>Where to break</th><th>Check</th></tr></thead>
+<tbody>
+<tr><td>Empty grid keeps its header (TR-033)</td><td><code>DataTable.razor:39</code> draws the empty state alone only when <code>ShowHeader</code> is false; otherwise the table renders and <code>DataTable.razor:188</code> draws one <code>datatable-empty-row</code> whose cell spans <code>EmptyRowColumnSpan</code> (<code>DataTable.razor.cs:544</code>: visible columns, plus the selection column)</td><td><code>DataTable.razor:186</code></td><td>REQ-UI-005</td></tr>
+<tr><td>Switch thumb stays in its track (TR-034)</td><td><code>Switch.razor.cs:242</code> <code>ThumbCssClass</code> moves the thumb with <code>ml-4</code>/<code>ml-5</code>/<code>ml-7</code>, not <code>translate-x-*</code>: a page that also runs Tailwind v3 wrote <code>translate-x-*</code> a second time as <code>transform</code>. The harness page copies v3's rules in a <code>&lt;style&gt;</code> block so the clash is reproduced without the Play script</td><td><code>Switch.razor.cs:247</code></td><td>REQ-UI-002</td></tr>
+<tr><td>Shipped reference names its version (TR-035)</td><td><code>TrBlazeUI.Components.csproj</code> target <code>StampAiReference</code> (before <code>_GetPackageFiles</code>) runs the inline task <code>StampNextRelease</code>, which writes <code>obj/…/TrBlazeUI-AI-Reference.md</code> with every "next release" replaced by <code>$(Version)</code> and packs it at <code>docs/</code></td><td><code>dotnet pack -v:d</code> shows the target</td><td>REQ-FN-006 (<code>req-fn.spec.ts</code>)</td></tr>
 </tbody>
 </table>
 <h3 id="markdown-view-req-ui-106">Markdown view (REQ-UI-106)<a class="anchor-link" href="#markdown-view-req-ui-106">#</a></h3>

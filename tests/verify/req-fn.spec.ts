@@ -294,6 +294,34 @@ test.describe('Functional requirements', () => {
     expect(missing, 'namespaces a consumer following the reference would not get').toEqual([]);
   });
 
+  test('REQ-FN-006 the AI reference a package ships names that package version, never "next release" (AstroLyfe TR-035)', () => {
+    // The reference in the repository says "new in the next release" until the owner tags a release,
+    // because the number is the owner's. The 2.2.9 package shipped those words, so a reader of the
+    // packed reference concluded its new parts were missing. Pack now stamps the package version in;
+    // the test reads that version from the package's own manifest and writes none of its own.
+    test.setTimeout(300_000);
+    const vRepoRef = read('docs/TrBlazeUI-AI-Reference.md');
+    expect(vRepoRef, 'the repository copy still carries the label pack replaces').toMatch(/next release/i);
+    fs.mkdirSync(path.join(REPO, 'tests/.artifacts'), { recursive: true });
+    const vOut = fs.mkdtempSync(path.join(REPO, 'tests/.artifacts/pack-tr035-'));
+    try {
+      execFileSync('dotnet', ['pack', 'src/TrBlazeUI.Components/TrBlazeUI.Components.csproj', '-c', 'Release', '-p:CI=true',
+        '--artifacts-path', path.join(vOut, 'build'), '-o', vOut], { cwd: REPO, encoding: 'utf8' });
+      const vPackage = fs.readdirSync(vOut).find((aName) => /^TrBlazeUI\.Components\..*\.nupkg$/.test(aName))!;
+      const vNuspec = execFileSync('unzip', ['-p', path.join(vOut, vPackage), 'TrBlazeUI.Components.nuspec'], { encoding: 'utf8' });
+      const vVersion = vNuspec.match(/<version>([^<]+)<\/version>/)![1];
+      const vShipped = execFileSync('unzip', ['-p', path.join(vOut, vPackage), 'docs/TrBlazeUI-AI-Reference.md'],
+        { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+      expect(vShipped, 'the shipped reference calls nothing "next release"').not.toMatch(/next release/i);
+      expect(vShipped, 'the version table row carries the package version').toContain(`| **${vVersion}** |`);
+      expect(vShipped, 'a parameter row says which version added it').toContain(`New in ${vVersion}`);
+      expect(vShipped.split('\n').length, 'nothing else in the document changed').toBe(vRepoRef.split('\n').length);
+      expect(vShipped, 'a line-continuation backslash survives packing').toContain('index.json \\\n');
+    } finally {
+      fs.rmSync(vOut, { recursive: true, force: true });
+    }
+  });
+
   test('REQ-FN-007 the Claude Code skill ships with its commands and a distributable copy', () => {
     const skills = fs.existsSync(path.join(REPO, 'docs/skills'))
       ? fs.readdirSync(path.join(REPO, 'docs/skills'))

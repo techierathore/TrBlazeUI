@@ -157,6 +157,13 @@ bash tests/package/codex-agent-deployment.sh
 
 ## Consumer integration notes
 
+### Added 2026-12-08 (AstroLyfe TR-033…TR-035 — REQ-UI-005, REQ-UI-002, REQ-FN-006 — new in the next release)
+
+- **⚠ An empty `DataTable` keeps its header**; `EmptyTemplate` is its only body row, spanning every column. A search box in a column header stays when nothing matches. `ShowHeader="false"` keeps the old drawing.
+- A checked `Switch` thumb stays in its track on a page that also runs Tailwind v3 (the Play script).
+- The AI reference inside a package names that package's version where the repository copy says "next release".
+- Check: open `/verify-astrolyfe-tr033`, type `zzz` in "Search by title" — the header and box stay with "No results found" under them; clear it — the three rows return; every switched-on thumb sits inside its track.
+
 ### Added 2026-12-07 (REQ-UI-101…REQ-UI-106 — new in the next release)
 
 - `<Markdown Text="@reply" />` shows a reply's markdown.

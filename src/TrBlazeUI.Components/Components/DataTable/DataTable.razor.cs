@@ -324,6 +324,13 @@ public partial class DataTable<TData> : ComponentBase where TData : class
     /// Gets or sets a custom template for the empty state.
     /// If null, displays default "No results found" message.
     /// </summary>
+    /// <remarks>
+    /// When the grid has no rows to show and <see cref="ShowHeader"/> is true (the default), the
+    /// table and its header are still drawn and the empty state is the body's only row, one cell
+    /// spanning every column. A search box or other control in a column's <c>HeaderTemplate</c>
+    /// therefore stays on screen while its filter matches nothing, so the user can clear it
+    /// (AstroLyfe TR-033). With <see cref="ShowHeader"/> false the empty state is drawn alone.
+    /// </remarks>
     [Parameter]
     public RenderFragment? EmptyTemplate { get; set; }
 
@@ -530,6 +537,13 @@ public partial class DataTable<TData> : ComponentBase where TData : class
     /// <remarks>
     /// Merged FIRST so a column's <c>CellClass</c> still overrides the padding (TR-025).
     /// </remarks>
+    /// <summary>
+    /// Gets how many columns the empty-state row spans: every visible column, plus the selection
+    /// column when <see cref="DataTableSelectionMode.Multiple"/> draws one (AstroLyfe TR-033).
+    /// </summary>
+    private int EmptyRowColumnSpan => Math.Max(1,
+        objColumns.Count(aColumn => aColumn.Visible) + (SelectionMode == DataTableSelectionMode.Multiple ? 1 : 0));
+
     private string BodyCellCssClass => Density == DataTableDensity.Compact
         ? "px-2.5 py-2 align-middle"
         : "p-4 align-middle";

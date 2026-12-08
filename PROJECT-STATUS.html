@@ -106,7 +106,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <div class="layout">
   <nav class="side">
     <h1>TrBlazeUI — Status</h1>
-    <div class="sub">Last rendered: 2026-12-07</div>
+    <div class="sub">Last rendered: 2026-12-08</div>
     <div class="group">Contents</div>
     <ol>
         <li><a href="#where-i-am">Where I am</a></li>
@@ -121,7 +121,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
   </nav>
   <main>
     <h1>TrBlazeUI — Status</h1>
-    <div class="subtitle">Rendered 2026-12-07 &middot; source <code>PROJECT-STATUS.md</code></div>
+    <div class="subtitle">Rendered 2026-12-08 &middot; source <code>PROJECT-STATUS.md</code></div>
     <div class="cta-next" style="padding:20px; background:var(--cta-bg); border:2px solid var(--accent); border-radius:10px; margin:20px 0;">
       <div style="font-size:11px; color:var(--muted); letter-spacing:.5px;">NEXT COMMAND TO RUN</div>
       <div style="font-family:var(--mono); font-size:18px; margin-top:6px;">(owner) commit, then build and publish the package — its shipped documents are current; no agent command</div>
@@ -129,10 +129,10 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <table>
 <tbody>
 <tr><th>project</th><td>TrBlazeUI</td></tr>
-<tr><th>last_updated</th><td>2026-12-07</td></tr>
+<tr><th>last_updated</th><td>2026-12-08</td></tr>
 <tr><th>current_phase</th><td>Phase 1 of 1 (The library as built to 2026-12-07) · Release — handoff done, 109 of 109 verified</td></tr>
 <tr><th>last_verified_build</th><td>PASS</td></tr>
-<tr><th>last_verified_date</th><td>2026-12-07</td></tr>
+<tr><th>last_verified_date</th><td>2026-12-08</td></tr>
 </tbody>
 </table>
     <div class="toc-inline">
@@ -149,13 +149,13 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
       </ol>
     </div>
 <h2 id="where-i-am">Where I am<a class="anchor-link" href="#where-i-am">#</a></h2>
-<p>Phase 1 of 1: 109 rows Verified, kept whole. Owner chose a second phase: the next new requirement opens it (new BRD and checklist for phase 2, phase setting 2), not a new phase 1 row. Next release prepared, not cut: REQ-UI-101 to REQ-UI-106; the owner names its number. Build 0 warnings. Browser suite 2026-12-07: 160 passed, 11 failed.</p>
+<p>Phase 1 of 1: 109 rows Verified. AstroLyfe TR-033 to TR-035 fixed on 2026-12-08 and re-verified (REQ-UI-005, REQ-UI-002, REQ-FN-006): an empty DataTable keeps its header, the Switch thumb moves by margin, pack stamps the version into the shipped reference. Next release prepared, not cut; the owner names its number. Build 0 warnings.</p>
 <h2 id="next-command-to-run">Next command to run<a class="anchor-link" href="#next-command-to-run">#</a></h2>
 <p>Claude Code:</p>
 <pre><code>(owner) commit, then build and publish the package — its shipped documents are current; no agent command</code></pre>
 <p>OpenCode:</p>
 <pre><code>(owner) commit, then build and publish the package — its shipped documents are current; no agent command</code></pre>
-<p>Why: every row in this phase's scope is terminal and the shipped documents were brought up to date.</p>
+<p>Why: every row in this phase's scope is terminal and the shipped documents were brought up to date; working docs/TrBlazeUI-Checklist.md.</p>
 <h2 id="open-requirements">Open requirements<a class="anchor-link" href="#open-requirements">#</a></h2>
 <table>
 <thead><tr><th>Status</th><th>Count</th></tr></thead>
@@ -173,11 +173,11 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </ul>
 <h2 id="known-blockers">Known blockers<a class="anchor-link" href="#known-blockers">#</a></h2>
 <ul>
-<li>Mac suite failures: REQ-FN-004 (no Python <code>yaml</code>), REQ-FN-010 (needs a script run first), REQ-NFR-001 (axe scanner not found), REQ-UI-092 two tests (need <code>bin/Release</code>).
+<li>Tailwind v3 Play beside the v4 stylesheet can still double other <code>translate-*</code> moves.
 </li>
-<li>Also failing, not traced to these changes: REQ-UI-020 TR-031 header alignment, REQ-UI-063 File menu arrows.
+<li>Mac suite, unchanged: REQ-FN-004 (no Python <code>yaml</code>), REQ-FN-010 (script first), REQ-NFR-001 (no axe scanner).
 </li>
-<li>Under the full suite only: REQ-UI-020 TR-039, REQ-UI-026, REQ-UI-028, REQ-UI-079; each passed alone.
+<li>Also failing on the code before this run: REQ-UI-010 dark Destructive 2.77:1 (re-measured 2026-12-08; CHANGELOG now says so), REQ-UI-020 TR-031 header (<code>flow-end</code>).
 </li>
 <li>Submenu placement still mixes units under CSS <code>zoom</code>.
 </li>
@@ -189,9 +189,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </li>
 <li>TrStudio TR-016 needs the rendered class from TrStudio's Mac web view.
 </li>
-<li>CHANGELOG 2.2.3 to 2.2.5 not split by release; 2.1.10 and 2.2.0 have no section.
-</li>
-<li>The MAUI WebView reload was not driven (no MAUI demo).
+<li>CHANGELOG 2.2.3 to 2.2.5 not split by release; 2.1.10 and 2.2.0 have no section. 2.2.7, 2.2.8 and 2.2.9 have their own sections and reference rows (2026-12-08).
 </li>
 </ul>
 <h2 id="verification-log">Verification log<a class="anchor-link" href="#verification-log">#</a></h2>
@@ -199,11 +197,11 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <table>
 <thead><tr><th>Date</th><th>Phase</th><th>Result</th><th>Status table</th></tr></thead>
 <tbody>
-<tr><td>2026-11-19</td><td>triage-and-fix + handoff</td><td>95/95 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
 <tr><td>2026-11-28</td><td>triage-and-fix + handoff</td><td>103/103 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
 <tr><td>2026-12-07</td><td>triage-and-fix + handoff</td><td>108/108 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
 <tr><td>2026-12-07</td><td>triage-and-fix + handoff</td><td>109/109 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
 <tr><td>2026-12-07</td><td>status</td><td>109/109 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
+<tr><td>2026-12-08</td><td>triage-and-fix + handoff</td><td>109/109 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
 </tbody>
 </table>
 <h2 id="library-feedback-summary">Library feedback summary<a class="anchor-link" href="#library-feedback-summary">#</a></h2>
@@ -213,7 +211,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </ul>
 <h2 id="standards-compliance">Standards compliance<a class="anchor-link" href="#standards-compliance">#</a></h2>
 <ul>
-<li>Last check 2026-12-07: build 0 warnings; test-settings scan passes on 81 test files.
+<li>Last check 2026-12-08: build 0 warnings; test-settings scan passes on 84 test files after <code>req-ui-010.spec.ts</code> stopped reading the environment.
 </li>
 </ul>
 <h2 id="deferred-future"><a id="deferred--future"></a>Deferred / future<a class="anchor-link" href="#deferred-future">#</a></h2>

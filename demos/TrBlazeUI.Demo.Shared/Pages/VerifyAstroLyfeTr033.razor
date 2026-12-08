@@ -1,0 +1,99 @@
+@page "/verify-astrolyfe-tr033"
+@using TrBlazeUI.Components.DataTable
+@using TrBlazeUI.Components.Switch
+
+@* Verification harness for AstroLyfe TR-033 and TR-034 (AstroLyfe's docs/AstroLyfe-TrBlazeUI-Feedback.md).
+   Not a documentation demo. The rule grid copies AstroLyfe's Calculation rules table: a search box in
+   the Title column's header filters the rows, and the On column holds a Switch inside a span, 72 px
+   wide. tests/verify/ui-astrolyfe-tr033.spec.ts types a filter that matches nothing and checks the header and
+   its search box stay (TR-033), and measures every switch's thumb against its track (TR-034). *@
+
+<PageTitle>Verify AstroLyfe TR-033 and TR-034 - TrBlazeUI</PageTitle>
+
+@* AstroLyfe's pages also run the Tailwind v3.4.17 Play script, which writes a v3 rule for every
+   utility class it finds in the page. These are the rules it writes for the classes a Switch thumb
+   can carry: v3 moves translate-x-* with `transform`, where the shipped v4 stylesheet uses
+   `translate`, so a thumb carrying both moved twice (TR-034); v3 writes ml-* as the same
+   margin-left v4 does. Without these rules the demo never meets the mix AstroLyfe does. *@
+<style>
+    .translate-x-0 { transform: translateX(0rem); }
+    .translate-x-4 { transform: translateX(1rem); }
+    .translate-x-5 { transform: translateX(1.25rem); }
+    .translate-x-7 { transform: translateX(1.75rem); }
+    .ml-0 { margin-left: 0rem; }
+    .ml-4 { margin-left: 1rem; }
+    .ml-5 { margin-left: 1.25rem; }
+    .ml-7 { margin-left: 1.75rem; }
+</style>
+
+<div class="mx-auto max-w-5xl space-y-6 p-6">
+    <h1 class="text-2xl font-bold" data-testid="verify-heading">AstroLyfe TR-033 and TR-034</h1>
+
+    <DataTable TData="RuleRow" Data="@FilteredRows" ShowPagination="false" ShowToolbar="false" data-testid="rule-grid">
+        <Columns>
+            <DataTableColumn TData="RuleRow" TValue="string" Property="@(aRow => aRow.Title)" Header="Title">
+                <HeaderTemplate>
+                    <div class="flex items-center gap-2">
+                        <span>Title</span>
+                        <input type="search" class="h-7 rounded border px-2 text-sm" placeholder="Search by title"
+                               aria-label="Search by title" data-testid="field-filter"
+                               value="@objFilterText" @oninput="@(aArgs => objFilterText = aArgs.Value?.ToString() ?? string.Empty)" />
+                    </div>
+                </HeaderTemplate>
+            </DataTableColumn>
+            <DataTableColumn TData="RuleRow" TValue="int" Property="@(aRow => aRow.Right)" Header="Right" Align="DataTableColumnAlign.End" />
+            <DataTableColumn TData="RuleRow" TValue="bool" Property="@(aRow => aRow.IsOn)" Header="On" Width="72px" MinWidth="72px">
+                <CellTemplate Context="aRow">
+                    <span title="Switch this rule on or off" @onclick:stopPropagation="true">
+                        <Switch Checked="@aRow.IsOn" AriaLabel="Rule is on" CheckedChanged="@(aOn => aRow.IsOn = aOn)" data-testid="rule-on" />
+                    </span>
+                </CellTemplate>
+            </DataTableColumn>
+            <DataTableColumn TData="RuleRow" TValue="bool" Property="@(aRow => aRow.IsOn)" Header="Small" Width="72px" MinWidth="72px">
+                <CellTemplate Context="aRow">
+                    <Switch Size="SwitchSize.Small" Checked="@aRow.IsOn" AriaLabel="Rule is on, small" CheckedChanged="@(aOn => aRow.IsOn = aOn)" data-testid="rule-on-small" />
+                </CellTemplate>
+            </DataTableColumn>
+            <DataTableColumn TData="RuleRow" TValue="bool" Property="@(aRow => aRow.IsOn)" Header="Large" Width="80px" MinWidth="80px">
+                <CellTemplate Context="aRow">
+                    <div class="flex items-center gap-2">
+                        <Switch Class="shrink-0" Size="SwitchSize.Large" Checked="@aRow.IsOn" AriaLabel="Rule is on, large" CheckedChanged="@(aOn => aRow.IsOn = aOn)" data-testid="rule-on-large" />
+                    </div>
+                </CellTemplate>
+            </DataTableColumn>
+        </Columns>
+    </DataTable>
+</div>
+
+@code {
+    private readonly List<RuleRow> objRows =
+    [
+        new() { Title = "Sun in the tenth house", Right = 12, IsOn = true },
+        new() { Title = "Moon aspected by Saturn", Right = 7, IsOn = false },
+        new() { Title = "Jupiter on the ascendant", Right = 3, IsOn = true },
+    ];
+
+    private string objFilterText = string.Empty;
+
+    /// <summary>
+    /// Gets the rows whose title holds the search text, as AstroLyfe's Calculation rules filters them.
+    /// </summary>
+    private List<RuleRow> FilteredRows => objRows
+        .Where(aRow => aRow.Title.Contains(objFilterText, StringComparison.OrdinalIgnoreCase))
+        .ToList();
+
+    /// <summary>
+    /// One row of the rule grid.
+    /// </summary>
+    private sealed class RuleRow
+    {
+        /// <summary>Gets or sets the rule's title.</summary>
+        public string Title { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets how many times the rule was right.</summary>
+        public int Right { get; set; }
+
+        /// <summary>Gets or sets whether the rule is on.</summary>
+        public bool IsOn { get; set; }
+    }
+}

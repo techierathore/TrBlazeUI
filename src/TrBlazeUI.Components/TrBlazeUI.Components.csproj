@@ -65,8 +65,9 @@
          macOS/Linux - a doubled separator that NuGet does not normalise, so consumers never
          auto-import the targets and pack emits NU5129. Windows happened to normalise it, which
          is why CI never caught this. Separator-independent form keeps local and CI packs identical. -->
-    <!-- Pack AI reference doc for consuming projects -->
-    <None Include="..\..\docs\TrBlazeUI-AI-Reference.md" Pack="true" PackagePath="docs" />
+    <!-- Pack AI reference doc for consuming projects. The copy packed is the stamped one that the
+         StampAiReference target writes; see that target (AstroLyfe TR-035). -->
+    <None Include="..\..\docs\TrBlazeUI-AI-Reference.md" Pack="false" />
     <!-- Pack AI skill files for consuming projects -->
     <None Include="..\..\docs\skills\claude-code-trblazeui.md" Pack="true" PackagePath="skills" />
     <None Include="..\..\docs\skills\opencode-trblazeui.md" Pack="true" PackagePath="skills" />
@@ -80,6 +81,43 @@
   <Target Name="BuildTrBlazeUICSS" BeforeTargets="BeforeBuild;BeforeRebuild" Condition="'$(OS)' == 'Windows_NT' AND '$(CI)' != 'true'">
     <Message Text="Building TrBlazeUI Tailwind CSS..." Importance="high" />
     <Exec Command="$(MSBuildProjectDirectory)\..\..\tools\tailwindcss.exe -i wwwroot/css/trblazeui-input.css -o wwwroot/trblazeui.css --minify" />
+  </Target>
+
+  <!-- Stamp the package's own version into the AI reference it ships (AstroLyfe TR-035).
+       Between releases docs/TrBlazeUI-AI-Reference.md names unreleased parts "new in the next
+       release" and its version table has a "**Next release** (not yet cut)" row, because the
+       release number is the owner's and is only known when the release is tagged. A package that
+       shipped those words told its readers that parts inside it were not released yet. Pack now
+       writes a copy with every "next release" replaced by $(Version) - the version the publish
+       workflow passes from the release tag - and packs that copy at the same path, docs/. The
+       file in the repository is not changed. -->
+  <UsingTask TaskName="StampNextRelease" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <SourceFile ParameterType="System.String" Required="true" />
+      <TargetFile ParameterType="System.String" Required="true" />
+      <PackageVersion ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        // Written byte for byte: an MSBuild item would turn the document's "\" into "/" on macOS and Linux.
+        var vText = System.IO.File.ReadAllText(SourceFile)
+            .Replace("**Next release** (not yet cut)", "**" + PackageVersion + "**")
+            .Replace("the next release", PackageVersion)
+            .Replace("next release", PackageVersion);
+        System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(TargetFile));
+        System.IO.File.WriteAllText(TargetFile, vText);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="StampAiReference" BeforeTargets="_GetPackageFiles">
+    <PropertyGroup>
+      <AiReferenceStamped>$([System.IO.Path]::Combine($(MSBuildProjectDirectory), $(IntermediateOutputPath), 'TrBlazeUI-AI-Reference.md'))</AiReferenceStamped>
+    </PropertyGroup>
+    <StampNextRelease SourceFile="$(MSBuildProjectDirectory)/../../docs/TrBlazeUI-AI-Reference.md" TargetFile="$(AiReferenceStamped)" PackageVersion="$(Version)" />
+    <ItemGroup>
+      <None Include="$(AiReferenceStamped)" Pack="true" PackagePath="docs" />
+    </ItemGroup>
   </Target>
 
 </Project>
