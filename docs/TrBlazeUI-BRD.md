@@ -72,7 +72,7 @@ This document captures, for the product owner, what TrBlazeUI delivers today (th
 
 Written by the status gate after every build, verify and handoff; not by hand.
 
-**Snapshot as of 2026-12-04.** Live per-requirement status: `PROJECT-STATUS.md` and the Requirements Status table in `docs/TrBlazeUI-Checklist.md`.
+**Snapshot as of 2026-12-08.** Live per-requirement status: `PROJECT-STATUS.md` and the Requirements Status table in `docs/TrBlazeUI-Checklist.md`.
 
 | Screen | Requirements | Verified | Open | Status |
 |---|---|---|---|---|
@@ -97,14 +97,16 @@ Written by the status gate after every build, verify and handoff; not by hand.
 | Sidebar and every component with a JS teardown | 1 | 1 | 0 | Done |
 | DatePicker | 1 | 1 | 0 | Done |
 | Badge | 1 | 1 | 0 | Done |
-| DataTable | 1 | 1 | 0 | Done |
+| DataTable | 2 | 2 | 0 | Done |
 | Stylesheet | 1 | 1 | 0 | Done |
 | LogView | 1 | 1 | 0 | Done |
 | Menubar | 1 | 1 | 0 | Done |
-| Calendar | 1 | 1 | 0 | Done |
-| Combobox | 2 | 2 | 0 | Done |
+| Calendar | 2 | 2 | 0 | Done |
+| Combobox | 4 | 4 | 0 | Done |
 | KeyboardShortcutService | 1 | 1 | 0 | Done |
 | Icons | 1 | 1 | 0 | Done |
+| Positioning | 1 | 1 | 0 | Done |
+| verify-markdown | 1 | 1 | 0 | Done |
 
 ## 5. Stakeholders / users
 

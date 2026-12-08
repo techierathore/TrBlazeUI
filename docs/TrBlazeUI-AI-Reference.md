@@ -774,7 +774,7 @@ Sub-components: `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `Ca
 
 `CardContent` and `CardFooter` default to `p-6 pt-0` (no top padding: they sit under a header). A
 card part without a header above it gets its top padding from your own whole-box class:
-`<CardContent Class="p-6">` is 24 px on every side. Before the next release the default `pt-0`
+`<CardContent Class="p-6">` is 24 px on every side. Before 2.2.8 the default `pt-0`
 survived a caller's `p-6` and the top was 0 (TechieBlog TR-078); `cn()` now lets a later `p-*`,
 `m-*`, `gap-*` or `border-*` replace the per-side classes before it, as tailwind-merge does.
 
@@ -1384,6 +1384,11 @@ or call `Refresh()` (see "Mutating a row in place" under `DataTable`).
 
 `Small` also suits a dense settings list or a toolbar; `Large` is for a single prominent switch.
 
+The thumb moves with `margin-left` (new in the next release; before, `translate-x-*`). A page that
+also runs Tailwind v3, such as the Tailwind Play script, wrote `translate-x-*` a second time as
+`transform`, and the checked thumb ended past its track (AstroLyfe TR-034). Either version writes
+`ml-*` the same way, so the switch is right whichever stylesheet wins.
+
 ### Select (Generic)
 
 > **Testing note.** Playwright's `getByRole('option', { name: 'OpenAI (Cloud)' })` matches on a
@@ -1411,10 +1416,10 @@ or call `Refresh()` (see "Mutating a row in place" under `DataTable`).
 Sub-components: `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`, `SelectGroup`, `SelectLabel`, `SelectSeparator`
 
 `SelectSeparator` is a thin line between groups of options, in `TrBlazeUI.Components.Select` like
-the rest (next release; before it the name was listed here but did not compile, Chatur TR-028). It
+the rest (2.2.8; before it the name was listed here but did not compile, Chatur TR-028). It
 is not an option: the arrow keys skip it. `<SelectItem …/><SelectSeparator /><SelectItem …/>`.
 
-`SelectItem` draws its child content, and its `Text` when it has none (after 2.2.6), so
+`SelectItem` draws its child content, and its `Text` when it has none (2.2.7), so
 `<SelectItem Value="@("K")" Text="KP" />` shows "KP" in the list; the closed trigger shows the same
 `Text` of the selected item. Child content wins when both are given.
 
@@ -1517,8 +1522,8 @@ and is capped at the window (Chatur TR-026). Do not widen the button to make the
 | Disabled | bool | false | Disabled state |
 | PopoverWidth | string | "w-[200px]" | Dropdown width |
 | MatchTriggerWidth | bool | false | Match trigger width |
-| AutoWidth | bool | false | New in the next release. The list is at least as wide as the button and grows to its longest item, never wider than the window; `PopoverWidth` then sizes only a button that has no `Class`. `MatchTriggerWidth` wins over it |
-| Id | string? | null | Id of the trigger button (`role="combobox"`), so `<Label For="pick">` reaches it; `id="pick"` binds too. Not on the wrapper (after 2.2.6) |
+| AutoWidth | bool | false | New in 2.2.9. The list is at least as wide as the button and grows to its longest item, never wider than the window; `PopoverWidth` then sizes only a button that has no `Class`. `MatchTriggerWidth` wins over it |
+| Id | string? | null | Id of the trigger button (`role="combobox"`), so `<Label For="pick">` reaches it; `id="pick"` binds too. Not on the wrapper (2.2.7) |
 
 ```razor
 <Combobox TItem="Framework"
@@ -1530,7 +1535,7 @@ and is capped at the window (Chatur TR-026). Do not widen the button to make the
           SearchPlaceholder="Search framework..."
           EmptyMessage="No framework found." />
 
-@* Long names in a narrow box: let the list grow instead of wrapping them (new in the next release) *@
+@* Long names in a narrow box: let the list grow instead of wrapping them (new in 2.2.9) *@
 <Combobox TItem="Framework" Items="frameworks" @bind-Value="selectedValue"
           ValueSelector="@(f => f.Value)" DisplaySelector="@(f => f.Label)"
           Class="w-full" AutoWidth="true" />
@@ -1588,7 +1593,7 @@ compile (MyDiary TR-002).
 |-----------|------|---------|-------------|
 | Selected | DateTime? | null | The selected day; `@bind-Selected` |
 | OnSelect | EventCallback<DateTime> | - | A day was picked — open that day's entries here |
-| MinDate / MaxDate | DateTime? | null | Days outside are disabled. New in the next release: they also bound the year list: `MinDate`'s year to `MaxDate`'s year, fifty years either side of today for one not set, and always the year on show. Set `MinDate` for a birth date older than that |
+| MinDate / MaxDate | DateTime? | null | Days outside are disabled. New in 2.2.9: they also bound the year list: `MinDate`'s year to `MaxDate`'s year, fifty years either side of today for one not set, and always the year on show. Set `MinDate` for a birth date older than that |
 | DisabledDates | Func<DateTime, bool>? | null | Days that cannot be picked |
 | MarkedDates | Func<DateTime, bool>? | null | (after 2.2.5) Days that carry a dot under the number, for "this day has content" |
 | MarkedLabel | string | "marked" | (after 2.2.5) What a screen reader hears after a marked day's number |
@@ -1617,7 +1622,7 @@ grid on the parent's next render (up to 2.2.5 the calendar skipped those renders
 ```razor
 <DatePicker @bind-Value="selectedDate" Placeholder="Pick a date" />
 
-@* A birth date: the year list runs from 1900 to this year (new in the next release) *@
+@* A birth date: the year list runs from 1900 to this year (new in 2.2.9) *@
 <DatePicker @bind-Value="birthDate" MinDate="@(new DateTime(1900, 1, 1))" MaxDate="@DateTime.Today" />
 ```
 
@@ -2028,6 +2033,7 @@ Every part takes `Class` (merged) and unmatched attributes (`colspan`, `data-tes
 | ShowHeader | bool | true | `false` renders no `<thead>` at all — for key/value style tables that need no column headings |
 | Density | DataTableDensity | Comfortable | `Comfortable` or `Compact`; controls header/body cell padding |
 | IsLoading | bool | false | Loading state |
+| EmptyTemplate | RenderFragment? | null | What a grid with no rows to show draws; "No results found" when unset. **New in the next release:** with `ShowHeader` on, the table and its header stay and this is the body's only row, one cell spanning every column (`data-slot="datatable-empty-row"`), so a search box in a column's `HeaderTemplate` stays and can be cleared (AstroLyfe TR-033). With `ShowHeader="false"` it is drawn alone |
 | InitialPageSize | int | 5 | Initial rows per page |
 | PageSizes | int[] | [5,10,20,50,100] | Page size options |
 | SelectedItems | IReadOnlyCollection<TData> | [] | Two-way: `@bind-SelectedItems` — the rows the user has chosen. `SelectedItems.Count` is the count to put on a button or a banner |
@@ -2036,7 +2042,7 @@ Every part takes `Class` (merged) and unmatched attributes (`colspan`, `data-tes
 | HeaderRowAttributes | IReadOnlyDictionary<string, object>? | null | **2.1.0.** HTML attributes for the header row (the `<tr>` in `<thead>`) |
 | SelectAllAttributes | IReadOnlyDictionary<string, object>? | null | **2.1.0.** HTML attributes for the choose-all control that `SelectionMode="Multiple"` draws |
 | OnSort | EventCallback<(string ColumnId, SortDirection Direction)> | - | A sortable header was clicked: the column's `Id` (else its header, lower-cased, spaces as `-`) and the new direction, `None` on the third click. See "Sorting a list your page cuts into pages itself" |
-| ManualSorting | bool | false | **New in the next release.** Your page sorts: headers still show the arrow and raise `OnSort`, and the grid draws `Data` in exactly the order given |
+| ManualSorting | bool | false | **New in 2.2.9.** Your page sorts: headers still show the arrow and raise `OnSort`, and the grid draws `Data` in exactly the order given |
 | Class | string? | null | Additional CSS classes |
 
 #### Naming a row, the header row and the choose-all control — test hooks on the parts of a grid
@@ -3302,7 +3308,7 @@ instead of pushing the whole page sideways at 390 px (WCAG 1.4.10 Reflow).
 <Prose ConstrainWidth="false">@((MarkupString)previewHtml)</Prose>
 ```
 
-### Markdown (a read-only view, new in the next release)
+### Markdown (a read-only view, new in 2.2.9)
 
 For markdown the app did not write, such as a chat reply. It draws inside `Prose`. HTML written in
 the text shows as text, a link with an unsafe scheme loses its address, and the `{...}` attribute
@@ -4292,7 +4298,10 @@ source* — see the next heading — and only rarely *wait for it to be built*.
 
 | Version | Released | Component namespaces | What it added |
 |---|---|---|---|
-| **Next release** (not yet cut) | — | 87 | `Markdown`, a read-only markdown view (Chatur TR-029); `DataTable.ManualSorting`; `Combobox.AutoWidth`; `PopoverContent.MinTriggerWidth`; the `Calendar`/`DatePicker` year list follows `MinDate`/`MaxDate`; floating lists open under their box on a page zoomed with CSS `zoom`; a `Command`/`Combobox` item writes `data-disabled`/`aria-disabled` only when it is disabled; `SelectSeparator` (Chatur TR-028); the Lucide, Heroicons and Feather icon tables are embedded data read once and the icons strip colours without `Regex` (each icon assembly is half the size; this was not the cause of Chatur TR-030, see §1 "A Mac Catalyst or iOS app"); `cn()` lets a whole-box `p-*`, `m-*`, `gap-*` or `border-*` replace the per-side classes before it, so `<CardContent Class="p-6">` and `<CardFooter Class="p-6">` get their top padding (TechieBlog TR-078) |
+| **Next release** (not yet cut) | — | 87 | an empty `DataTable` keeps its header and draws `EmptyTemplate` as its only body row (AstroLyfe TR-033); a checked `Switch` thumb stays in its track on a page that also runs Tailwind v3 (AstroLyfe TR-034); this reference, as packed, names the package's own version wherever it said "next release" (AstroLyfe TR-035) |
+| **2.2.9** | 2026-12-07 | 87 | `Markdown`, a read-only markdown view (Chatur TR-029); `DataTable.ManualSorting`; `Combobox.AutoWidth`; `PopoverContent.MinTriggerWidth`; the `Calendar`/`DatePicker` year list follows `MinDate`/`MaxDate`; floating lists open under their box on a page zoomed with CSS `zoom`; a `Command`/`Combobox` item writes `data-disabled`/`aria-disabled` only when it is disabled |
+| **2.2.8** | 2026-11-28 | 87 | `SelectSeparator` (Chatur TR-028); the Lucide, Heroicons and Feather icon tables are embedded data read once and the icons strip colours without `Regex` (each icon assembly is half the size; this was not the cause of Chatur TR-030, see §1 "A Mac Catalyst or iOS app"); `cn()` lets a whole-box `p-*`, `m-*`, `gap-*` or `border-*` replace the per-side classes before it, so `<CardContent Class="p-6">` and `<CardFooter Class="p-6">` get their top padding (TechieBlog TR-078) |
+| **2.2.7** | 2026-11-21 | 87 | a `SelectItem` with only `Text` draws it (consumer entry TR-016); `Combobox.Id` lands on the button, so `<Label For>` reaches it (consumer entry TR-021); a primitive `PopoverTrigger` with an `id` tells its context (`PopoverContext.CustomTriggerId`), so click-outside still recognises it |
 | **After 2.2.4** | — | 87 | Removing a component whose JavaScript side is already gone no longer ends the session ("JS object instance with ID … does not exist" from `DisposeAsync`, e.g. after a WebView reload): `SidebarProvider`, `AnchorNav`, `ChatComposer`, `CodeEditor`, `FileUpload`, `NavList`, `ResponsiveNavProvider`, `RichTextEditor`, `ScrollArea`, `ToggleGroup`, `TreeView` (Sevak TR-049); `TrBlazeUI.Primitives.Utilities.JSTeardown` (`InvokeVoidAsync`, `ReleaseAsync`, `IsTeardownFault`) for an app's own `DisposeAsync` |
 | **After 2.2.2** | — | 87 | `CodeBlock.CopyLabel`, `CopyButtonAttributes` and `OnCopied` (`CodeBlockCopyResult`) (Sevak TR-047); the arrow keys reach a `MenubarSubTrigger` in its on-screen place, not after every plain item (Chatur TR-023); a submenu of `Menubar`, `DropdownMenu` or `ContextMenu` that fits neither side of the window is pulled back inside it instead of running off (Chatur TR-024); the demo hosts moved to ASP.NET Core 10.0.14 (10.0.13 carries GHSA-g27p-qf6j-c96c), and the Auto demo host calls `MapStaticAssets()` so `blazor.web.js` is served (see §1) |
 | **After 2.2.1** | — | 87 | A `Select` bound to a value no item carries no longer throws on re-render (TechieBlog TR-077); a focused `Input`/`SelectTrigger` draws its ring on the border (no `ring-offset-2`); a field right after a `Label` in a block container gets a 6px gap; menu items, sub-triggers and menu labels in `DropdownMenu`, `Menubar` and `ContextMenu` are 10px across (`px-2.5`) (Chatur TR-022) |

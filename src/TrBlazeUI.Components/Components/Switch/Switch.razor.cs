@@ -229,31 +229,37 @@ public partial class Switch : ComponentBase
     /// Combines:
     /// - Base thumb styles (rounded circle, background)
     /// - Size-specific dimensions
-    /// - Translation based on checked state
+    /// - A left margin that slides the thumb to the end of the track when checked
     /// - Smooth transitions
     /// Uses the cn() utility for intelligent class merging and Tailwind conflict resolution.
+    /// The thumb is moved by <c>margin-left</c>, not by a <c>translate-x-*</c> utility. Tailwind v4,
+    /// which builds the shipped stylesheet, writes <c>translate-x-5</c> as the <c>translate</c>
+    /// property; Tailwind v3 writes the same class as <c>transform</c>. A page that also runs a v3
+    /// compiler (the Tailwind Play script, for example) got both, so the thumb moved twice its
+    /// distance and ended outside the track (AstroLyfe TR-034). Both versions write <c>ml-5</c> as
+    /// the same <c>margin-left</c>, so the thumb moves once whichever stylesheet wins.
     /// </remarks>
     private string ThumbCssClass
     {
         get
         {
-            // Size variants and translations
-            var (thumbSize, translateX) = Size switch
+            // Size variants and the checked thumb's offset (track width minus thumb width, inside the border)
+            var (vThumbSize, vOffset) = Size switch
             {
-                SwitchSize.Small => ("h-4 w-4", Checked ? "translate-x-4" : "translate-x-0"),
-                SwitchSize.Medium => ("h-5 w-5", Checked ? "translate-x-5" : "translate-x-0"),
-                SwitchSize.Large => ("h-6 w-6", Checked ? "translate-x-7" : "translate-x-0"),
-                _ => ("h-5 w-5", Checked ? "translate-x-5" : "translate-x-0")
+                SwitchSize.Small => ("h-4 w-4", Checked ? "ml-4" : "ml-0"),
+                SwitchSize.Medium => ("h-5 w-5", Checked ? "ml-5" : "ml-0"),
+                SwitchSize.Large => ("h-6 w-6", Checked ? "ml-7" : "ml-0"),
+                _ => ("h-5 w-5", Checked ? "ml-5" : "ml-0")
             };
 
             return ClassNames.cn(
-                // Base thumb styles
-                "pointer-events-none block rounded-full shadow-lg ring-0 transition-transform",
+                // Base thumb styles; transition-all animates the margin as the thumb slides
+                "pointer-events-none block shrink-0 rounded-full shadow-lg ring-0 transition-all",
                 // Thumb colour: an Outlined switch that is off greys its thumb so it reads on the muted track (TR-014)
                 Outlined && !Checked ? "bg-muted-foreground" : "bg-background",
-                // Size and translation
-                thumbSize,
-                translateX
+                // Size and offset
+                vThumbSize,
+                vOffset
             );
         }
     }

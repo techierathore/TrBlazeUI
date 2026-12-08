@@ -106,12 +106,12 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <div class="layout">
   <nav class="side">
     <h1>TrBlazeUI — Development Metrics</h1>
-    <div class="sub">Last rendered: 2026-12-04</div>
+    <div class="sub">Last rendered: 2026-12-08</div>
     <div class="group">Contents</div>
     <ol>
         <li><a href="#first-pass-rate">1. First-pass rate</a></li>
         <li><a href="#gate-catch-distribution">2. Gate catch distribution</a></li>
-        <li class="h3"><a href="#live-library-132-failures">Live · library — 132 failures</a></li>
+        <li class="h3"><a href="#live-library-141-failures">Live · library — 141 failures</a></li>
         <li><a href="#escape-rate">3. Escape rate</a></li>
         <li><a href="#throughput-and-rework">4. Throughput and rework</a></li>
         <li><a href="#misses">5. Misses</a></li>
@@ -125,14 +125,14 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
   </nav>
   <main>
     <h1>TrBlazeUI — Development Metrics</h1>
-    <div class="subtitle">Rendered 2026-12-04 &middot; source <code>METRICS.md</code></div>
+    <div class="subtitle">Rendered 2026-12-08 &middot; source <code>METRICS.md</code></div>
 
     <div class="toc-inline">
       <div>Contents</div>
       <ol>
         <li><a href="#first-pass-rate">1. First-pass rate</a></li>
         <li><a href="#gate-catch-distribution">2. Gate catch distribution</a></li>
-        <li class="h3"><a href="#live-library-132-failures">Live · library — 132 failures</a></li>
+        <li class="h3"><a href="#live-library-141-failures">Live · library — 141 failures</a></li>
         <li><a href="#escape-rate">3. Escape rate</a></li>
         <li><a href="#throughput-and-rework">4. Throughput and rework</a></li>
         <li><a href="#misses">5. Misses</a></li>
@@ -144,16 +144,16 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
         <li><a href="#what-is-missing">7. What is missing</a></li>
       </ol>
     </div>
-<p><strong>Snapshot as of 2026-12-04</strong> (after the 4 Dec triage-and-fix run, REQ-FN-001 and REQ-UI-010) · project_type <code>library</code> · schema v1</p>
-<p>Sections 1 to 5 are refreshed to 2026-12-04; the per-phase tables from section 6 on are as of 2026-11-19. <code>tf-metrics.sh --phases .</code> prints the current ones.</p>
+<p><strong>Snapshot as of 2026-12-08</strong> (after the 8 Dec triage-and-fix run, AstroLyfe TR-033 to TR-035: REQ-UI-005, REQ-UI-002, REQ-FN-006) · project_type <code>library</code> · schema v1</p>
+<p>Sections 1 to 5 are refreshed to 2026-12-08; the per-phase tables from section 6 on are as of 2026-11-19. <code>tf-metrics.sh --phases .</code> prints the current ones.</p>
 <table>
 <thead><tr><th>Stream</th><th>Records</th></tr></thead>
 <tbody>
-<tr><td><code>runs.jsonl</code></td><td>144 live (11 voided, excluded)</td></tr>
-<tr><td><code>gates.jsonl</code></td><td>378 (0 backfilled, 0 malformed)</td></tr>
-<tr><td><code>sessions.jsonl</code></td><td>30 (1 duplicate collapsed)</td></tr>
-<tr><td><code>commits.jsonl</code></td><td>130 (commit hook installed)</td></tr>
-<tr><td><code>misses.jsonl</code></td><td>100 miss + 93 miss-fix (7 misses voided, 1 amendment applied, 0 orphans)</td></tr>
+<tr><td><code>runs.jsonl</code></td><td>158 live (11 voided, excluded)</td></tr>
+<tr><td><code>gates.jsonl</code></td><td>396 (0 backfilled, 0 malformed)</td></tr>
+<tr><td><code>sessions.jsonl</code></td><td>32 (1 duplicate collapsed)</td></tr>
+<tr><td><code>commits.jsonl</code></td><td>132 (commit hook installed)</td></tr>
+<tr><td><code>misses.jsonl</code></td><td>110 miss + 104 miss-fix (7 misses voided, 1 amendment applied, 0 orphans)</td></tr>
 <tr><td><code>estimates.jsonl</code></td><td>0 — no estimates yet</td></tr>
 </tbody>
 </table>
@@ -162,7 +162,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <table>
 <thead><tr><th>Provenance</th><th>project_type</th><th>REQs scored</th><th>First-pass</th><th>Rate</th></tr></thead>
 <tbody>
-<tr><td><strong>Live</strong></td><td>library</td><td>100</td><td>36</td><td>36%</td></tr>
+<tr><td><strong>Live</strong></td><td>library</td><td>106</td><td>36</td><td>34%</td></tr>
 <tr><td>Backfilled†</td><td>—</td><td>0</td><td>0</td><td>—</td></tr>
 </tbody>
 </table>
@@ -170,90 +170,91 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <p><strong>Excluded from the live rate:</strong> 0 REQs (no backfill-tainted REQs).</p>
 <hr>
 <h2 id="gate-catch-distribution"><a id="2-gate-catch-distribution"></a>2. Gate catch distribution<a class="anchor-link" href="#gate-catch-distribution">#</a></h2>
-<h3 id="live-library-132-failures"><a id="live--library--132-failures"></a>Live · <code>library</code> — 132 failures<a class="anchor-link" href="#live-library-132-failures">#</a></h3>
+<h3 id="live-library-141-failures"><a id="live--library--141-failures"></a>Live · <code>library</code> — 141 failures<a class="anchor-link" href="#live-library-141-failures">#</a></h3>
 <table>
 <thead><tr><th>Gate</th><th>Caught</th><th>Share</th></tr></thead>
 <tbody>
 <tr><td>acceptance</td><td>3</td><td>2%</td></tr>
-<tr><td><strong>escaped</strong> — no gate caught it</td><td>129</td><td>98%</td></tr>
+<tr><td><strong>escaped</strong> — no gate caught it</td><td>138</td><td>98%</td></tr>
 </tbody>
 </table>
-<p><strong>Late gates that have never run here:</strong> perf (since 2026-08-10), assets (since 2026-08-31), mockup-parity (since 2026-08-31), test-users (since 2026-11-01) — 0 runs, 0 catches each.</p>
-<p><strong>Most common failure classes</strong> (miss stream, §5): unspecified-gap ×59, wrong-behaviour ×18, regression ×16.</p>
+<p><strong>Late gates that have never run here:</strong> perf (since 2026-08-10), assets (since 2026-08-31), mockup-parity (since 2026-08-31), test-users (since 2026-11-01) — 0 runs, 0 catches each. This library's checklist maps no row to a screen, so the screen gates have nothing to grade.</p>
+<p><strong>Most common failure classes</strong> (miss stream, §5): unspecified-gap ×65, regression ×19, wrong-behaviour ×18.</p>
 <hr>
 <h2 id="escape-rate"><a id="3-escape-rate"></a>3. Escape rate<a class="anchor-link" href="#escape-rate">#</a></h2>
 <table>
 <thead><tr><th>Provenance</th><th>project_type</th><th>REQs scored</th><th>Escaped failures</th><th>Rate</th></tr></thead>
 <tbody>
-<tr><td><strong>Live</strong></td><td>library</td><td>100</td><td>129</td><td>97%</td></tr>
+<tr><td><strong>Live</strong></td><td>library</td><td>106</td><td>138</td><td>98%</td></tr>
 </tbody>
 </table>
-<p>The miss stream's own escape share (91%, §5) is computed from different records by a different definition and is reported there, not merged here.</p>
+<p>The miss stream's own escape share (92%, §5) is computed from different records by a different definition and is reported there, not merged here.</p>
 <hr>
 <h2 id="throughput-and-rework"><a id="4-throughput-and-rework"></a>4. Throughput and rework<a class="anchor-link" href="#throughput-and-rework">#</a></h2>
 <p>Commit-derived rows are exempt from the provenance split; the rest are live <code>library</code> only.</p>
 <table>
 <thead><tr><th>Metric</th><th>Value</th></tr></thead>
 <tbody>
-<tr><td>Runs total</td><td>144</td></tr>
-<tr><td>Rework ratio (fix-mode ÷ build-phase runs)</td><td>730%</td></tr>
+<tr><td>Runs total</td><td>158</td></tr>
+<tr><td>Rework ratio (fix-mode ÷ build-phase runs)</td><td>800%</td></tr>
 <tr><td>Batch size — median REQs per <code>build-phase</code> run</td><td>3.0</td></tr>
 <tr><td>REQ throughput — median REQs/hour</td><td>13.82</td></tr>
-<tr><td>Sessions / total tokens</td><td>30 / 13,023,669</td></tr>
-<tr><td>Tokens per <code>Verified</code> REQ</td><td>52,941.7</td></tr>
-<tr><td>Commit cadence</td><td>2.6 commits/active day over 50 days</td></tr>
+<tr><td>Sessions / total tokens</td><td>32 / 13,291,105</td></tr>
+<tr><td>Tokens per <code>Verified</code> REQ</td><td>52,122.0</td></tr>
+<tr><td>Commit cadence</td><td>2.59 commits/active day over 51 days</td></tr>
 </tbody>
 </table>
-<p>Cost in USD is not reported here. Claude Code transcripts carry token counts but no per-message dollar cost (<code>cost_usd</code> is <code>null</code> on every Claude Code record); this framework runs on subscriptions where marginal per-token cost is not the real unit, and no rate-card estimate is printed. OpenCode runs do carry real provider cost — see §6. The tool also prints a <em>list price</em> ($1,366.74 over 125 priced runs, $5.56 per Verified REQ): the published rate applied to measured tokens, a comparison aid and not a bill.</p>
+<p>Cost in USD is not reported here. Claude Code transcripts carry token counts but no per-message dollar cost (<code>cost_usd</code> is <code>null</code> on every Claude Code record); this framework runs on subscriptions where marginal per-token cost is not the real unit, and no rate-card estimate is printed. This run's tool printed no list price (0 priced runs), where the 4 Dec snapshot showed one; the figure is absent, not zero.</p>
 <hr>
 <h2 id="misses"><a id="5-misses"></a>5. Misses<a class="anchor-link" href="#misses">#</a></h2>
 <table>
 <thead><tr><th>Metric</th><th>Value</th></tr></thead>
 <tbody>
-<tr><td>Misses logged</td><td>100 (11 open, 89 resolved, 0 wont-fix)</td></tr>
+<tr><td>Misses logged</td><td>110 (10 open, 100 resolved, 0 wont-fix)</td></tr>
 <tr><td>Design-miss share (<code>unspecified-gap</code>)</td><td>59%</td></tr>
-<tr><td>Escape share (found by a human / outside a gate)</td><td>91%</td></tr>
-<tr><td>Found by</td><td>owner 88 · library-feedback 6 · gate 3 · production 3</td></tr>
+<tr><td>Escape share (found by a human / outside a gate)</td><td>92%</td></tr>
+<tr><td>Found by</td><td>owner 98 · library-feedback 6 · gate 3 · production 3</td></tr>
 </tbody>
 </table>
 <p><strong>Miss classes</strong></p>
 <table>
 <thead><tr><th>Class</th><th>n</th><th>Share</th></tr></thead>
 <tbody>
-<tr><td>unspecified-gap</td><td>59</td><td>59%</td></tr>
-<tr><td>wrong-behaviour</td><td>18</td><td>18%</td></tr>
-<tr><td>regression</td><td>16</td><td>16%</td></tr>
+<tr><td>unspecified-gap</td><td>65</td><td>59%</td></tr>
+<tr><td>regression</td><td>19</td><td>17%</td></tr>
+<tr><td>wrong-behaviour</td><td>18</td><td>16%</td></tr>
 <tr><td>partial-implementation</td><td>5</td><td>5%</td></tr>
 <tr><td>missed-requirement</td><td>1</td><td>1%</td></tr>
 <tr><td>scope-creep</td><td>1</td><td>1%</td></tr>
+<tr><td>standards-violation</td><td>1</td><td>1%</td></tr>
 </tbody>
 </table>
-<p><strong>Why it was missed</strong> — 97 of 100 eligible misses assessed (0 predate the field; 0 escapes missing it)</p>
+<p><strong>Why it was missed</strong> — 107 of 110 eligible misses assessed (0 predate the field; 0 escapes missing it)</p>
 <table>
 <thead><tr><th>Practice</th><th>n</th><th>Share</th></tr></thead>
 <tbody>
-<tr><td>missing-checklist-item</td><td>61</td><td>63%</td></tr>
-<tr><td>insufficient-verify-method</td><td>34</td><td>35%</td></tr>
-<tr><td>instruction-ignored</td><td>2</td><td>2%</td></tr>
+<tr><td>missing-checklist-item</td><td>67</td><td>63%</td></tr>
+<tr><td>insufficient-verify-method</td><td>37</td><td>35%</td></tr>
+<tr><td>instruction-ignored</td><td>3</td><td>3%</td></tr>
 </tbody>
 </table>
-<p><strong>Gap sort</strong> — 87 of 89 eligible (11 misses predate the field and are outside the denominator)</p>
+<p><strong>Gap sort</strong> — 97 of 99 eligible (11 misses predate the field and are outside the denominator)</p>
 <table>
 <thead><tr><th>Sort</th><th>n</th><th>Share</th></tr></thead>
 <tbody>
-<tr><td>spec</td><td>57</td><td>66%</td></tr>
-<tr><td>weak-check</td><td>29</td><td>33%</td></tr>
-<tr><td>ignored</td><td>1</td><td>1%</td></tr>
+<tr><td>spec</td><td>62</td><td>64%</td></tr>
+<tr><td>weak-check</td><td>33</td><td>34%</td></tr>
+<tr><td>ignored</td><td>2</td><td>2%</td></tr>
 </tbody>
 </table>
 <h3 id="a-attribution-linked-records-only"><a id="5a-attribution--linked-records-only"></a>5a. Attribution — <code>linked</code> records only<a class="anchor-link" href="#a-attribution-linked-records-only">#</a></h3>
-<p><strong>12 of 100 misses are attributed; 88 excluded</strong> (<code>origin_confidence</code> not <code>linked</code>).</p>
+<p><strong>14 of 110 misses are attributed; 96 excluded</strong> (<code>origin_confidence</code> not <code>linked</code>).</p>
 <table>
 <thead><tr><th>By</th><th>Counts</th></tr></thead>
 <tbody>
-<tr><td>Origin phase</td><td>fix-issues=10, build-phase=2</td></tr>
-<tr><td>Origin agent</td><td>flow-master=5, general-purpose=5, none=1, trblazeui=1</td></tr>
-<tr><td>Origin model</td><td>claude-opus-5=11, ?=1</td></tr>
+<tr><td>Origin phase</td><td>fix-issues=12, build-phase=2</td></tr>
+<tr><td>Origin agent</td><td>flow-master=5, general-purpose=5, 6=2, none=1, trblazeui=1</td></tr>
+<tr><td>Origin model</td><td>claude-opus-5=13, ?=1</td></tr>
 </tbody>
 </table>
 <p>Per-model and per-phase figures are observational, not causal: which model and phase get the hard work is not random, so this ranking is not a routing signal.</p>
@@ -261,31 +262,31 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <table>
 <thead><tr><th></th><th>Fix records</th><th>Tokens out per miss</th></tr></thead>
 <tbody>
-<tr><td><strong>Measured</strong> (<code>sole</code>)</td><td>15 (15 carry <code>tokens_out</code>, 0 unrecorded)</td><td>90,279</td></tr>
-<tr><td>Apportioned (<code>shared:n</code> — equal division, not a measurement)</td><td>65 (0 unrecorded)</td><td>79,850</td></tr>
-<tr><td>Unattributable (<code>none</code>)</td><td>7</td><td>—</td></tr>
+<tr><td><strong>Measured</strong> (<code>sole</code>)</td><td>16 (0 unrecorded)</td><td>86,653</td></tr>
+<tr><td>Apportioned (<code>shared:n</code> — equal division, not a measurement)</td><td>80 (0 unrecorded)</td><td>70,380</td></tr>
+<tr><td>Unattributable (<code>none</code>)</td><td>8</td><td>—</td></tr>
 </tbody>
 </table>
-<p>No measured dollars per miss (0 records carry money). The list price per measured miss is $12.85 over 15 records — a published rate applied to tokens, not a bill. OpenCode cost appears only on OpenCode runs and is not pooled here.</p>
-<p><strong>Discovery cost beside fix cost.</strong> Discovery per miss: insufficient data (n=2 measured; 10 not measured — the harness's store had no messages in the discovery window; 82 misses predate discovery recording on 2026-11-05).</p>
+<p>No measured dollars per miss (0 records carry money).</p>
+<p><strong>Discovery cost beside fix cost.</strong> Discovery per miss: 6,350 tokens out, 4.2 min (n=10 measured; 18 not measured; 82 misses predate discovery recording on 2026-11-05). This month's misses:</p>
 <table>
 <thead><tr><th>Miss</th><th>REQ</th><th>Discovery (measured)</th><th>Fix</th></tr></thead>
 <tbody>
-<tr><td>MISS-TrBlazeUI-20261113-01</td><td>REQ-UI-068</td><td>52,795 tokens out · 2,547 s</td><td>58,667 tokens out (measured)</td></tr>
-<tr><td>MISS-TrBlazeUI-20261119-01</td><td>REQ-UI-069</td><td>646 tokens out · 0 s</td><td>42,562 tokens out (apportioned 1/11)</td></tr>
-<tr><td>MISS-TrBlazeUI-20261119-02</td><td>REQ-UI-070</td><td>not measured</td><td>42,562 tokens out (apportioned 1/11)</td></tr>
-<tr><td>MISS-TrBlazeUI-20261119-03</td><td>REQ-UI-071</td><td>not measured</td><td>42,562 tokens out (apportioned 1/11)</td></tr>
-<tr><td>MISS-TrBlazeUI-20261119-04</td><td>REQ-UI-072</td><td>not measured</td><td>42,562 tokens out (apportioned 1/11)</td></tr>
-<tr><td>MISS-TrBlazeUI-20261119-05</td><td>REQ-UI-073</td><td>not measured</td><td>42,562 tokens out (apportioned 1/11)</td></tr>
-<tr><td>MISS-TrBlazeUI-20261119-06</td><td>REQ-UI-074</td><td>not measured</td><td>42,562 tokens out (apportioned 1/11)</td></tr>
-<tr><td>MISS-TrBlazeUI-20261119-07</td><td>REQ-UI-075</td><td>not measured</td><td>42,562 tokens out (apportioned 1/11)</td></tr>
-<tr><td>MISS-TrBlazeUI-20261119-08</td><td>REQ-UI-076</td><td>not measured</td><td>42,562 tokens out (apportioned 1/11)</td></tr>
-<tr><td>MISS-TrBlazeUI-20261119-09</td><td>REQ-UI-077</td><td>not measured</td><td>42,562 tokens out (apportioned 1/11)</td></tr>
-<tr><td>MISS-TrBlazeUI-20261119-10</td><td>REQ-UI-078</td><td>not measured</td><td>42,562 tokens out (apportioned 1/11)</td></tr>
-<tr><td>MISS-TrBlazeUI-20261119-11</td><td>REQ-UI-079</td><td>not measured</td><td>42,562 tokens out (apportioned 1/11)</td></tr>
+<tr><td>MISS-TrBlazeUI-20261204-01</td><td>REQ-FN-001</td><td>608 tokens out · 0 s</td><td>39,305 tokens out (apportioned 1/2)</td></tr>
+<tr><td>MISS-TrBlazeUI-20261204-02</td><td>REQ-UI-010</td><td>608 tokens out · 0 s</td><td>39,305 tokens out (apportioned 1/2)</td></tr>
+<tr><td>MISS-TrBlazeUI-20261207-01</td><td>REQ-UI-101</td><td>2,589 tokens out · 0 s</td><td>9,778 tokens out (apportioned 1/5)</td></tr>
+<tr><td>MISS-TrBlazeUI-20261207-02</td><td>REQ-UI-102</td><td>2,589 tokens out · 0 s</td><td>9,778 tokens out (apportioned 1/5)</td></tr>
+<tr><td>MISS-TrBlazeUI-20261207-03</td><td>REQ-UI-103</td><td>not measured</td><td>9,778 tokens out (apportioned 1/5)</td></tr>
+<tr><td>MISS-TrBlazeUI-20261207-04</td><td>REQ-UI-104</td><td>not measured</td><td>9,778 tokens out (apportioned 1/5)</td></tr>
+<tr><td>MISS-TrBlazeUI-20261207-05</td><td>REQ-UI-105</td><td>not measured</td><td>9,778 tokens out (apportioned 1/5)</td></tr>
+<tr><td>MISS-TrBlazeUI-20261207-06</td><td>—</td><td>931 tokens out · 0 s</td><td>not measured</td></tr>
+<tr><td>MISS-TrBlazeUI-20261207-07</td><td>REQ-UI-106</td><td>not measured</td><td>32,269 tokens out (measured)</td></tr>
+<tr><td>MISS-TrBlazeUI-20261208-01</td><td>REQ-UI-005</td><td>913 tokens out · 0 s</td><td>16,244 tokens out (apportioned 1/4)</td></tr>
+<tr><td>MISS-TrBlazeUI-20261208-02</td><td>REQ-UI-002</td><td>913 tokens out · 0 s</td><td>16,244 tokens out (apportioned 1/4)</td></tr>
+<tr><td>MISS-TrBlazeUI-20261208-03</td><td>REQ-FN-006</td><td>913 tokens out · 0 s</td><td>16,244 tokens out (apportioned 1/4)</td></tr>
 </tbody>
 </table>
-<p>"Not measured" means the harness's store (Claude Code) held no messages in that miss's discovery window; it is outside the divisor, never a zero. An apportioned fix figure is the run's window divided equally across the 11 misses it closed — a labelled share, not a measurement.</p>
+<p>The 8 Dec discovery figures (913 tokens, 0 s each) are too low: the three issues were reproduced before they were marked with <code>tf-triage.sh look</code>, so the marks bracket only the logging, not the investigation. "Not measured" means the harness's store held no messages in that miss's discovery window; it is outside the divisor, never a zero. An apportioned fix figure is the run's window divided equally across the misses it closed: a labelled share, not a measurement.</p>
 <hr>
 <h2 id="effort-per-phase"><a id="6-effort-per-phase"></a>6. Effort per phase<a class="anchor-link" href="#effort-per-phase">#</a></h2>
 <p>Aggregated over <strong>133 live run records</strong> (11 voided runs excluded). Token-window scope: tree 66 · main 55 · none 10 · absent 2 — <code>none</code>/absent windows are excluded from token figures, never counted as zero.</p>

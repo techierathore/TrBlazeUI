@@ -11,17 +11,53 @@ All five packages share a single version number: **TrBlazeUI.Primitives**,
 
 ## [Unreleased]
 
-### Added
+Three consumer entries (AstroLyfe TR-033 to TR-035). Rows REQ-UI-005, REQ-UI-002 and REQ-FN-006;
+tests `tests/verify/ui-astrolyfe-tr033.spec.ts` (harness `/verify-astrolyfe-tr033`) and
+`tests/verify/req-fn.spec.ts` (REQ-FN-006).
 
-- **`Markdown`, a read-only markdown view (Chatur TR-029).** `<Markdown Text="@reply" />` in
-  `TrBlazeUI.Components.Prose`: the `MarkdownEditor` preview's converter and sanitizer, with raw
-  HTML and the `{...}` attribute syntax off. Row REQ-UI-106.
+### Fixed
+
+- **A `DataTable` with no rows keeps its header (TR-033).** It drew only "No results found", so a
+  search box in a column's `HeaderTemplate` vanished as soon as its filter matched nothing and could
+  not be cleared. The table and header are now drawn and the empty state (`EmptyTemplate`, or "No
+  results found") is the body's only row, one cell spanning every column
+  (`data-slot="datatable-empty-row"`). With `ShowHeader="false"` the empty state is drawn alone, as
+  before. **Behaviour change**, see below.
+- **A switched-on `Switch` keeps its thumb inside its track on a page that also runs Tailwind v3
+  (TR-034).** The thumb moved with `translate-x-*`, which the shipped Tailwind v4 stylesheet writes as
+  `translate` and Tailwind v3 (the Play script, for example) writes as `transform`; with both, the
+  thumb moved twice its distance and ended 18 px past the track. It now moves with `margin-left`,
+  which both versions write the same way. No change on a page without Tailwind v3.
+- **The AI reference a package ships names that package's version (TR-035).** The reference says "new
+  in the next release" between releases; the package now replaces every "next release" with its own
+  version when it is built, so a reader of the installed reference no longer concludes that parts
+  inside it are missing. The file in the repository is unchanged.
+
+### ⚠ Behaviour changes to review before upgrading
+
+- **An empty `DataTable` draws its header, and `EmptyTemplate` sits inside a table cell.** Before,
+  a grid with no rows to show drew only the empty state, outside any table. Now the header row stays
+  and the empty state is one body row spanning every column. A test that counted `thead` to tell an
+  empty grid apart, or an `EmptyTemplate` styled to fill the whole grid box, must change; a
+  placeholder row added to keep the header can go. `ShowHeader="false"` keeps the old drawing.
+
+### Repository only (no package carries this)
+
+- **The demos' dark-mode Destructive text is still too faint (demos only; the packages are
+  unchanged).** `tests/verify/req-ui-010.spec.ts` (row REQ-UI-010), run on the Server demo on
+  2026-12-08, measures white text on red at 2.77 : 1 in dark mode, under the 3 : 1 it asks for;
+  light mode passes. An earlier version of this entry said it was fixed; the test says it is not.
+
+## [2.2.9] — 2026-12-07
 
 Five consumer entries (TR-023, TR-029 to TR-032). Rows REQ-UI-101 to REQ-UI-105; test
 `tests/verify/req-ui-101.spec.ts`, harness `/verify-dec07`.
 
 ### Added
 
+- **`Markdown`, a read-only markdown view (Chatur TR-029).** `<Markdown Text="@reply" />` in
+  `TrBlazeUI.Components.Prose`: the `MarkdownEditor` preview's converter and sanitizer, with raw
+  HTML and the `{...}` attribute syntax off. Row REQ-UI-106.
 - **`DataTable.ManualSorting` (TR-032).** For a page that gives the grid one page of a longer list:
   headers still show their arrow and raise `OnSort`, and the grid draws `Data` in the order given.
   `OnSort` already existed and is now in the AI reference.
@@ -38,28 +74,20 @@ Five consumer entries (TR-023, TR-029 to TR-032). Rows REQ-UI-101 to REQ-UI-105;
 - **An enabled `Command` or `Combobox` item no longer writes a disabled attribute (TR-030).** It
   wrote `data-disabled="false"`, which anything testing for the attribute reads as disabled.
   **Behaviour change** for a selector that matched the `"false"` value.
+- **The repository builds with a newer .NET SDK (repository only; the packages are unchanged).**
+  `global.json` asked for SDK 10.0.100 with `rollForward: latestMinor`, which never moves to a new
+  major, so a machine where installing the .NET 11 SDK had removed the .NET 10 SDKs could not
+  build anything ("A compatible .NET SDK was not found"). It now rolls forward with `latestMajor`;
+  every project still targets `net10.0`, and CI still installs 10.0.x. Row REQ-FN-001.
 
-Answers consumer entry TR-016, TR-019, TR-021 and TR-022 (read on 21 Nov 2026), and re-checks Sevak
-TR-047, TR-048, TR-050 and TrStudio TR-015, TR-016 against the code. Rows REQ-UI-084 to REQ-UI-087;
-test `tests/verify/req-ui-084.spec.ts`, harness `/verify-astrolyfe`.
+## [2.2.8] — 2026-11-28
 
-Also answers Chatur TR-025 to TR-030, TechieBlog TR-078 and Sevak's Senders crash (read on 28 Nov
+Answers Chatur TR-025 to TR-030, TechieBlog TR-078 and Sevak's Senders crash (read on 28 Nov
 2026). Rows REQ-UI-092 to REQ-UI-095; test `tests/verify/req-ui-092.spec.ts`, harness
 `/verify-nov28`, build-output check `tests/verify/tools/IconDataCheck`.
 
 ### Fixed
 
-- **A `SelectItem` with only `Text` draws it (consumer entry TR-016).** The styled item drew only its
-  child content, so `<SelectItem Value="K" Text="KP" />` showed a blank row. It now draws `Text`
-  when it has no child content (child content still wins), and the closed trigger reads the same
-  text.
-- **`Combobox.Id` reaches the trigger button (consumer entry TR-021).** `Id` is now a real parameter
-  (`id="..."` binds to it too) and is written on the `role="combobox"` button, so
-  `<Label For="...">` can point at it. Before, the id went to the wrapper `<div>`, which a label
-  cannot be tied to. Underneath, a primitive `PopoverTrigger` that carries an `id` now tells its
-  context (`PopoverContext.CustomTriggerId`), so click-outside still recognises the trigger.
-  **Behaviour change:** an `Id` set on a `Combobox` used to land on the wrapper; it now lands on the
-  button.
 - **The icon tables are embedded data (first made for Chatur TR-030, which they did not cause).**
   The icon tables of all three sets were generated C# dictionary initialisers, one static
   constructor of 30 KB of IL for Lucide and 21 KB for Heroicons, and each icon ran two
@@ -86,26 +114,9 @@ Also answers Chatur TR-025 to TR-030, TechieBlog TR-078 and Sevak's Senders cras
 - **`SelectSeparator` exists (Chatur TR-028).** The reference listed it among Select's parts, but
   `TrBlazeUI.Components.Select` had none, so it failed to compile (RZ10012). It draws the same line
   as `DropdownMenuSeparator` and is not an option.
-- **The repository builds with a newer .NET SDK (repository only; the packages are unchanged).**
-  `global.json` asked for SDK 10.0.100 with `rollForward: latestMinor`, which never moves to a new
-  major, so a machine where installing the .NET 11 SDK had removed the .NET 10 SDKs could not
-  build anything ("A compatible .NET SDK was not found"). It now rolls forward with `latestMajor`;
-  every project still targets `net10.0`, and CI still installs 10.0.x. Row REQ-FN-001.
-- **The demos' dark-mode Destructive text is readable again (demos only; the packages are
-  unchanged).** The demos' `theme.css` overrides the library's tokens and still held the palette
-  from before 2.1.0, so a dark-mode Destructive button or badge drew white text on red at
-  2.77 : 1. Its contrast tokens (`--muted-foreground`, `--accent`, `--destructive`,
-  `--destructive-foreground`, `--input`, `--ring`, `--sidebar-ring`) now match the library's.
-  Row REQ-UI-010; test `tests/verify/req-ui-010.spec.ts`.
 
 ### ⚠ Behaviour changes to review before upgrading
 
-- **A `Combobox` `Id` now lands on the button, no longer on the wrapper.** Before, `Id="pick"` (or
-  `id="pick"`) was written on the Combobox's outer `<div>`; now it is written on the
-  `role="combobox"` button inside it. An app that styled the wrapper by that id, looked it up in a
-  script, or pointed a test at it must change that: select the button instead, or give the
-  wrapper an id of its own (put the Combobox in your own `<div id="…">`). A `<Label For="pick">`
-  now works, which it could not on a `<div>`.
 - **A whole-box padding, margin, gap or border class now wins over the per-side ones before it.**
   `<CardHeader/>` followed by `<CardContent Class="p-4">` used to keep the default `pt-0` (top 0); it
   is now 16 px on every side. Write `p-4 pt-0` to keep the old look. The same applies to any
@@ -115,8 +126,6 @@ Also answers Chatur TR-025 to TR-030, TechieBlog TR-078 and Sevak's Senders cras
 
 ### Documentation
 
-- `TrBlazeUI-AI-Reference.md`: `FileUpload.DropzoneContent` with an example (consumer entry TR-019), the
-  `Combobox.Id` row, and the `SelectItem` `Text` rule.
 - `TrBlazeUI-AI-Reference.md`: the AlertDialog example puts a `Button` inside `AlertDialogCancel` and
   `AlertDialogAction` (with plain text the default `AsChild` draws plain text, Chatur TR-028);
   `SelectSeparator`; the card padding rule (TechieBlog TR-078); a "Next release" row in "Which
@@ -124,10 +133,6 @@ Also answers Chatur TR-025 to TR-030, TechieBlog TR-078 and Sevak's Senders cras
 
 ### Not changed
 
-- **consumer entry TR-022 (a `Select` in a modal `Dialog`)** was fixed after 2.1.4; it opens above the
-  dialog and keeps its choice. Now held by a test for the row it never had.
-- **Sevak TR-047** (2.2.4), **TR-048** (2.2.2) and **TR-050** (2.2.6) are in the code; their
-  tests pass.
 - **Chatur TR-025, TR-026 and TR-027** were fixed in the release of 19 November; Chatur's report
   of 27 November was made on the release before it. Their tests (`req-ui-076`, `req-ui-074`,
   `req-ui-072`) pass.
@@ -137,6 +142,47 @@ Also answers Chatur TR-025 to TR-030, TechieBlog TR-078 and Sevak's Senders cras
   that release's styled `SelectContent` had no such parameter, so the text "false" reached the
   primitive's `bool` and setting it threw. The current code declares it; REQ-UI-095 shows the
   Senders picker opening and choosing, and the old shape failing with Sevak's message.
+
+## [2.2.7] — 2026-11-21
+
+Answers consumer entry TR-016, TR-019, TR-021 and TR-022 (read on 21 Nov 2026), and re-checks Sevak
+TR-047, TR-048, TR-050 and TrStudio TR-015, TR-016 against the code. Rows REQ-UI-084 to REQ-UI-087;
+test `tests/verify/req-ui-084.spec.ts`, harness `/verify-astrolyfe`.
+
+### Fixed
+
+- **A `SelectItem` with only `Text` draws it (consumer entry TR-016).** The styled item drew only its
+  child content, so `<SelectItem Value="K" Text="KP" />` showed a blank row. It now draws `Text`
+  when it has no child content (child content still wins), and the closed trigger reads the same
+  text.
+- **`Combobox.Id` reaches the trigger button (consumer entry TR-021).** `Id` is now a real parameter
+  (`id="..."` binds to it too) and is written on the `role="combobox"` button, so
+  `<Label For="...">` can point at it. Before, the id went to the wrapper `<div>`, which a label
+  cannot be tied to. Underneath, a primitive `PopoverTrigger` that carries an `id` now tells its
+  context (`PopoverContext.CustomTriggerId`), so click-outside still recognises the trigger.
+  **Behaviour change:** an `Id` set on a `Combobox` used to land on the wrapper; it now lands on the
+  button.
+
+### ⚠ Behaviour changes to review before upgrading
+
+- **A `Combobox` `Id` now lands on the button, no longer on the wrapper.** Before, `Id="pick"` (or
+  `id="pick"`) was written on the Combobox's outer `<div>`; now it is written on the
+  `role="combobox"` button inside it. An app that styled the wrapper by that id, looked it up in a
+  script, or pointed a test at it must change that: select the button instead, or give the
+  wrapper an id of its own (put the Combobox in your own `<div id="…">`). A `<Label For="pick">`
+  now works, which it could not on a `<div>`.
+
+### Documentation
+
+- `TrBlazeUI-AI-Reference.md`: `FileUpload.DropzoneContent` with an example (consumer entry TR-019), the
+  `Combobox.Id` row, and the `SelectItem` `Text` rule.
+
+### Not changed
+
+- **consumer entry TR-022 (a `Select` in a modal `Dialog`)** was fixed after 2.1.4; it opens above the
+  dialog and keeps its choice. Now held by a test for the row it never had.
+- **Sevak TR-047** (2.2.4), **TR-048** (2.2.2) and **TR-050** (2.2.6) are in the code; their
+  tests pass.
 - **TrStudio TR-015** is in 2.2.6 (`matchMedia`); the test passes in Chromium and the Mac
   WKWebView check is left to TrStudio. **TrStudio TR-016** does not reproduce here: `Badge` builds
   its classes on every render and the test passes.

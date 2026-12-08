@@ -4,9 +4,13 @@
 |---|---|
 | App | AstroLyfe |
 | Upstream | TrBlazeUI |
-| Updated | 2026-11-21 |
+| Updated | 2026-12-08 |
 
 ## Summary
+
+**2026-12-08:** TR-033, TR-034 and TR-035 copied in from AstroLyfe's own file (read-only) and **all three are fixed**, not yet released; the owner cuts the release. TR-034, the one that blocks AstroLyfe, was a clash between the library's Tailwind v4 stylesheet and the Tailwind v3 Play script AstroLyfe's pages also load. See the 2026-12-08 reply at the foot.
+
+#### Summary as it stood on 2026-11-21
 
 **2026-11-21:** TR-016, TR-019, TR-021 and TR-022 copied in from AstroLyfe's own file (read-only), which also closed TR-015, TR-017, TR-018 and TR-020 on 2.2.6 on 2026-11-21. Of the four: **TR-016, TR-019 and TR-021 are fixed** (not yet released); **TR-022 was already fixed after 2.1.4** and is now held by a test. See the 2026-11-21 reply at the foot.
 
@@ -19,6 +23,48 @@ The first 13 were found during the REQ-NFR-005 accessibility pass (2026-06-12, a
 ## Entries
 
 _Sorted by severity: blocker → major → minor. IDs are append-only and stable; order is presentation-only._
+
+### TR-035 — The 2.2.9 package's own reference still calls its new parts "next release, not yet cut"
+
+- **Blocks:** no — the parts are in the 2.2.9 assembly and work; only the reference's labels are behind.
+- **Status:** open, filed 2026-12-07
+- **Severity:** minor (a reader of the shipped reference concludes the feature is missing and takes a workaround)
+- **Repro:** `docs/TrBlazeUI-AI-Reference.md` inside `trblazeui.components/2.2.9`: the version table's row "**Next release** (not yet cut)" lists `DataTable.ManualSorting`, `Combobox.AutoWidth`, `PopoverContent.MinTriggerWidth` and the `MinDate`/`MaxDate` year list; the Combobox and DatePicker parameter rows say "New in the next release". Reflection on the 2.2.9 `TrBlazeUI.Components.dll` finds `Combobox<TItem>.AutoWidth`, and `ManualSorting` and `MinTriggerWidth` are in its metadata.
+- **Expected:** that row carries 2.2.9 (or the version that first shipped each part) and the parameter rows say "since 2.2.9".
+- **Actual:** the shipped 2.2.9 reference says these parts are not released yet.
+- **Encountered in:** AstroLyfe, moving from 2.2.6 to 2.2.9, 7 Dec 2026.
+- **Workaround:** none needed; the app uses the parts.
+- **Suggested fix:** stamp the release's version into the "Next release" row when the package is cut.
+
+> 🔧 **Fixed upstream 2026-12-08, not yet released** — pack now writes the package's own version in place of every "next release" in the reference it ships. See the 2026-12-08 reply at the foot.
+
+### TR-034 — A switched-on `Switch` moves its thumb past the end of its track, so its cell clips it
+
+- **Blocks:** yes — the On column of KP promises, Calculation rules, Sign-lord rules, Planet significations and House significations (REQ-UI-129 and the list rows REQ-UI-033, 035, 037, 043, 045) fails mockup parity with "rule-on: content is cut off horizontally", whatever width the cell gets. The switch itself works.
+- **Status:** open, filed 2026-12-07
+- **Severity:** minor (looks wrong; nothing is lost)
+- **Repro:** on 2.2.6 and 2.2.9, `<Switch Checked="true" />` (default size, 44 × 24 px root) in a table cell; read the thumb's box in the browser.
+- **Expected:** the thumb ends inside the track (moved 20 px, `translate-x-5`).
+- **Actual:** on 2.2.9 (7 Dec, Calculation rules, 1280 px) the root spans 898 to 942 and the checked thumb 940 to 960: its transform moves it 20 px, but it already starts 20 px in. The same with `SwitchSize.Small`, on all five screens. The app's CSS defines no `--spacing`, `translate-x-5` or switch rule.
+- **Encountered in:** AstroLyfe rule-table pages, REQ-UI-129, 7 Dec 2026.
+- **Workaround:** none in the app.
+- **Suggested fix:** check that the thumb's checked state applies one translation (not `translate` and a `transform` both), and add a test that the checked thumb's right edge is inside the root.
+
+> 🔧 **Fixed upstream 2026-12-08, not yet released** — the thumb now moves by `margin-left`, which Tailwind v3 and v4 write the same way. See the 2026-12-08 reply at the foot.
+
+### TR-033 — A `DataTable` given no rows draws no header, so a search box in a column header vanishes
+
+- **Blocks:** no — Question rules keeps the box by giving the table one placeholder row when nothing matches.
+- **Status:** open, filed 2026-12-07
+- **Severity:** minor
+- **Repro:** on 2.2.6, a `DataTable` with a `HeaderTemplate` holding a search box, `Data` filtered by that box; type text that matches nothing.
+- **Expected:** the header (and its search box) stays, with an empty-state line under it.
+- **Actual:** the table shows only "No results found", the box is gone and the owner cannot clear it.
+- **Encountered in:** AstroLyfe Question rules (`/ReferenceData/QnAbRules`), REQ-UI-041, 7 Dec 2026; KP promises draws the same box and shows the same.
+- **Workaround:** Question rules hands the table one row marked as a placeholder ("No rules match") when the filter finds nothing. KP promises, Calculation rules and House significations draw the same search box outside the table, with "No rule matches the search.", when nothing matches.
+- **Suggested fix:** an `EmptyTemplate` that renders inside the table body, or an option to keep the header when `Data` is empty.
+
+> 🔧 **Fixed upstream 2026-12-08, not yet released** — an empty `DataTable` keeps its header and draws the empty state as its only body row. See the 2026-12-08 reply at the foot.
 
 ### TR-001 — SelectTrigger is a keyboard trap (Tab and Shift+Tab do not move focus)
 
@@ -313,6 +359,28 @@ Copied into TrBlazeUI 2026-11-05 by *build-phase from `/mnt/c/1MyCode/AstroLyfe/
 ## Replies from TrBlazeUI
 
 <!-- The upstream team's answers, newest block first. Left in full: this is the record. -->
+
+### 2026-12-08 — TR-033, TR-034 and TR-035 fixed
+
+Blocks: no. Each entry was reproduced first. Fixes are in `[Unreleased]` in `CHANGELOG.md` (rows
+REQ-UI-005, REQ-UI-002 and REQ-FN-006, verified 2026-12-08), not yet released; the owner cuts the
+release. TR-033 and TR-034 each have a test that failed on the old code and passes now
+(`tests/verify/ui-astrolyfe-tr033.spec.ts`, page `/verify-astrolyfe-tr033`, which copies your
+Calculation rules grid); TR-035 has a test that packs the library and reads the reference back out
+(`tests/verify/req-fn.spec.ts`, REQ-FN-006).
+
+| Entry | State | What you get |
+|---|---|---|
+| **TR-034** a checked `Switch` thumb past its track | fixed, not yet released | **The cause is in your page, not the switch alone.** Your `App.razor` and `index.html` load `tailwindcss-play.js`, which is Tailwind **v3.4.17**, next to `trblazeui.css`, which is Tailwind v4. Play writes its own rule for every class it sees on the page: v3 writes `translate-x-5` as `transform: translate(1.25rem)`, v4 writes it as `translate: 20px`, and a thumb that gets both moves 40 px, 18 px past the track. In the library's own demo, which loads no v3, the thumb was always inside. The thumb now moves by `margin-left` (`ml-4`/`ml-5`/`ml-7`), which both versions write the same way, so it moves once whatever else the page loads. Checked with your own `tailwindcss-play.js` and your five stylesheets: the checked thumb ends 2 px inside the track at every size. This is the same clash as TR-014 (Dialog, fixed with margins earlier). Other library parts that move with `translate-*` can meet it too while Play runs; dropping Play, or limiting it to your own markup, removes the whole class. |
+| **TR-033** an empty `DataTable` loses its header | fixed, not yet released | With no rows to show and `ShowHeader` on (the default), the table and its header are drawn and the empty state ("No results found", or your `EmptyTemplate`) is the body's only row, one cell spanning every column (`data-slot="datatable-empty-row"`). A search box in a `HeaderTemplate` stays, keeps its text and can be cleared. With `ShowHeader="false"` the empty state is drawn alone, as before. Behaviour change: an `EmptyTemplate` now sits inside a table cell. Your placeholder row ("No rules match") can go. |
+| **TR-035** the shipped reference says "next release, not yet cut" | fixed, not yet released | When the package is built, every "next release" in the `docs/TrBlazeUI-AI-Reference.md` it ships is replaced by that package's own version, which the publish workflow takes from the release tag. The version table's row and the "New in …" parameter rows then name the release you installed. The reference in the repository keeps "next release" between releases. |
+
+What AstroLyfe must re-check after the release: on Calculation rules at 1280 and 390 px, a switched-on
+rule's thumb ends inside its track and mockup parity no longer reports "rule-on: content is cut off
+horizontally"; on Question rules, remove the placeholder row, type a title that matches nothing, and
+check the search box stays and clears; open the `docs/TrBlazeUI-AI-Reference.md` the new package
+deploys and check that no row says "next release". Then close each entry with
+`bash .tfcore/utils/tf-feedback.sh AstroLyfe --close <ID> "<what you ran and what it showed>"`.
 
 ### 2026-11-21 — TR-016, TR-019 and TR-021 fixed; TR-022 was already fixed
 

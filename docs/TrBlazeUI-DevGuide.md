@@ -266,6 +266,16 @@ Where to break: `PopoverTrigger.razor:142`, `LogView.razor:527`, `submenu.js:19`
 | Wider list (TR-031) | `Combobox.AutoWidth` → styled `PopoverContent.MinTriggerWidth` → primitive → `FloatingPortal.MinAnchorWidth` | REQ-UI-104 |
 | CSS zoom (TR-023) | `positioning.js` `pageZoom` + `zoomedPlatform`; also `element-utils.js`, `match-trigger-width.js` | REQ-UI-105 |
 
+### AstroLyfe feedback of 8 Dec 2026 (REQ-UI-005, REQ-UI-002, REQ-FN-006)
+
+`/verify-astrolyfe-tr033` (`Pages/VerifyAstroLyfeTr033.razor`), `ui-astrolyfe-tr033.spec.ts`; renders at 1280 and 390, light and dark (smoked 2026-12-08).
+
+| What | Code path | Where to break | Check |
+|---|---|---|---|
+| Empty grid keeps its header (TR-033) | `DataTable.razor:39` draws the empty state alone only when `ShowHeader` is false; otherwise the table renders and `DataTable.razor:188` draws one `datatable-empty-row` whose cell spans `EmptyRowColumnSpan` (`DataTable.razor.cs:544`: visible columns, plus the selection column) | `DataTable.razor:186` | REQ-UI-005 |
+| Switch thumb stays in its track (TR-034) | `Switch.razor.cs:242` `ThumbCssClass` moves the thumb with `ml-4`/`ml-5`/`ml-7`, not `translate-x-*`: a page that also runs Tailwind v3 wrote `translate-x-*` a second time as `transform`. The harness page copies v3's rules in a `<style>` block so the clash is reproduced without the Play script | `Switch.razor.cs:247` | REQ-UI-002 |
+| Shipped reference names its version (TR-035) | `TrBlazeUI.Components.csproj` target `StampAiReference` (before `_GetPackageFiles`) runs the inline task `StampNextRelease`, which writes `obj/…/TrBlazeUI-AI-Reference.md` with every "next release" replaced by `$(Version)` and packs it at `docs/` | `dotnet pack -v:d` shows the target | REQ-FN-006 (`req-fn.spec.ts`) |
+
 ### Markdown view (REQ-UI-106)
 
 `Prose/Markdown.razor` → `MarkdownRenderer` → `Prose`; `/verify-markdown`.
