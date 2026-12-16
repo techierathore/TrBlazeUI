@@ -5,7 +5,7 @@
 @using TrBlazeUI.Icons.Lucide.Components
 @using TrBlazeUI.Primitives.Services
 
-<Popover @bind-Open="objIsOpen">
+<Popover Open="@objIsOpen" OpenChanged="@HandleOpenChanged">
     <PopoverTrigger AsChild="true">
         <Button Variant="ButtonVariant.Outline"
                 Class="@ButtonCssClass"
@@ -22,8 +22,8 @@
             }
         </Button>
     </PopoverTrigger>
-    <PopoverContent Class="w-auto p-4" Align="@PopoverAlign.Start">
-        <div class="flex flex-col gap-4">
+    <PopoverContent @ref="objContent" Class="w-auto p-4" Align="@PopoverAlign.Start" OnContentReady="@FocusPanelAsync">
+        <div @ref="objPanel" tabindex="-1" class="flex flex-col gap-4 outline-none">
             <div class="flex items-center gap-2">
                 <!-- Hour Column -->
                 <div class="flex flex-col items-center">
@@ -31,18 +31,18 @@
                     <div class="flex flex-col items-center border rounded-md">
                         <button type="button"
                                 class="@ScrollButtonClass"
-                                @onclick="IncrementHourAsync"
+                                @onclick="() => StepHour(1)"
                                 disabled="@Disabled">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
                                 <path d="m18 15-6-6-6 6"/>
                             </svg>
                         </button>
                         <span class="w-12 h-10 flex items-center justify-center text-lg font-medium tabular-nums">
-                            @DisplayHour.ToString("D2")
+                            @Digits(DisplayHour)
                         </span>
                         <button type="button"
                                 class="@ScrollButtonClass"
-                                @onclick="DecrementHourAsync"
+                                @onclick="() => StepHour(-1)"
                                 disabled="@Disabled">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
                                 <path d="m6 9 6 6 6-6"/>
@@ -59,18 +59,18 @@
                     <div class="flex flex-col items-center border rounded-md">
                         <button type="button"
                                 class="@ScrollButtonClass"
-                                @onclick="IncrementMinuteAsync"
+                                @onclick="() => StepMinute(1)"
                                 disabled="@Disabled">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
                                 <path d="m18 15-6-6-6 6"/>
                             </svg>
                         </button>
                         <span class="w-12 h-10 flex items-center justify-center text-lg font-medium tabular-nums">
-                            @CurrentMinute.ToString("D2")
+                            @Digits(objDraft?.Minutes)
                         </span>
                         <button type="button"
                                 class="@ScrollButtonClass"
-                                @onclick="DecrementMinuteAsync"
+                                @onclick="() => StepMinute(-1)"
                                 disabled="@Disabled">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
                                 <path d="m6 9 6 6 6-6"/>
@@ -89,18 +89,18 @@
                         <div class="flex flex-col items-center border rounded-md">
                             <button type="button"
                                     class="@ScrollButtonClass"
-                                    @onclick="IncrementSecondAsync"
+                                    @onclick="() => StepSecond(1)"
                                     disabled="@Disabled">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
                                     <path d="m18 15-6-6-6 6"/>
                                 </svg>
                             </button>
                             <span class="w-12 h-10 flex items-center justify-center text-lg font-medium tabular-nums">
-                                @CurrentSecond.ToString("D2")
+                                @Digits(objDraft?.Seconds)
                             </span>
                             <button type="button"
                                     class="@ScrollButtonClass"
-                                    @onclick="DecrementSecondAsync"
+                                    @onclick="() => StepSecond(-1)"
                                     disabled="@Disabled">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
                                     <path d="m6 9 6 6 6-6"/>
@@ -118,13 +118,13 @@
                         <div class="flex flex-col border rounded-md overflow-hidden">
                             <button type="button"
                                     class="@GetAmPmButtonClass(true)"
-                                    @onclick="() => SetAmPmAsync(true)"
+                                    @onclick="() => SetAmPm(true)"
                                     disabled="@Disabled">
                                 AM
                             </button>
                             <button type="button"
                                     class="@GetAmPmButtonClass(false)"
-                                    @onclick="() => SetAmPmAsync(false)"
+                                    @onclick="() => SetAmPm(false)"
                                     disabled="@Disabled">
                                 PM
                             </button>
@@ -133,20 +133,15 @@
                 }
             </div>
 
-            <!-- Action Buttons -->
-            <div class="flex justify-between gap-2">
-                <button type="button"
-                        class="flex-1 inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-8 px-3"
-                        disabled="@Disabled"
-                        @onclick="SetNowAsync">
-                    Now
-                </button>
-                <button type="button"
-                        class="flex-1 inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-8 px-3"
-                        disabled="@(Disabled || !Value.HasValue)"
-                        @onclick="ClearAsync">
-                    Clear
-                </button>
+            <!-- Change only what the pop-up shows -->
+            <div class="flex gap-2">
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Small" Class="flex-1" Disabled="@Disabled" OnClick="@SetNow">Now</Button>
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Small" Class="flex-1" Disabled="@(Disabled || !objDraft.HasValue)" OnClick="@Clear">Clear</Button>
+            </div>
+
+            <div class="flex justify-end gap-2 border-t pt-3">
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Small" OnClick="@CloseAsync">Cancel</Button>
+                <Button Size="ButtonSize.Small" Disabled="@Disabled" OnClick="@ConfirmAsync">OK</Button>
             </div>
         </div>
     </PopoverContent>
@@ -154,10 +149,9 @@
 
 @code {
     private bool objIsOpen;
-    private int objInternalHour = 12;
-    private int objInternalMinute = 0;
-    private int objInternalSecond = 0;
-    private bool objIsAm = true;
+    private TimeSpan? objDraft;
+    private ElementReference objPanel;
+    private PopoverContent? objContent;
 
     /// <summary>
     /// The selected time value.
@@ -166,7 +160,7 @@
     public TimeSpan? Value { get; set; }
 
     /// <summary>
-    /// Callback when the selected time changes.
+    /// Callback when the selected time changes. Raised only when OK is pressed.
     /// </summary>
     [Parameter]
     public EventCallback<TimeSpan?> ValueChanged { get; set; }
@@ -219,42 +213,28 @@
     [Parameter]
     public string? Class { get; set; }
 
-    private int CurrentHour => Value?.Hours ?? objInternalHour;
-    private int CurrentMinute => Value?.Minutes ?? objInternalMinute;
-    private int CurrentSecond => Value?.Seconds ?? objInternalSecond;
-
-    private int DisplayHour
+    // Null, shown as dashes, until a time is chosen: an empty pop-up that showed 12:00 would leave
+    // it unclear whether OK takes noon or nothing.
+    private int? DisplayHour
     {
         get
         {
+            if (objDraft is not TimeSpan vDraft)
+            {
+                return null;
+            }
+
             if (Format == TimeFormat.Hour24)
-                return CurrentHour;
+            {
+                return vDraft.Hours;
+            }
 
-            var hour = CurrentHour % 12;
-            return hour == 0 ? 12 : hour;
+            var vHour = vDraft.Hours % 12;
+            return vHour == 0 ? 12 : vHour;
         }
     }
 
-    private bool IsAm => CurrentHour < 12;
-
-    protected override void OnParametersSet()
-    {
-        if (Value.HasValue)
-        {
-            objInternalHour = Value.Value.Hours;
-            objInternalMinute = Value.Value.Minutes;
-            objInternalSecond = Value.Value.Seconds;
-            objIsAm = Value.Value.Hours < 12;
-        }
-        else
-        {
-            // Set appropriate default based on format
-            objInternalHour = Format == TimeFormat.Hour24 ? 0 : 12;
-            objInternalMinute = 0;
-            objInternalSecond = 0;
-            objIsAm = true;
-        }
-    }
+    private static string Digits(int? aNumber) => aNumber?.ToString("D2") ?? "--";
 
     private string FormatTime(TimeSpan time)
     {
@@ -277,112 +257,78 @@
         }
     }
 
-    private async Task UpdateValueAsync()
+    // The pop-up always starts from the form's value, never from a choice abandoned earlier.
+    private void HandleOpenChanged(bool aIsOpen)
     {
-        var newTime = new TimeSpan(objInternalHour, objInternalMinute, objInternalSecond);
-
-        // Apply constraints
-        if (MinTime.HasValue && newTime < MinTime.Value)
-            newTime = MinTime.Value;
-        if (MaxTime.HasValue && newTime > MaxTime.Value)
-            newTime = MaxTime.Value;
-
-        Value = newTime;
-        await ValueChanged.InvokeAsync(newTime);
-        StateHasChanged();
-    }
-
-    private async Task IncrementHourAsync()
-    {
-        if (Format == TimeFormat.Hour24)
+        objIsOpen = aIsOpen;
+        if (aIsOpen)
         {
-            objInternalHour = (objInternalHour + 1) % 24;
+            objDraft = Value;
         }
-        else
+    }
+
+    private async Task ConfirmAsync()
+    {
+        Value = objDraft;
+        await CloseAsync();
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    private Task CloseAsync() => objContent?.CloseAsync() ?? Task.CompletedTask;
+
+    private Task FocusPanelAsync() => PanelFocus.MoveToAsync(objPanel);
+
+    private void SetDraft(int aHour, int aMinute, int aSecond)
+    {
+        var vTime = new TimeSpan(aHour, aMinute, aSecond);
+
+        if (MinTime.HasValue && vTime < MinTime.Value)
         {
-            var hour12 = objInternalHour % 12;
-            hour12 = (hour12 + 1) % 12;
-            objInternalHour = objIsAm ? hour12 : hour12 + 12;
-            if (objInternalHour == 12 && objIsAm) objInternalHour = 0;
-            if (objInternalHour == 0 && !objIsAm) objInternalHour = 12;
+            vTime = MinTime.Value;
         }
-        await UpdateValueAsync();
-    }
 
-    private async Task DecrementHourAsync()
-    {
-        if (Format == TimeFormat.Hour24)
+        if (MaxTime.HasValue && vTime > MaxTime.Value)
         {
-            objInternalHour = (objInternalHour - 1 + 24) % 24;
+            vTime = MaxTime.Value;
         }
-        else
-        {
-            var hour12 = objInternalHour % 12;
-            hour12 = (hour12 - 1 + 12) % 12;
-            objInternalHour = objIsAm ? hour12 : hour12 + 12;
-            if (objInternalHour == 12 && objIsAm) objInternalHour = 0;
-            if (objInternalHour == 0 && !objIsAm) objInternalHour = 12;
-        }
-        await UpdateValueAsync();
+
+        objDraft = vTime;
     }
 
-    private async Task IncrementMinuteAsync()
+    private void StepHour(int aStep)
     {
-        objInternalMinute = (objInternalMinute + MinuteStep) % 60;
-        await UpdateValueAsync();
+        var vTime = objDraft ?? TimeSpan.Zero;
+        // In 12-hour format the arrows stay inside the chosen half of the day; AM/PM changes it.
+        var vSpan = Format == TimeFormat.Hour24 ? 24 : 12;
+        var vHalfStart = vTime.Hours / vSpan * vSpan;
+        SetDraft(vHalfStart + (((vTime.Hours % vSpan) + aStep + vSpan) % vSpan), vTime.Minutes, vTime.Seconds);
     }
 
-    private async Task DecrementMinuteAsync()
+    private void StepMinute(int aStep)
     {
-        objInternalMinute = (objInternalMinute - MinuteStep + 60) % 60;
-        await UpdateValueAsync();
+        var vTime = objDraft ?? TimeSpan.Zero;
+        SetDraft(vTime.Hours, (vTime.Minutes + (aStep * MinuteStep) + 60) % 60, vTime.Seconds);
     }
 
-    private async Task IncrementSecondAsync()
+    private void StepSecond(int aStep)
     {
-        objInternalSecond = (objInternalSecond + 1) % 60;
-        await UpdateValueAsync();
+        var vTime = objDraft ?? TimeSpan.Zero;
+        SetDraft(vTime.Hours, vTime.Minutes, (vTime.Seconds + aStep + 60) % 60);
     }
 
-    private async Task DecrementSecondAsync()
+    private void SetAmPm(bool aIsAm)
     {
-        objInternalSecond = (objInternalSecond - 1 + 60) % 60;
-        await UpdateValueAsync();
+        var vTime = objDraft ?? TimeSpan.Zero;
+        SetDraft((vTime.Hours % 12) + (aIsAm ? 0 : 12), vTime.Minutes, vTime.Seconds);
     }
 
-    private async Task SetAmPmAsync(bool isAm)
+    private void SetNow()
     {
-        objIsAm = isAm;
-        if (isAm && objInternalHour >= 12)
-            objInternalHour -= 12;
-        else if (!isAm && objInternalHour < 12)
-            objInternalHour += 12;
-
-        await UpdateValueAsync();
+        var vNow = DateTime.Now.TimeOfDay;
+        SetDraft(vNow.Hours, vNow.Minutes / MinuteStep * MinuteStep, ShowSeconds ? vNow.Seconds : 0);
     }
 
-    private async Task SetNowAsync()
-    {
-        var now = DateTime.Now.TimeOfDay;
-        objInternalHour = now.Hours;
-        objInternalMinute = (now.Minutes / MinuteStep) * MinuteStep;
-        objInternalSecond = ShowSeconds ? now.Seconds : 0;
-        objIsAm = objInternalHour < 12;
-        await UpdateValueAsync();
-        StateHasChanged();
-    }
-
-    private async Task ClearAsync()
-    {
-        Value = null;
-        // Reset to appropriate default based on format
-        objInternalHour = Format == TimeFormat.Hour24 ? 0 : 12;
-        objInternalMinute = 0;
-        objInternalSecond = 0;
-        objIsAm = true;
-        await ValueChanged.InvokeAsync(null);
-        StateHasChanged();
-    }
+    private void Clear() => objDraft = null;
 
     private string ButtonCssClass => ClassNames.cn(
         "w-[180px] justify-start text-left font-normal",
@@ -398,9 +344,9 @@
         "disabled:opacity-50 disabled:cursor-not-allowed"
     );
 
-    private string GetAmPmButtonClass(bool isAm) => ClassNames.cn(
+    private string GetAmPmButtonClass(bool aIsAm) => ClassNames.cn(
         "w-12 h-10 text-sm font-medium transition-colors",
-        (isAm == IsAm) ? "bg-primary text-primary-foreground" : "hover:bg-accent hover:text-accent-foreground",
+        (objDraft.HasValue && aIsAm == (objDraft.Value.Hours < 12)) ? "bg-primary text-primary-foreground" : "hover:bg-accent hover:text-accent-foreground",
         "disabled:opacity-50 disabled:cursor-not-allowed"
     );
 

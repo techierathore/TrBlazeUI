@@ -8,9 +8,10 @@
 
 @*
     Date Picker component - combines a button trigger with a calendar popover.
+    A day chosen in the calendar is a draft: it reaches Value only when OK is pressed.
 *@
 
-<Popover @bind-Open="objIsOpen">
+<Popover Open="@objIsOpen" OpenChanged="@HandleOpenChanged">
     <PopoverTrigger AsChild="true">
         <Button Variant="ButtonVariant.Outline"
                 Class="@ButtonCssClass"
@@ -27,18 +28,27 @@
             }
         </Button>
     </PopoverTrigger>
-    <PopoverContent Class="w-auto p-0" Align="PopoverAlign.Start">
-        <Calendar Selected="@Value"
-                  SelectedChanged="@HandleDateSelected"
-                  MinDate="@MinDate"
-                  MaxDate="@MaxDate"
-                  DisabledDates="@DisabledDates"
-                  FirstDayOfWeek="@FirstDayOfWeek" />
+    <PopoverContent @ref="objContent" Class="w-auto p-0" Align="PopoverAlign.Start" OnContentReady="@FocusPanelAsync">
+        <div @ref="objPanel" tabindex="-1" class="outline-none">
+            <Calendar Selected="@objDraft"
+                      SelectedChanged="@HandleDateSelected"
+                      MinDate="@MinDate"
+                      MaxDate="@MaxDate"
+                      DisabledDates="@DisabledDates"
+                      FirstDayOfWeek="@FirstDayOfWeek" />
+            <div class="flex justify-end gap-2 border-t p-3">
+                <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Small" OnClick="@CloseAsync">Cancel</Button>
+                <Button Size="ButtonSize.Small" Disabled="@Disabled" OnClick="@ConfirmAsync">OK</Button>
+            </div>
+        </div>
     </PopoverContent>
 </Popover>
 
 @code {
     private bool objIsOpen;
+    private DateTime? objDraft;
+    private ElementReference objPanel;
+    private PopoverContent? objContent;
 
     /// <summary>
     /// The selected date value.
@@ -47,7 +57,7 @@
     public DateTime? Value { get; set; }
 
     /// <summary>
-    /// Callback when the selected date changes.
+    /// Callback when the selected date changes. Raised only when OK is pressed.
     /// </summary>
     [Parameter]
     public EventCallback<DateTime?> ValueChanged { get; set; }
@@ -107,12 +117,28 @@
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
-    private async Task HandleDateSelected(DateTime? date)
+    // The pop-up always starts from the form's value, never from a choice abandoned earlier.
+    private void HandleOpenChanged(bool aIsOpen)
     {
-        Value = date;
-        await ValueChanged.InvokeAsync(date);
-        objIsOpen = false;
+        objIsOpen = aIsOpen;
+        if (aIsOpen)
+        {
+            objDraft = Value;
+        }
     }
+
+    private void HandleDateSelected(DateTime? aDate) => objDraft = aDate;
+
+    private async Task ConfirmAsync()
+    {
+        Value = objDraft;
+        await CloseAsync();
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    private Task FocusPanelAsync() => PanelFocus.MoveToAsync(objPanel);
+
+    private Task CloseAsync() => objContent?.CloseAsync() ?? Task.CompletedTask;
 
     /// <summary>
     /// Gets the computed CSS classes for the trigger button.

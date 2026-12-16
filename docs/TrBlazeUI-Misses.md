@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | App | TrBlazeUI |
-| Count | 117 logged: 10 open, 100 fixed, 0 will not fix, 7 withdrawn |
+| Count | 122 logged: 10 open, 105 fixed, 0 will not fix, 7 withdrawn |
 | Source | `docs/metrics/misses.jsonl`, one row per miss record. Rewritten by `tf-misses-md.sh` on every new record. Never edit it: a wrong row is corrected by a new record. |
-| Updated | 2026-12-08 |
+| Updated | 2026-12-16 |
 
 **Whose gap** answers the four questions of the miss protocol: **the app's spec** did not say it, so the checklist line is fixed; **the framework never said it**, so one requirement line and a check are added; **the check was too weak** (a review, or a script that did not fire), so the check is fixed; **said and ignored**, so the rule becomes a hook or is deleted. **not sorted** means the record predates the sort or nobody has answered yet; `bash .tfcore/utils/tf-emit.sh --amend <miss> sort <spec|unsaid|weak-check|ignored>` completes it.
 
@@ -24,10 +24,15 @@
 | MISS-TrBlazeUI-20260912-09 (REQ-UI-008) | 2026-09-12 by owner | the check was too weak | TfLens TR-028 (High, reproduced live on /charts/bar @1280): BarChart exposes no axis, grid or data-label control and no route to ApexChartOptions, so a chart cannot be made to match an approved design. Measured: 32 .apexcharts-gridline and 30 .apexcharts-yaxis-label rendered with no parameter to tur |
 | MISS-TrBlazeUI-20260912-08 (REQ-UI-020) | 2026-09-12 by owner | the app's spec | TfLens post-2.1.0 consumer-feedback fixes (TR-028…TR-035) |
 
-## Fixed (100)
+## Fixed (105)
 
 | Miss | Found | Closed | Whose gap | What went wrong |
 |---|---|---|---|---|
+| MISS-TrBlazeUI-20261216-05 (REQ-NFR-005) | 2026-12-16 by owner | 2026-12-16 by triage-and-fix | the check was too weak | every build stops: NU1903, Microsoft.Extensions.Validation has a published high-severity advisory (GHSA-rqwp-67g9-2w53); needs a package upgrade, which the owner did not allow in this run |
+| MISS-TrBlazeUI-20261216-04 (REQ-UI-102) | 2026-12-16 by gate | 2026-12-16 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
+| MISS-TrBlazeUI-20261216-03 (REQ-UI-109) | 2026-12-16 by owner | 2026-12-16 by triage-and-fix | the app's spec | DateRangePicker has Cancel beside Apply, and Clear waits for Apply |
+| MISS-TrBlazeUI-20261216-02 (REQ-UI-108) | 2026-12-16 by owner | 2026-12-16 by triage-and-fix | the app's spec | DatePicker takes the day only on OK; choosing a day keeps the calendar open |
+| MISS-TrBlazeUI-20261216-01 (REQ-UI-107) | 2026-12-16 by owner | 2026-12-16 by triage-and-fix | the app's spec | TimePicker takes the time only on OK; Cancel, Escape and a click outside keep the old one |
 | MISS-TrBlazeUI-20261208-03 (REQ-FN-006) | 2026-12-08 by owner | 2026-12-08 by triage-and-fix | the check was too weak | AstroLyfe TR-035: the AI reference inside the published package still calls its new parts next release, not yet cut |
 | MISS-TrBlazeUI-20261208-02 (REQ-UI-002) | 2026-12-08 by owner | 2026-12-08 by triage-and-fix | the check was too weak | AstroLyfe TR-034: a switched-on Switch moves its thumb past the end of its track (18 px) on a page that also runs Tailwind v3, so its cell clips it |
 | MISS-TrBlazeUI-20261208-01 (REQ-UI-005) | 2026-12-08 by owner | 2026-12-08 by triage-and-fix | the check was too weak | AstroLyfe TR-033: a DataTable given no rows draws no header, so a search box in a column header vanishes and the user cannot clear it |

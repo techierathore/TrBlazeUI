@@ -276,6 +276,14 @@ Where to break: `PopoverTrigger.razor:142`, `LogView.razor:527`, `submenu.js:19`
 | Switch thumb stays in its track (TR-034) | `Switch.razor.cs:242` `ThumbCssClass` moves the thumb with `ml-4`/`ml-5`/`ml-7`, not `translate-x-*`: a page that also runs Tailwind v3 wrote `translate-x-*` a second time as `transform`. The harness page copies v3's rules in a `<style>` block so the clash is reproduced without the Play script | `Switch.razor.cs:247` | REQ-UI-002 |
 | Shipped reference names its version (TR-035) | `TrBlazeUI.Components.csproj` target `StampAiReference` (before `_GetPackageFiles`) runs the inline task `StampNextRelease`, which writes `obj/…/TrBlazeUI-AI-Reference.md` with every "next release" replaced by `$(Version)` and packs it at `docs/` | `dotnet pack -v:d` shows the target | REQ-FN-006 (`req-fn.spec.ts`) |
 
+### Pickers take a value on OK (REQ-UI-107…REQ-UI-109 — runtime-verified 2026-12-16)
+
+| Screen | Route | Demo page file | Library surface exercised | Seen 2026-12-16 |
+|--------|-------|----------------|---------------------------|-----------------|
+| TimePicker | `/components/time-picker` | `Pages/Components/TimePickerDemo.razor` | `TimePicker.HandleOpenChanged` (draft from `Value`) → `SetDraft` (limits) → `ConfirmAsync` → `PopoverContent.CloseAsync` → `ValueChanged` | at 1280 and 390, light and dark, only OK changes the form (req-ui-107.spec.ts) |
+| DatePicker | `/components/date-picker` | `Pages/Components/DatePickerDemo.razor` | `DatePicker.HandleDateSelected` (draft) → `ConfirmAsync` → `ValueChanged` | a day click keeps the calendar open; only OK changes the form (req-ui-107.spec.ts) |
+| DateRangePicker | `/components/date-range-picker` | `Pages/Components/DateRangePickerDemo.razor` | `DateRangePicker.HandleOpenChanged`, `Clear` (draft) → `ApplyAsync` → `ValueChanged` | Clear and Cancel keep the range until Apply (req-ui-107.spec.ts) |
+
 ### Markdown view (REQ-UI-106)
 
 `Prose/Markdown.razor` → `MarkdownRenderer` → `Prose`; `/verify-markdown`.

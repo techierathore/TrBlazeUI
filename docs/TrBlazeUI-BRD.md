@@ -72,7 +72,7 @@ This document captures, for the product owner, what TrBlazeUI delivers today (th
 
 Written by the status gate after every build, verify and handoff; not by hand.
 
-**Snapshot as of 2026-12-08.** Live per-requirement status: `PROJECT-STATUS.md` and the Requirements Status table in `docs/TrBlazeUI-Checklist.md`.
+**Snapshot as of 2026-12-16.** Live per-requirement status: `PROJECT-STATUS.md` and the Requirements Status table in `docs/TrBlazeUI-Checklist.md`.
 
 | Screen | Requirements | Verified | Open | Status |
 |---|---|---|---|---|
@@ -95,7 +95,7 @@ Written by the status gate after every build, verify and handoff; not by hand.
 | Input | 1 | 1 | 0 | Done |
 | Demo hosts | 1 | 1 | 0 | Done |
 | Sidebar and every component with a JS teardown | 1 | 1 | 0 | Done |
-| DatePicker | 1 | 1 | 0 | Done |
+| DatePicker | 2 | 2 | 0 | Done |
 | Badge | 1 | 1 | 0 | Done |
 | DataTable | 2 | 2 | 0 | Done |
 | Stylesheet | 1 | 1 | 0 | Done |
@@ -107,6 +107,8 @@ Written by the status gate after every build, verify and handoff; not by hand.
 | Icons | 1 | 1 | 0 | Done |
 | Positioning | 1 | 1 | 0 | Done |
 | verify-markdown | 1 | 1 | 0 | Done |
+| TimePicker | 1 | 1 | 0 | Done |
+| DateRangePicker | 1 | 1 | 0 | Done |
 
 ## 5. Stakeholders / users
 
@@ -367,7 +369,7 @@ Claude Code (`/trblazeui`) and OpenCode agent skills (distributable copies in `d
 - **BRD-5** — A developer can two-way bind text inputs (Input, Textarea) and pass arbitrary HTML attributes/events to them. *(F-FORM)*
 - **BRD-6** — A developer can use selection controls: Checkbox, Switch, RadioGroup, Toggle, ToggleGroup. *(F-FORM)*
 - **BRD-7** — A developer can use dropdown selection: Select, NativeSelect, Combobox, MultiSelect. *(F-FORM)*
-- **BRD-8** — A developer can pick dates/times via Calendar, DatePicker, DateRangePicker, TimePicker. *(F-FORM)*
+- **BRD-8** — A developer can pick dates/times via Calendar, DatePicker, DateRangePicker, TimePicker. *(F-FORM)* **Amended 2026-12-16 (owner decision).** The TimePicker and DatePicker pop-ups carry OK and Cancel. Nothing picked inside reaches the form until OK is pressed; OK takes the value and closes. Cancel, Escape and a click outside close the pop-up and keep the value that was there before. Now and Clear change only what the pop-up shows until OK. Choosing a day does not close the calendar. The DateRangePicker follows the same closing rule, with its Apply button in the place of OK. *Acceptance:* When a person changes the time or the day on /components/time-picker or /components/date-picker, then the form's value changes only after OK, and Cancel, Escape or a click outside leaves it as it was.
 - **BRD-9** — A developer can capture numeric/currency/masked/OTP input via NumericInput, CurrencyInput, MaskedInput, InputOTP, InputGroup. *(F-FORM)*
 - **BRD-10** — A developer can use Slider, RangeSlider, and Rating controls. *(F-FORM)*
 - **BRD-11** — A developer can pick colors via ColorPicker and upload files via drag-and-drop FileUpload. *(F-FORM)*

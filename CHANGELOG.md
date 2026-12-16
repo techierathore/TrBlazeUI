@@ -11,6 +11,33 @@ All five packages share a single version number: **TrBlazeUI.Primitives**,
 
 ## [Unreleased]
 
+Owner's decision of 16 Dec 2026: the date and time pickers take a value only on OK. Rows REQ-UI-107 to
+REQ-UI-109; test `tests/verify/req-ui-107.spec.ts`.
+
+### Security
+
+- **The packages ask for `Microsoft.AspNetCore.Components.Web` 10.0.16 (before: 10.0.3).** It brings
+  the patched `Microsoft.Extensions.Validation`; 10.0.0 to 10.0.15 carry a high-severity advisory,
+  GHSA-rqwp-67g9-2w53, which stopped every build with NU1903. The demos move to 10.0.16 too. Row
+  REQ-NFR-005. **Needs a change in some apps**, see below.
+
+### Changed
+
+- **`TimePicker` and `DatePicker` have OK and Cancel.** What is picked in the pop-up reaches `Value`
+  only when OK is pressed. Cancel, Escape and a click outside keep the value that was there before.
+  Now and Clear change only what the pop-up shows until OK, and choosing a day keeps the calendar open.
+  With no value the `TimePicker` pop-up shows `--:--`. **Behaviour change**, see below.
+- **`DateRangePicker` has Cancel beside Apply, and Clear waits for Apply.** Every pop-up now opens on
+  the form's range, not on one abandoned earlier. In a narrow window its buttons sit at the left, in
+  reach. **Behaviour change**, see below.
+- Opening one of the three pickers moves the focus into the pop-up, so Tab reaches its buttons; OK,
+  Apply and Cancel give it back to the picker's button.
+
+### Added
+
+- `PopoverContent.CloseAsync()` (styled and primitive): closes the popover from a button inside it and
+  gives the focus back to the trigger, as Escape does.
+
 Three consumer entries (AstroLyfe TR-033 to TR-035). Rows REQ-UI-005, REQ-UI-002 and REQ-FN-006;
 tests `tests/verify/ui-astrolyfe-tr033.spec.ts` (harness `/verify-astrolyfe-tr033`) and
 `tests/verify/req-fn.spec.ts` (REQ-FN-006).
@@ -34,6 +61,13 @@ tests `tests/verify/ui-astrolyfe-tr033.spec.ts` (harness `/verify-astrolyfe-tr03
   inside it are missing. The file in the repository is unchanged.
 
 ### ⚠ Behaviour changes to review before upgrading
+
+- **An app that names an older `Microsoft.AspNetCore.Components.*` version must raise it to 10.0.16.**
+  Otherwise restore stops with NU1605 (package downgrade).
+- **`ValueChanged` of `TimePicker` and `DatePicker` is raised once, on OK.** Before, the time picker
+  raised it on every arrow press and the date picker on the first click on a day. A browser test that
+  sets a date or time must now also press "OK"; code that reacted to each step no longer sees the steps.
+- **`DateRangePicker`'s Clear no longer empties `Value` at once**; Apply does.
 
 - **An empty `DataTable` draws its header, and `EmptyTemplate` sits inside a table cell.** Before,
   a grid with no rows to show drew only the empty state, outside any table. Now the header row stays

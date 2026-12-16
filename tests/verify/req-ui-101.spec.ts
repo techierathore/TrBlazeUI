@@ -60,6 +60,7 @@ test('REQ-UI-102 the year list runs from MinDate to MaxDate and a year before 19
   await expect(vYearBox).toHaveText('1950');
   await expect(page.getByTestId('birth-echo')).toHaveText('');   // picking a year picks no day
   await page.locator('[data-portal-content]').getByRole('button', { name: '15', exact: true }).click();
+  await page.locator('[data-portal-content]').getByRole('button', { name: 'OK', exact: true }).click();   // the day is taken on OK
   await expect(page.getByTestId('birth-echo')).toHaveText(/^1950-\d\d-15$/);
   expect(vErrors).toEqual([]);
 });

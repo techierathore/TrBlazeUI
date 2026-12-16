@@ -79,11 +79,14 @@ test.describe('Sevak TR-050 — DatePicker closes on Escape and on a second clic
     await expect.poll(() => focusedIsButton(page, vButton), { message: 'the focus is back on the button' }).toBe(true);
   });
 
-  test('REQ-UI-069 picking a day and a click outside still close the calendar', async ({ page }) => {
+  test('REQ-UI-069 OK and a click outside close the calendar', async ({ page }) => {
     const vButton = await openPage(page);
     await vButton.click();
     let vCalendar = await calendarOf(page, vButton);
     await vCalendar.locator('button:not([disabled])', { hasText: /^15$/ }).first().click();
+    // Since the owner's decision of 16 Dec 2026 the day is taken by OK, not by the click on it.
+    await expect(vCalendar).toBeVisible();
+    await vCalendar.getByRole('button', { name: 'OK', exact: true }).click();
     await expect(vCalendar).toBeHidden();
     await expect(vButton).not.toContainText('Pick a date');
 
