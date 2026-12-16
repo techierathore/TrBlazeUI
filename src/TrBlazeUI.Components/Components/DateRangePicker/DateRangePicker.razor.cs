@@ -1,4 +1,5 @@
 using System.Globalization;
+using TrBlazeUI.Components.Popover;
 using TrBlazeUI.Components.Utilities;
 using Microsoft.AspNetCore.Components;
 
@@ -14,6 +15,8 @@ public partial class DateRangePicker : ComponentBase
     private DateTime objDisplayMonth2;
     private DateTime? objSelectionStart;
     private DateTime? objSelectionEnd;
+    private ElementReference objPanel;
+    private PopoverContent? objContent;
 
     /// <summary>
     /// The selected date range.
@@ -22,7 +25,7 @@ public partial class DateRangePicker : ComponentBase
     public DateRange? Value { get; set; }
 
     /// <summary>
-    /// Callback when the date range changes.
+    /// Callback when the date range changes. Raised only when Apply is pressed.
     /// </summary>
     [Parameter]
     public EventCallback<DateRange?> ValueChanged { get; set; }
@@ -103,34 +106,30 @@ public partial class DateRangePicker : ComponentBase
     private static readonly string[] MonthNames = { "January", "February", "March", "April", "May", "June",
                                                      "July", "August", "September", "October", "November", "December" };
 
-    private bool CanApply => objSelectionStart.HasValue && objSelectionEnd.HasValue;
+    // A whole range, or nothing at all when that takes away the form's range; never half a range.
+    private bool CanApply => objSelectionStart.HasValue ? objSelectionEnd.HasValue : Value is not null;
 
     /// <summary>
-    /// Performs one-time initialization of the two-month display range and seeds the working
-    /// selection from the initial <see cref="Value"/> if one was supplied.
+    /// Sets the months on show. The working selection is taken from <see cref="Value"/> each time
+    /// the pop-up opens.
     /// </summary>
-    protected override void OnInitialized()
+    protected override void OnInitialized() => InitializeDisplayMonths();
+
+    // The pop-up always starts from the form's value, never from a choice abandoned earlier.
+    private void HandleOpenChanged(bool aIsOpen)
     {
-        InitializeDisplayMonths();
-        if (Value != null)
+        objIsOpen = aIsOpen;
+        if (aIsOpen)
         {
-            objSelectionStart = Value.Start;
-            objSelectionEnd = Value.End;
+            objSelectionStart = Value?.Start;
+            objSelectionEnd = Value?.End;
+            InitializeDisplayMonths();
         }
     }
 
-    /// <summary>
-    /// Reacts to a (re)assigned <see cref="Value"/> parameter by updating the working selection
-    /// start and end dates to match the supplied range.
-    /// </summary>
-    protected override void OnParametersSet()
-    {
-        if (Value != null)
-        {
-            objSelectionStart = Value.Start;
-            objSelectionEnd = Value.End;
-        }
-    }
+    private Task CloseAsync() => objContent?.CloseAsync() ?? Task.CompletedTask;
+
+    private Task FocusPanelAsync() => PanelFocus.MoveToAsync(objPanel);
 
     private void InitializeDisplayMonths()
     {
@@ -210,21 +209,17 @@ public partial class DateRangePicker : ComponentBase
 
     private async Task ApplyAsync()
     {
-        if (objSelectionStart.HasValue && objSelectionEnd.HasValue)
-        {
-            var range = DateRange.Create(objSelectionStart.Value, objSelectionEnd.Value);
-            Value = range;
-            await ValueChanged.InvokeAsync(range);
-            objIsOpen = false;
-        }
+        Value = objSelectionStart.HasValue && objSelectionEnd.HasValue
+            ? DateRange.Create(objSelectionStart.Value, objSelectionEnd.Value)
+            : null;
+        await CloseAsync();
+        await ValueChanged.InvokeAsync(Value);
     }
 
-    private async Task ClearAsync()
+    private void Clear()
     {
         objSelectionStart = null;
         objSelectionEnd = null;
-        Value = null;
-        await ValueChanged.InvokeAsync(null);
     }
 
     private void ApplyPreset(DateRangePreset preset)

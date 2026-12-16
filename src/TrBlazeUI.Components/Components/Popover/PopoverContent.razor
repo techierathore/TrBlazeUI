@@ -4,7 +4,8 @@
 
 @* Styled PopoverContent with shadcn/ui classes *@
 
-<TrBlazeUI.Primitives.Popover.PopoverContent CloseOnEscape="@CloseOnEscape"
+<TrBlazeUI.Primitives.Popover.PopoverContent @ref="objContent"
+                                                   CloseOnEscape="@CloseOnEscape"
                                                    CloseOnClickOutside="@CloseOnClickOutside"
                                                    Side="@Side"
                                                    Align="@Align"
@@ -20,6 +21,15 @@
 </TrBlazeUI.Primitives.Popover.PopoverContent>
 
 @code {
+    private TrBlazeUI.Primitives.Popover.PopoverContent? objContent;
+
+    /// <summary>
+    /// Closes the popover and gives the focus back to its trigger, as Escape does. For a button
+    /// inside the content, such as OK or Cancel.
+    /// </summary>
+    /// <returns>A task that completes when the focus is back on the trigger.</returns>
+    public Task CloseAsync() => objContent?.CloseAsync() ?? Task.CompletedTask;
+
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 

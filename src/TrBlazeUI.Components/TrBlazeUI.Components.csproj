@@ -40,7 +40,7 @@
          The rule when bumping is ">= 9.1.973", never "latest stable". -->
     <PackageReference Include="HtmlSanitizer" Version="9.1.982" />
     <PackageReference Include="Markdig" Version="0.45.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.3" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
   </ItemGroup>
 
   <!-- Use ProjectReference for local development, PackageReference for packing -->

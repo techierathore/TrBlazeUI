@@ -4,13 +4,13 @@
 |---|---|
 | App | TrBlazeUI |
 | Upstream | TechieFlow |
-| Updated | 2026-12-07 |
+| Updated | 2026-12-16 |
 
 ## Summary
 
-9 entries: 0 blocking now, 3 filed and not blocking, 1 fixed upstream.
+10 entries: 0 blocking now, 4 filed and not blocking, 1 fixed upstream.
 
-Nothing is blocked. TF-007, TF-008 and TF-009 were found on 2026-12-07; TF-006 is still to be re-checked here.
+Nothing is blocked. TF-007, TF-008 and TF-009 were found on 2026-12-07, TF-010 on 2026-12-16; TF-006 is still to be re-checked here.
 
 ## Resolution status (TechieFlow team, 2026-10-18)
 
@@ -36,6 +36,17 @@ The fix ships in **TechieFlow v1.2.0**. It is already in this project's `.tfcore
 | TF-002 | Fixed upstream (2026-10-02). `tf-phase.sh start verify-phase` or `start metrics-report` no longer writes a new document baseline when the marker shows it is running inside `build-phase`, `fix-issues` or `triage-and-fix`. It keeps the outer command's baseline and prints "runs inside triage-and-fix — keeping its document baseline". Findings the triage creates now stay `FAIL` until the run ends. Side effect: a standalone verify started right after a fix also keeps the fix's baseline, which can only make the gate stricter. | On your next `*triage-and-fix`, the verify's step 0 prints "verify-phase runs inside triage-and-fix — keeping its document baseline" and no second "baseline written" line. `tf-doc-check.sh docs/TrBlazeUI-Checklist.md` prints the new rows' findings as `FAIL`, not `OLD`. |
 
 ## Entries
+
+### TF-010 — The screen check fails a pop-up whose buttons wait for OK
+
+- **Severity:** minor
+- **Blocks:** no — the rows are graded by their own tests.
+- **Repro:** `bash .tfcore/utils/tf-verify-screens.sh --base <url> --screen time-picker=/components/time-picker`
+- **Expected:** a change inside the open pop-up counts as an effect.
+- **Actual:** `tf-menus.mjs` reads the `TimePicker` pop-up as a command menu and looks only at the page outside it: `"Select time › AM" does nothing when clicked`, render EMPTY. AM changes the pop-up; the page changes on OK, by the owner's decision of 2026-12-16.
+- **Encountered in:** `*triage-and-fix TrBlazeUI`, 2026-12-16.
+- **Workaround:** none needed; `req-ui-107.spec.ts` proves the buttons.
+- **Suggested fix:** skip the click walk for a pop-up that is not `role="menu"`, or compare its own content too.
 
 ### TF-009 — Nothing stops an agent writing a release number into a library's files
 

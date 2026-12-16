@@ -4,17 +4,17 @@
      never hand-edited. Source: docs/metrics/*.jsonl (append-only) — schema at
      .tfcore/telemetry/SCHEMA.md. Figures from tf-metrics.sh --report --json / --phases / --estimates. -->
 
-**Snapshot as of 2026-12-08** (after the 8 Dec triage-and-fix run, AstroLyfe TR-033 to TR-035: REQ-UI-005, REQ-UI-002, REQ-FN-006) · project_type `library` · schema v1
+**Snapshot as of 2026-12-16** (after the second 16 Dec triage-and-fix run, the package upgrade for REQ-NFR-005) · project_type `library` · schema v1
 
-Sections 1 to 5 are refreshed to 2026-12-08; the per-phase tables from section 6 on are as of 2026-11-19. `tf-metrics.sh --phases .` prints the current ones.
+Sections 1 to 5 are refreshed to 2026-12-16; the per-phase tables from section 6 on are as of 2026-11-19. `tf-metrics.sh --phases .` prints the current ones.
 
 | Stream | Records |
 |---|---|
-| `runs.jsonl` | 158 live (11 voided, excluded) |
-| `gates.jsonl` | 396 (0 backfilled, 0 malformed) |
-| `sessions.jsonl` | 32 (1 duplicate collapsed) |
-| `commits.jsonl` | 132 (commit hook installed) |
-| `misses.jsonl` | 110 miss + 104 miss-fix (7 misses voided, 1 amendment applied, 0 orphans) |
+| `runs.jsonl` | 176 live (11 voided, excluded) |
+| `gates.jsonl` | 427 (0 backfilled, 0 malformed) |
+| `sessions.jsonl` | 34 (1 duplicate collapsed) |
+| `commits.jsonl` | 140 (commit hook installed) |
+| `misses.jsonl` | 115 miss + 110 miss-fix (7 misses voided, 1 amendment applied, 0 orphans) |
 | `estimates.jsonl` | 0 — no estimates yet |
 
 ---
@@ -23,7 +23,7 @@ Sections 1 to 5 are refreshed to 2026-12-08; the per-phase tables from section 6
 
 | Provenance | project_type | REQs scored | First-pass | Rate |
 |---|---|---|---|---|
-| **Live** | library | 106 | 36 | 34% |
+| **Live** | library | 109 | 36 | 33% |
 | Backfilled† | — | 0 | 0 | — |
 
 † No backfilled REQ records exist.
@@ -34,16 +34,16 @@ Sections 1 to 5 are refreshed to 2026-12-08; the per-phase tables from section 6
 
 ## 2. Gate catch distribution
 
-### Live · `library` — 141 failures
+### Live · `library` — 146 failures
 
 | Gate | Caught | Share |
 |---|---|---|
-| acceptance | 3 | 2% |
-| **escaped** — no gate caught it | 138 | 98% |
+| acceptance | 4 | 3% |
+| **escaped** — no gate caught it | 142 | 97% |
 
 **Late gates that have never run here:** perf (since 2026-08-10), assets (since 2026-08-31), mockup-parity (since 2026-08-31), test-users (since 2026-11-01) — 0 runs, 0 catches each. This library's checklist maps no row to a screen, so the screen gates have nothing to grade.
 
-**Most common failure classes** (miss stream, §5): unspecified-gap ×65, regression ×19, wrong-behaviour ×18.
+**Most common failure classes** (miss stream, §5): unspecified-gap ×68, regression ×21, wrong-behaviour ×18.
 
 ---
 
@@ -51,9 +51,9 @@ Sections 1 to 5 are refreshed to 2026-12-08; the per-phase tables from section 6
 
 | Provenance | project_type | REQs scored | Escaped failures | Rate |
 |---|---|---|---|---|
-| **Live** | library | 106 | 138 | 98% |
+| **Live** | library | 109 | 142 | 98% |
 
-The miss stream's own escape share (92%, §5) is computed from different records by a different definition and is reported there, not merged here.
+The miss stream's own escape share (91%, §5) is computed from different records by a different definition and is reported there, not merged here.
 
 ---
 
@@ -63,13 +63,13 @@ Commit-derived rows are exempt from the provenance split; the rest are live `lib
 
 | Metric | Value |
 |---|---|
-| Runs total | 158 |
-| Rework ratio (fix-mode ÷ build-phase runs) | 800% |
+| Runs total | 176 |
+| Rework ratio (fix-mode ÷ build-phase runs) | 870% |
 | Batch size — median REQs per `build-phase` run | 3.0 |
-| REQ throughput — median REQs/hour | 13.82 |
-| Sessions / total tokens | 32 / 13,291,105 |
-| Tokens per `Verified` REQ | 52,122.0 |
-| Commit cadence | 2.59 commits/active day over 51 days |
+| REQ throughput — median REQs/hour | 17.32 |
+| Sessions / total tokens | 34 / 13,485,319 |
+| Tokens per `Verified` REQ | 47,990.5 |
+| Commit cadence | 2.64 commits/active day over 53 days |
 
 Cost in USD is not reported here. Claude Code transcripts carry token counts but no per-message dollar cost (`cost_usd` is `null` on every Claude Code record); this framework runs on subscriptions where marginal per-token cost is not the real unit, and no rate-card estimate is printed. This run's tool printed no list price (0 priced runs), where the 4 Dec snapshot showed one; the figure is absent, not zero.
 
@@ -79,48 +79,48 @@ Cost in USD is not reported here. Claude Code transcripts carry token counts but
 
 | Metric | Value |
 |---|---|
-| Misses logged | 110 (10 open, 100 resolved, 0 wont-fix) |
+| Misses logged | 115 (10 open, 105 resolved, 0 wont-fix) |
 | Design-miss share (`unspecified-gap`) | 59% |
-| Escape share (found by a human / outside a gate) | 92% |
-| Found by | owner 98 · library-feedback 6 · gate 3 · production 3 |
+| Escape share (found by a human / outside a gate) | 91% |
+| Found by | owner 102 · library-feedback 6 · gate 4 · production 3 |
 
 **Miss classes**
 
 | Class | n | Share |
 |---|---|---|
-| unspecified-gap | 65 | 59% |
-| regression | 19 | 17% |
+| unspecified-gap | 68 | 59% |
+| regression | 21 | 18% |
 | wrong-behaviour | 18 | 16% |
-| partial-implementation | 5 | 5% |
+| partial-implementation | 5 | 4% |
 | missed-requirement | 1 | 1% |
 | scope-creep | 1 | 1% |
 | standards-violation | 1 | 1% |
 
-**Why it was missed** — 107 of 110 eligible misses assessed (0 predate the field; 0 escapes missing it)
+**Why it was missed** — 111 of 115 eligible misses assessed (0 predate the field; 0 escapes missing it)
 
 | Practice | n | Share |
 |---|---|---|
-| missing-checklist-item | 67 | 63% |
-| insufficient-verify-method | 37 | 35% |
+| missing-checklist-item | 70 | 63% |
+| insufficient-verify-method | 38 | 34% |
 | instruction-ignored | 3 | 3% |
 
-**Gap sort** — 97 of 99 eligible (11 misses predate the field and are outside the denominator)
+**Gap sort** — 101 of 104 eligible (11 misses predate the field and are outside the denominator)
 
 | Sort | n | Share |
 |---|---|---|
-| spec | 62 | 64% |
-| weak-check | 33 | 34% |
+| spec | 65 | 64% |
+| weak-check | 34 | 34% |
 | ignored | 2 | 2% |
 
 ### 5a. Attribution — `linked` records only
 
-**14 of 110 misses are attributed; 96 excluded** (`origin_confidence` not `linked`).
+**15 of 115 misses are attributed; 100 excluded** (`origin_confidence` not `linked`).
 
 | By | Counts |
 |---|---|
-| Origin phase | fix-issues=12, build-phase=2 |
-| Origin agent | flow-master=5, general-purpose=5, 6=2, none=1, trblazeui=1 |
-| Origin model | claude-opus-5=13, ?=1 |
+| Origin phase | fix-issues=12, build-phase=3 |
+| Origin agent | flow-master=6, general-purpose=5, 6=2, none=1, trblazeui=1 |
+| Origin model | claude-opus-5-5=13, claude-fable-5-1=1, ?=1 |
 
 Per-model and per-phase figures are observational, not causal: which model and phase get the hard work is not random, so this ranking is not a routing signal.
 
@@ -128,13 +128,13 @@ Per-model and per-phase figures are observational, not causal: which model and p
 
 | | Fix records | Tokens out per miss |
 |---|---|---|
-| **Measured** (`sole`) | 16 (0 unrecorded) | 86,653 |
-| Apportioned (`shared:n` — equal division, not a measurement) | 80 (0 unrecorded) | 70,380 |
+| **Measured** (`sole`) | 18 (0 unrecorded) | 77,616 |
+| Apportioned (`shared:n` — equal division, not a measurement) | 84 (0 unrecorded) | 67,462 |
 | Unattributable (`none`) | 8 | — |
 
 No measured dollars per miss (0 records carry money).
 
-**Discovery cost beside fix cost.** Discovery per miss: 6,350 tokens out, 4.2 min (n=10 measured; 18 not measured; 82 misses predate discovery recording on 2026-11-05). This month's misses:
+**Discovery cost beside fix cost.** Discovery per miss: 6,358 tokens out, 3.5 min (n=14 measured; 19 not measured; 82 misses predate discovery recording on 2026-11-05). This month's misses:
 
 | Miss | REQ | Discovery (measured) | Fix |
 |---|---|---|---|
@@ -150,8 +150,13 @@ No measured dollars per miss (0 records carry money).
 | MISS-TrBlazeUI-20261208-01 | REQ-UI-005 | 913 tokens out · 0 s | 16,244 tokens out (apportioned 1/4) |
 | MISS-TrBlazeUI-20261208-02 | REQ-UI-002 | 913 tokens out · 0 s | 16,244 tokens out (apportioned 1/4) |
 | MISS-TrBlazeUI-20261208-03 | REQ-FN-006 | 913 tokens out · 0 s | 16,244 tokens out (apportioned 1/4) |
+| MISS-TrBlazeUI-20261216-01 | REQ-UI-107 | 7,036 tokens out · 0 s | 9,109 tokens out (apportioned 1/4) |
+| MISS-TrBlazeUI-20261216-02 | REQ-UI-108 | 7,036 tokens out · 0 s | 9,109 tokens out (apportioned 1/4) |
+| MISS-TrBlazeUI-20261216-03 | REQ-UI-109 | 7,036 tokens out · 0 s | 9,109 tokens out (apportioned 1/4) |
+| MISS-TrBlazeUI-20261216-04 | REQ-UI-102 | 4,399 tokens out · 386 s | 9,109 tokens out (apportioned 1/4) |
+| MISS-TrBlazeUI-20261216-05 | REQ-NFR-005 | not measured | 6.9k tokens out (measured) |
 
-The 8 Dec discovery figures (913 tokens, 0 s each) are too low: the three issues were reproduced before they were marked with `tf-triage.sh look`, so the marks bracket only the logging, not the investigation. "Not measured" means the harness's store held no messages in that miss's discovery window; it is outside the divisor, never a zero. An apportioned fix figure is the run's window divided equally across the misses it closed: a labelled share, not a measurement.
+The 16 Dec figures for REQ-UI-107 to -109 (0 s) bracket only the logging too: the owner's evidence came with the request, and the marks were set after the code was read. The 8 Dec discovery figures (913 tokens, 0 s each) are too low: the three issues were reproduced before they were marked with `tf-triage.sh look`, so the marks bracket only the logging, not the investigation. "Not measured" means the harness's store held no messages in that miss's discovery window; it is outside the divisor, never a zero. An apportioned fix figure is the run's window divided equally across the misses it closed: a labelled share, not a measurement.
 
 ---
 

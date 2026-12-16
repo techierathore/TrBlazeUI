@@ -102,7 +102,7 @@ The demo app exposes the whole library through a sidebar navigation. Walk these 
 
 ### Consumer feedback of 19 Nov 2026 (`/components/date-picker`, `/verify-chatur-tr025`, `/verify-chatur-tr026`, `/verify-chatur-log-count`, `/verify-tflens-tr041`, `/verify-trstudio-tr016`, `/verify-mydiary-tr001`, `/verify-sevak-tr042`)
 - **Steps:** open a date picker, press Escape, open it again and click its button; at 390 px open File ▸ Recent projects ▸ and wait for the six names; open the "MatchTriggerWidth=false" tier picker; press "Add 2 lines" twice and "Stream 12 lines"; hover the "i" in the drift table's window header; toggle the badges; press "Write on the 25th"; open the Add task dialog. Resize any page from 1280 to 390 in one step.
-- **Expected:** the calendar closes both times and the focus stays on its button; the recent list keeps 8 px from both edges; the tier options stay on one line; the log's spoken count never differs from the lines shown; the tooltip opens; the badges change colour; the 25th gets a dot; the dialog opens with no error; the sidebar becomes the phone menu at once.
+- **Expected:** the calendar closes both times without taking a day and the focus stays on its button; the recent list keeps 8 px from both edges; the tier options stay on one line; the log's spoken count never differs from the lines shown; the tooltip opens; the badges change colour; the 25th gets a dot; the dialog opens with no error; the sidebar becomes the phone menu at once.
 - **Covers:** REQ-UI-069…REQ-UI-078
 
 ### Consumer feedback of 21 Nov 2026 (`/verify-astrolyfe`)
@@ -154,8 +154,19 @@ bash tests/package/codex-agent-deployment.sh
 - [ ] Open the Menubar demo, File ▸ Recent projects ▸ More — each list opens beside its row; Save is dim and cannot be chosen
 - [ ] Open the InputGroup demo, type in "Search with a button" and press Go — the line below shows what you typed
 - [ ] Open a date picker and press Escape — the calendar closes and the focus stays on its button
+- [ ] Change a time, a date and a range: Cancel, Escape and a click outside keep the old value; OK or Apply takes the new one
 
 ## Consumer integration notes
+
+### Added 2026-12-16 (Microsoft advisory — REQ-NFR-005 — new in the next release)
+
+- **⚠ Raise `Microsoft.AspNetCore.Components.*` to 10.0.16 in your app.** The TrBlazeUI packages now need it: 10.0.0 to 10.0.15 carry GHSA-rqwp-67g9-2w53. An older version named in the app's project file stops restore with NU1605.
+
+### Added 2026-12-16 (owner's decision — REQ-UI-107…REQ-UI-109 — new in the next release)
+
+- **⚠ `TimePicker` and `DatePicker` take a value only on OK.** `ValueChanged` is raised once, not on every arrow press or day click. Cancel, Escape and a click outside keep the old value.
+- **⚠ `DateRangePicker` Clear waits for Apply**, and it has a Cancel button.
+- A browser test that sets a date or time must now also press "OK".
 
 ### Added 2026-12-08 (AstroLyfe TR-033…TR-035 — REQ-UI-005, REQ-UI-002, REQ-FN-006 — new in the next release)
 

@@ -6,6 +6,15 @@ For the GitHub Release body. The owner names the version when cutting it; this f
 
 ## ⚠ Read before upgrading
 
+- **All five packages now need `Microsoft.AspNetCore.Components.Web` 10.0.16 or later** (before:
+  10.0.3). Versions 10.0.0 to 10.0.15 bring in `Microsoft.Extensions.Validation` with a high-severity
+  advisory, GHSA-rqwp-67g9-2w53. An app that names an older `Microsoft.AspNetCore.Components.*`
+  version in its own project file stops at restore with NU1605 (package downgrade): raise that
+  version to 10.0.16.
+- **`TimePicker` and `DatePicker` take a value only when OK is pressed.** Choosing a day no longer
+  closes the calendar. Cancel, Escape and a click outside keep the value that was there before. A
+  browser test that sets a date or time must now also press "OK".
+- **`DateRangePicker`'s Clear waits for Apply**, and it has a Cancel button.
 - An enabled `Command` or `Combobox` item no longer carries `aria-disabled="false"` or
   `data-disabled="false"`. A test or style that matched `"false"` must look for the attribute's absence.
 - A `Calendar` or `DatePicker` with `MinDate` or `MaxDate` now lists only those years (plus the year
@@ -19,6 +28,7 @@ For the GitHub Release body. The owner names the version when cutting it; this f
 
 ## Added
 
+- `PopoverContent.CloseAsync()`: close a popover from a button inside it.
 - `<Markdown Text="@reply" />`, a read-only view for markdown the app did not write.
 - `DataTable.ManualSorting`, with `OnSort`, for a page that sorts and pages its own rows.
 - `Combobox.AutoWidth` and `PopoverContent.MinTriggerWidth`: a list that grows to its longest item.

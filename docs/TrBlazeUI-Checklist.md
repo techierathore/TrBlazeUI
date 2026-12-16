@@ -25,7 +25,7 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 | ID | Requirement | Status | % | Remarks | Details |
 |----|-------------|--------|---|---------|---------|
 | REQ-UI-001 | Headless primitives (16) | Verified | 100% | 2026-11-05 verify: PASS — test `Rows the fix cycle touched REQ-UI-001 the Collapsible primit` |\| Open`, and the styled wrapper hard-codes `ForceMount="true"` (`Components/Collapsible/CollapsibleContent.razor:3`) to drive the `grid-rows-[0fr]→[1fr]` height animation; `overflow:hidden` clips the paint but never the layout. The primitive's own XML doc (`CollapsibleContent.razor.cs:23,29-33`) claims "conditional rendering via display:none" — that claim is false of the current markup on both layers. Kind: layout. Docs-only triage; no code changed → route to *fix-issues. [REQ-UI-019] | [view](#d-req-ui-001) |
-| REQ-UI-002 | Form components (~28) | Verified | 100% | 2026-12-08 verify: PASS — test `Rows the fix cycle touched REQ-UI-002 NativeSelect and the f` [REQ-UI-002] AstroLyfe TR-034 fixed: Switch thumb moves by margin, not translate (test ui-astrolyfe-tr033.spec.ts) | [view](#d-req-ui-002) |
+| REQ-UI-002 | Form components (~28) | Verified | 100% | 2026-12-16 verify: PASS — test `Rows the fix cycle touched REQ-UI-002 NativeSelect and the f` | [view](#d-req-ui-002) |
 | REQ-UI-003 | Layout & navigation components | Verified | 100% | 2026-11-05 verify: PASS — test `Rows the fix cycle touched REQ-UI-003 the shell composes and` | [view](#d-req-ui-003) |
 | REQ-UI-004 | Overlay & feedback components + reactive portal | Verified | 100% | 2026-11-05 verify: PASS — test `Standalone verifier scripts, one per row — part A REQ-UI-004` | [view](#d-req-ui-004) |
 | REQ-UI-005 | Data & content components (DataTable, Markdown/RichText editors) | Verified | 100% | 2026-12-08 verify: PASS — test `Rows the fix cycle touched REQ-UI-005 the DataTable demo sti` [REQ-UI-005] AstroLyfe TR-033 fixed: an empty DataTable keeps its header (test ui-astrolyfe-tr033.spec.ts) | [view](#d-req-ui-005) |
@@ -48,7 +48,7 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 | REQ-FN-003 | XML documentation on public members | Verified | 100% | 2026-11-05 verify: PASS — test `Functional requirements REQ-FN-003 public members carry XML ` | [view](#d-req-fn-003) |
 | REQ-FN-004 | GitHub Packages CI/CD (publish-github-packages.yml + build.yml) | Verified | 100% | 2026-11-05 verify: PASS — test `Functional requirements REQ-FN-004 a published release puts ` | [view](#d-req-fn-004) |
 | REQ-FN-005 | Shared versioning from the release tag + Directory.Build.props metadata | Verified | 100% | 2026-11-05 verify: PASS — test `Functional requirements REQ-FN-005 one shared version from t` | [view](#d-req-fn-005) |
-| REQ-FN-006 | AI component reference document | Verified | 100% | 2026-12-08 verify: PASS — test `Functional requirements REQ-FN-006 the AI reference imports ` [REQ-FN-006] AstroLyfe TR-035 fixed: pack stamps the package version into the shipped AI reference | [view](#d-req-fn-006) |
+| REQ-FN-006 | AI component reference document | Verified | 100% | 2026-12-16 verify: PASS — test `Functional requirements REQ-FN-006 the AI reference imports ` | [view](#d-req-fn-006) |
 | REQ-FN-007 | Claude Code skill (`/trblazeui`) | Verified | 100% | 2026-11-05 verify: PASS — test `Functional requirements REQ-FN-007 the Claude Code skill shi` | [view](#d-req-fn-007) |
 | REQ-FN-008 | OpenCode skill (`trblazeui`) | Verified | 100% | 2026-11-05 verify: PASS — test `Functional requirements REQ-FN-008 the OpenCode agent mirror` | [view](#d-req-fn-008) |
 | REQ-FN-009 | Clear NU1902 vulnerable-transitive-dependency build failure (AngleSharp via HtmlSanitizer) | Verified | 100% | 2026-11-05 verify: PASS — test `Functional requirements REQ-FN-009 the Release build carries` | [view](#d-req-fn-009) |
@@ -57,7 +57,7 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 | REQ-NFR-002 | Zero-config pre-built CSS | Verified | 100% | 2026-11-05 verify: PASS — test `Non-functional requirements REQ-NFR-002 the pre-built styles` | [view](#d-req-nfr-002) |
 | REQ-NFR-003 | RichTextEditor HTML sanitization | Verified | 100% | 2026-11-05 verify: PASS — test `Non-functional requirements REQ-NFR-003 rich-text HTML is sa` | [view](#d-req-nfr-003) |
 | REQ-NFR-004 | Render-mode parity (Server/WASM/Auto) | Verified | 100% | 2026-11-05 verify: PASS — test `Non-functional requirements REQ-NFR-004 Server, WASM and Aut` | [view](#d-req-nfr-004) |
-| REQ-NFR-005 | Clean Release build (0 warnings / 0 errors, warnings-as-errors) | Verified | 100% | 2026-11-05 verify: PASS — test `Non-functional requirements REQ-NFR-005 the Release build is` | [view](#d-req-nfr-005) |
+| REQ-NFR-005 | Clean Release build (0 warnings / 0 errors, warnings-as-errors) | Verified | 100% | 2026-12-16 verify: PASS — test `Non-functional requirements REQ-NFR-005 the Release build is` | [view](#d-req-nfr-005) |
 | REQ-UI-020 | TfLens post-2.1.0 consumer-feedback fixes (TR-028…TR-035) | Verified | 100% | 2026-11-05 verify: PASS — test `REQ-UI-020 — TfLens post-2.1.0 consumer-feedback fixes (TR-0` | [d](#d-req-ui-020) |
 | REQ-UI-021 | Chatur consumer-feedback fixes (TR-001…TR-004): ScrollArea StickToEnd, TreeView, DiffView, ToggleGroup | Verified | 100% | 2026-11-05 verify: PASS — test `REQ-UI-021 — Chatur consumer-feedback fixes (TR-001…TR-004) ` | [d](#d-req-ui-021) |
 | REQ-UI-022 | Editable code area and an open-file tab strip (CodeEditor, EditorTabs) | Verified | 100% | 2026-11-05 verify: PASS — test `Chatur batch 2 — consumer-feedback fixes REQ-UI-022 CodeEdit` | [d](#d-req-ui-022) |
@@ -108,7 +108,7 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 | REQ-UI-066 | CodeBlock's copy button takes CopyLabel, CopyButtonAttributes and reports OnCopied (Sevak TR-047) | Verified | 100% | 2026-11-12 verify: PASS — test `Sevak TR-047 — CodeBlock copy button takes a label, attribut` | [d](#d-req-ui-066) |
 | REQ-FN-013 | The published Auto demo host answers 404 for _framework/blazor.web.js, so its pages are never interactive | Verified | 100% | 2026-11-05 verify: PASS — test `Demo hosts REQ-FN-013 the host serves blazor.web.js and a me` | [d](#d-req-fn-013) |
 | REQ-UI-068 | A component torn down after its page released its JavaScript objects keeps the session (Sevak TR-049) | Verified | 100% | 2026-11-13 verify: PASS — test `Sevak TR-049 — a teardown after the page released its JavaSc` | [d](#d-req-ui-068) |
-| REQ-UI-069 | DatePicker closes on Escape and on a second click (Sevak TR-050) | Verified | 100% | 2026-11-19 verify: PASS — test `Sevak TR-050 — DatePicker closes on Escape and on a second c` | [d](#d-req-ui-069) |
+| REQ-UI-069 | DatePicker closes on Escape and on a second click (Sevak TR-050) | Verified | 100% | 2026-12-16 verify: PASS — test `Sevak TR-050 — DatePicker closes on Escape and on a second c` | [d](#d-req-ui-069) |
 | REQ-UI-070 | A Badge draws its new Class when the value changes (TrStudio TR-016) | Verified | 100% | 2026-11-19 verify: PASS — test `TrStudio TR-016 — a Badge draws its new Class when the value` | [d](#d-req-ui-070) |
 | REQ-UI-071 | A DataTable column header can explain itself: HeaderTitle and HeaderTemplate (TfLens TR-041) | Verified | 100% | 2026-11-19 verify: PASS — test `TfLens TR-041 — a DataTable column header can explain itself` | [d](#d-req-ui-071) |
 | REQ-UI-072 | The shipped stylesheet carries the place-* utilities (Chatur TR-027) | Verified | 100% | 2026-11-19 verify: PASS — test `Chatur TR-027 — the shipped stylesheet carries the place-* u` | [d](#d-req-ui-072) |
@@ -128,11 +128,14 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 | REQ-UI-094 | SelectSeparator exists and the AlertDialog example shows Button children (Chatur TR-028) | Verified | 100% | 2026-11-28 verify: PASS — test `Chatur TR-028 — SelectSeparator compiles and the AlertDialog` | [d](#d-req-ui-094) |
 | REQ-UI-095 | A Select with MatchTriggerWidth false opens and picks without error (Sevak Senders) | Verified | 100% | 2026-11-28 verify: PASS — test `Sevak Senders — a Select with MatchTriggerWidth="false" REQ-` | [d](#d-req-ui-095) |
 | REQ-UI-101 | A caller that pages its own rows can sort the whole list (consumer entry TR-032) | Verified | 100% | 2026-12-07 verify: PASS — test `REQ-UI-101 the page that cuts its own rows sorts the whole l` | [d](#d-req-ui-101) |
-| REQ-UI-102 | The calendar year list follows MinDate and MaxDate (consumer entry TR-029) | Verified | 100% | 2026-12-07 verify: PASS — test `REQ-UI-102 the year list runs from MinDate to MaxDate and a ` | [d](#d-req-ui-102) |
+| REQ-UI-102 | The calendar year list follows MinDate and MaxDate (consumer entry TR-029) | Verified | 100% | 2026-12-16 verify: PASS — test `REQ-UI-102 the year list runs from MinDate to MaxDate and a ` | [d](#d-req-ui-102) |
 | REQ-UI-103 | Only a disabled Command or Combobox item carries a disabled attribute (consumer entry TR-030) | Verified | 100% | 2026-12-07 verify: PASS — test `REQ-UI-103 only a disabled list item carries a disabled attr` | [d](#d-req-ui-103) |
 | REQ-UI-104 | A Combobox list can grow to its longest item (consumer entry TR-031) | Verified | 100% | 2026-12-07 verify: PASS — test `REQ-UI-104 a Combobox with AutoWidth grows to its longest it` | [d](#d-req-ui-104) |
 | REQ-UI-105 | Floating lists open under their box on a page zoomed with CSS zoom (consumer entry TR-023) | Verified | 100% | 2026-12-07 verify: PASS — test `REQ-UI-105 a Select opens under its box at CSS zoom 1` | [d](#d-req-ui-105) |
 | REQ-UI-106 | A read-only Markdown view (Chatur markdown entry, decision 1 option A) | Verified | 100% | 2026-12-07 verify: PASS — test `REQ-UI-106 a reply is shown formatted inside Prose` | [d](#d-req-ui-106) |
+| REQ-UI-107 | TimePicker takes the time only on OK; Cancel, Escape and a click outside keep the old one | Verified | 100% | 2026-12-16 verify: PASS — test `REQ-UI-107 desktop light: the time reaches the form on OK on` | [d](#d-req-ui-107) |
+| REQ-UI-108 | DatePicker takes the day only on OK; choosing a day keeps the calendar open | Verified | 100% | 2026-12-16 verify: PASS — test `REQ-UI-108 desktop light: the day reaches the form on OK onl` | [d](#d-req-ui-108) |
+| REQ-UI-109 | DateRangePicker has Cancel beside Apply, and Clear waits for Apply | Verified | 100% | 2026-12-16 verify: PASS — test `REQ-UI-109 desktop light: the range reaches the form on Appl` | [d](#d-req-ui-109) |
 
 **Status values:** `Not Started` · `In Progress` · `Implemented` · `Verified` · `Done (pre-existing)` (migrated as already complete — do NOT rebuild) · `Needs re-verify` · `PARTIAL` · `FAIL` · `Blocked` · `N/A`.
 
@@ -587,6 +590,9 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 - <a id="d-req-ui-069"></a> **REQ-UI-069** (BRD-pending) DatePicker closes on Escape and on a second click (Sevak TR-050)
   - *Acceptance:* When the calendar is open on /components/date-picker, then Escape or a second click on its button closes it, and focus returns to the button
 
+- <a id="d-req-ui-108"></a> **REQ-UI-108** (BRD-8) DatePicker takes the day only on OK; choosing a day keeps the calendar open
+  - *Acceptance:* When a person chooses a day on /components/date-picker, then the form changes only after OK
+
 
 ## Badge
 
@@ -667,3 +673,15 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 
 - <a id="d-req-ui-106"></a> **REQ-UI-106** (BRD-26) A read-only Markdown view (Chatur markdown entry, decision 1 option A)
   - *Acceptance:* When a reply is shown on /verify-markdown, then its markdown is formatted, its HTML is plain text, and its unsafe link has no address
+
+
+## TimePicker
+
+- <a id="d-req-ui-107"></a> **REQ-UI-107** (BRD-8) TimePicker takes the time only on OK; Cancel, Escape and a click outside keep the old one
+  - *Acceptance:* When a person changes the time on /components/time-picker, then the form changes only after OK
+
+
+## DateRangePicker
+
+- <a id="d-req-ui-109"></a> **REQ-UI-109** (BRD-8) DateRangePicker has Cancel beside Apply, and Clear waits for Apply
+  - *Acceptance:* When a person presses Clear or Cancel on /components/date-range-picker, then the form keeps its range until Apply

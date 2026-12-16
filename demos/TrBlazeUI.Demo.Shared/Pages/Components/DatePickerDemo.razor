@@ -19,7 +19,8 @@
         <div class="space-y-2">
             <h2 class="text-2xl font-semibold">Basic Example</h2>
             <p class="text-sm text-muted-foreground">
-                Click the button to open the calendar popover and select a date.
+                Click the button to open the calendar, choose a day and press OK. Cancel, the Escape key and
+                a click outside keep the date that was there before.
             </p>
         </div>
         <DatePicker @bind-Value="objBasicDate" />
@@ -144,7 +145,8 @@
                     Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">DateTime?</code>
                 </p>
                 <p class="text-sm text-muted-foreground">
-                    The selected date. Use @@bind-Value for two-way binding.
+                    The selected date. Use @@bind-Value for two-way binding. It changes only when OK is
+                    pressed; choosing a day does not close the calendar.
                 </p>
             </div>
             <Separator />

@@ -32,7 +32,7 @@ TrBlazeUI is a **Blazor UI component library** (not an application) — a rename
 | Markdown | Markdig | 0.44.0 | Powers MarkdownEditor |
 | HTML sanitization | HtmlSanitizer | 9.0.892 | Security layer for RichTextEditor output |
 | Versioning | (none - MSBuild property) | - | Shared version for all 5 packages, taken from the release tag and passed as `-p:Version=`; `Directory.Build.props` holds the local base (BRD-43) |
-| Blazor packages | Microsoft.AspNetCore.Components.* | 10.0.2 | `.Web`, `.WebAssembly`, `.WebAssembly.DevServer`, `.WebAssembly.Server` |
+| Blazor packages | Microsoft.AspNetCore.Components.* | 10.0.16 | `.Web`, `.WebAssembly`, `.WebAssembly.DevServer`, `.WebAssembly.Server` |
 | Distribution | nuget.org (public releases) + GitHub Packages (CI builds) | — | nuget.org live at 2.0.6; `nuget.pkg.github.com/techierathore` carries the `-ci.*` builds |
 | AI tooling | TrBlazeUI agent skills | — | `/trblazeui` Claude Code + OpenCode skills in `docs/skills/` |
 

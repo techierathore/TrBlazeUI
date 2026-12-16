@@ -1626,9 +1626,15 @@ grid on the parent's next render (up to 2.2.5 the calendar skipped those renders
 <DatePicker @bind-Value="birthDate" MinDate="@(new DateTime(1900, 1, 1))" MaxDate="@DateTime.Today" />
 ```
 
+**⚠ The day is taken on OK (new in the next release).** The pop-up has Cancel and OK. Choosing a day
+marks it and keeps the calendar open; `Value` changes, and `ValueChanged` is raised, only when OK is
+pressed, which also closes. Cancel, Escape, a click outside and a second click on the button close it
+and keep the value that was there before, also when that was null. Opening it again starts from
+`Value`. A browser test that clicked a day must now also click "OK".
+
 **Closing it (after 2.2.5, Sevak TR-050).** Escape closes the calendar whether the focus is on the
 button or inside the calendar, and the focus goes back to the button; a second click on the button
-closes it; picking a day or clicking outside closes it, as before. Every `Popover` whose trigger
+closes it; clicking outside closes it, as before. Every `Popover` whose trigger
 uses `AsChild` now closes on a second click of its trigger, and Escape pressed on any popover's
 trigger closes it unless its `PopoverContent` sets `CloseOnEscape="false"`.
 
@@ -1638,14 +1644,29 @@ visible trigger button. `TimePicker` follows the same rule.
 ### DateRangePicker
 
 ```razor
-<DateRangePicker @bind-StartDate="startDate" @bind-EndDate="endDate" />
+@* DateRange? range; range.Start, range.End, range.Days *@
+<DateRangePicker @bind-Value="range" />
 ```
+
+The range is taken on **Apply**. New in the next release: a Cancel button, and Clear empties only the
+pop-up until Apply is pressed (before, Clear reached `Value` at once). Cancel, Escape and a click
+outside keep the range that was there before, and opening it again starts from `Value`.
 
 ### TimePicker
 
 ```razor
 <TimePicker @bind-Value="selectedTime" />
+
+@* 24-hour, quarter hours, between 9:00 and 17:00 *@
+<TimePicker @bind-Value="start" Format="TimeFormat.Hour24" MinuteStep="15"
+            MinTime="@(new TimeSpan(9, 0, 0))" MaxTime="@(new TimeSpan(17, 0, 0))" />
 ```
+
+**⚠ The time is taken on OK (new in the next release).** The arrows, AM/PM, Now and Clear change only
+what the pop-up shows; `Value` changes, and `ValueChanged` is raised, only when OK is pressed, which
+also closes. Cancel, Escape and a click outside close it and keep the value that was there before.
+With no value the pop-up shows `--:--`, and OK then leaves `Value` null. Before, every arrow press
+raised `ValueChanged`. A browser test that set the time must now also click "OK".
 
 ### Slider
 
@@ -4298,7 +4319,7 @@ source* — see the next heading — and only rarely *wait for it to be built*.
 
 | Version | Released | Component namespaces | What it added |
 |---|---|---|---|
-| **Next release** (not yet cut) | — | 87 | an empty `DataTable` keeps its header and draws `EmptyTemplate` as its only body row (AstroLyfe TR-033); a checked `Switch` thumb stays in its track on a page that also runs Tailwind v3 (AstroLyfe TR-034); this reference, as packed, names the package's own version wherever it said "next release" (AstroLyfe TR-035) |
+| **Next release** (not yet cut) | — | 87 | the packages need `Microsoft.AspNetCore.Components.Web` 10.0.16 or later (GHSA-rqwp-67g9-2w53); an app that names an older `Microsoft.AspNetCore.Components.*` version stops at restore with NU1605 until it is raised; `TimePicker` and `DatePicker` take the value only on OK, with a Cancel button, and `DateRangePicker` gets Cancel and a Clear that waits for Apply (**behaviour change**); `PopoverContent.CloseAsync()` closes a popover from a button inside it and gives the focus back to its trigger; an empty `DataTable` keeps its header and draws `EmptyTemplate` as its only body row (AstroLyfe TR-033); a checked `Switch` thumb stays in its track on a page that also runs Tailwind v3 (AstroLyfe TR-034); this reference, as packed, names the package's own version wherever it said "next release" (AstroLyfe TR-035) |
 | **2.2.9** | 2026-12-07 | 87 | `Markdown`, a read-only markdown view (Chatur TR-029); `DataTable.ManualSorting`; `Combobox.AutoWidth`; `PopoverContent.MinTriggerWidth`; the `Calendar`/`DatePicker` year list follows `MinDate`/`MaxDate`; floating lists open under their box on a page zoomed with CSS `zoom`; a `Command`/`Combobox` item writes `data-disabled`/`aria-disabled` only when it is disabled |
 | **2.2.8** | 2026-11-28 | 87 | `SelectSeparator` (Chatur TR-028); the Lucide, Heroicons and Feather icon tables are embedded data read once and the icons strip colours without `Regex` (each icon assembly is half the size; this was not the cause of Chatur TR-030, see §1 "A Mac Catalyst or iOS app"); `cn()` lets a whole-box `p-*`, `m-*`, `gap-*` or `border-*` replace the per-side classes before it, so `<CardContent Class="p-6">` and `<CardFooter Class="p-6">` get their top padding (TechieBlog TR-078) |
 | **2.2.7** | 2026-11-21 | 87 | a `SelectItem` with only `Text` draws it (consumer entry TR-016); `Combobox.Id` lands on the button, so `<Label For>` reaches it (consumer entry TR-021); a primitive `PopoverTrigger` with an `id` tells its context (`PopoverContext.CustomTriggerId`), so click-outside still recognises it |

@@ -5,7 +5,7 @@
 @using TrBlazeUI.Icons.Lucide.Components
 @using TrBlazeUI.Primitives.Services
 
-<Popover @bind-Open="objIsOpen" @attributes="AdditionalAttributes">
+<Popover Open="@objIsOpen" OpenChanged="@HandleOpenChanged" @attributes="AdditionalAttributes">
     <PopoverTrigger AsChild="true">
         <Button Variant="ButtonVariant.Outline"
                 Class="@ButtonCssClass"
@@ -21,8 +21,8 @@
             }
         </Button>
     </PopoverTrigger>
-    <PopoverContent Class="w-auto p-0" Align="@PopoverAlign.Start">
-        <div class="flex flex-col">
+    <PopoverContent @ref="objContent" Class="w-auto p-0" Align="@PopoverAlign.Start" OnContentReady="@FocusPanelAsync">
+        <div @ref="objPanel" tabindex="-1" class="flex flex-col outline-none">
             @if (ShowPresets)
             {
                 <div class="flex border-b">
@@ -134,7 +134,8 @@
                 </div>
             }
 
-            <div class="flex items-center justify-between p-3 border-t">
+            @* In a narrow window the buttons start at the left edge, so they stay in reach when the months are wider than the window. *@
+            <div class="flex flex-col items-start gap-2 p-3 border-t sm:flex-row sm:items-center sm:justify-between">
                 <div class="text-sm text-muted-foreground">
                     @if (objSelectionStart.HasValue && !objSelectionEnd.HasValue)
                     {
@@ -147,18 +148,9 @@
                     }
                 </div>
                 <div class="flex gap-2">
-                    <button type="button"
-                            class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-8 px-3"
-                            disabled="@(Value == null && !objSelectionStart.HasValue)"
-                            @onclick="ClearAsync">
-                        Clear
-                    </button>
-                    <button type="button"
-                            class="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-8 px-3"
-                            disabled="@(!CanApply)"
-                            @onclick="ApplyAsync">
-                        Apply
-                    </button>
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Small" Disabled="@(!objSelectionStart.HasValue)" OnClick="@Clear">Clear</Button>
+                    <Button Variant="ButtonVariant.Outline" Size="ButtonSize.Small" OnClick="@CloseAsync">Cancel</Button>
+                    <Button Size="ButtonSize.Small" Disabled="@(!CanApply)" OnClick="@ApplyAsync">Apply</Button>
                 </div>
             </div>
         </div>

@@ -1,16 +1,16 @@
 ---
 project: TrBlazeUI
-last_updated: 2026-12-08
-current_phase: Phase 1 of 1 (The library as built to 2026-12-07) · Release — handoff done, 109 of 109 verified
+last_updated: 2026-12-16
+current_phase: Phase 1 of 1 (The library as built to 2026-12-07) · Release — handoff done, 112 of 112 verified
 last_verified_build: PASS
-last_verified_date: 2026-12-08
+last_verified_date: 2026-12-16
 ---
 
 # TrBlazeUI — Status
 
 ## Where I am
 
-Phase 1 of 1: 109 rows Verified. AstroLyfe TR-033 to TR-035 fixed on 2026-12-08 and re-verified (REQ-UI-005, REQ-UI-002, REQ-FN-006): an empty DataTable keeps its header, the Switch thumb moves by margin, pack stamps the version into the shipped reference. Next release prepared, not cut; the owner names its number. Build 0 warnings.
+Phase 1 of 1: 112 of 112 rows Verified. The Microsoft.AspNetCore.Components packages are at 10.0.16, so an ordinary Release build passes with 0 warnings and the security check on (REQ-NFR-005). The time, date and range pickers take a value only on OK or Apply (REQ-UI-107 to REQ-UI-109). Next release prepared, not cut; the owner names its number.
 
 ## Next command to run
 
@@ -38,15 +38,12 @@ Why: every row in this phase's scope is terminal and the shipped documents were 
 
 ## Known blockers
 
-- Tailwind v3 Play beside the v4 stylesheet can still double other `translate-*` moves.
-- Mac suite, unchanged: REQ-FN-004 (no Python `yaml`), REQ-FN-010 (script first), REQ-NFR-001 (no axe scanner).
-- Also failing on the code before this run: REQ-UI-010 dark Destructive 2.77:1 (re-measured 2026-12-08; CHANGELOG now says so), REQ-UI-020 TR-031 header (`flow-end`).
+- Consuming apps: one that names an older `Microsoft.AspNetCore.Components.*` version stops at restore (NU1605) until it is raised to 10.0.16. In the release notes.
+- Mac suite, unchanged: REQ-FN-004 (no Python `yaml`), REQ-FN-010 (script first), REQ-NFR-001 (no axe scanner), REQ-UI-010 (dark Destructive 2.77:1), REQ-UI-020 (TR-031 header).
+- Full suite of 2026-12-16, before the package upgrade and not re-run after it: REQ-UI-021 (`Virtualize` on dispose), REQ-UI-063 (test presses before the menu is ready), REQ-UI-092 (needs a Release `bin`).
+- DateRangePicker: on a phone the months are wider than the window; its buttons are in reach.
 - Submenu placement still mixes units under CSS `zoom`.
-- Chatur TR-030: not a library fault; Chatur's own Mac run is still to do.
-- `tests/mac-aot/run.sh`: 51 demo pages and its `all` scenario were not run.
-- Replies go only in this repository's `docs/` copies (owner's rule of 2026-11-19).
-- TrStudio TR-016 needs the rendered class from TrStudio's Mac web view.
-- CHANGELOG 2.2.3 to 2.2.5 not split by release; 2.1.10 and 2.2.0 have no section. 2.2.7, 2.2.8 and 2.2.9 have their own sections and reference rows (2026-12-08).
+- `tests/mac-aot/run.sh`: 51 demo pages not run.
 
 ## Verification log
 
@@ -54,28 +51,29 @@ Last five passes; older passes live in `docs/metrics/gates.jsonl`.
 
 | Date | Phase | Result | Status table |
 |---|---|---|---|
-| 2026-11-28 | triage-and-fix + handoff | 103/103 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
-| 2026-12-07 | triage-and-fix + handoff | 108/108 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
 | 2026-12-07 | triage-and-fix + handoff | 109/109 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
 | 2026-12-07 | status | 109/109 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
 | 2026-12-08 | triage-and-fix + handoff | 109/109 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
+| 2026-12-16 | triage-and-fix + handoff | 111/112 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
+| 2026-12-16 | triage-and-fix + handoff | 112/112 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
 
 ## Library feedback summary
 
-- TechieFlow: 3 open (TF-007, TF-008, TF-009) · 1 fixed upstream, not yet re-checked (TF-006) · 5 closed — docs/TrBlazeUI-TechieFlow-Feedback.md
+- TechieFlow: 4 open · 1 fixed upstream, not yet re-checked (TF-006) · 5 closed — docs/TrBlazeUI-TechieFlow-Feedback.md
 
 ## Standards compliance
 
-- Last check 2026-12-08: build 0 warnings; test-settings scan passes on 84 test files after `req-ui-010.spec.ts` stopped reading the environment.
+- Last check 2026-12-16: 0 code warnings; the test-settings scan passes on 85 test files.
 
 ## Deferred / future
 
 - Owner's call, not built: Chip, read-only InputOTP, Calendar day counts (MyDiary GLM-5.3).
+- A DateRangePicker that fits a phone; its quick choices also ignore MinDays and MaxDays.
+- Tailwind v3 Play can still double other `translate-*` moves.
+- TrStudio TR-016 needs the rendered class from TrStudio's Mac web view.
 - Register `ContextMenuSub` in its list as Menubar now does (TR-023 cause).
 - Submenu pull-back margin as a parameter.
-- Dark Destructive Button text 2.77:1.
 - No test forces the portal-timeout inline fallback.
-- Framework `Virtualize` throws on dispose; not fixable here.
 - `tools/splat-audit`: report `ApexChart.Dispose` upstream.
 - Delete the stray `c2.0.5` tag (owner).
 - Test with real assistive technology.

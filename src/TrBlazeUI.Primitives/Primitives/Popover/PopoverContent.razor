@@ -240,6 +240,25 @@
         }
     }
 
+    /// <summary>
+    /// Closes the popover and gives the focus back to its trigger, as Escape does.
+    /// </summary>
+    /// <remarks>
+    /// For a button inside the content that closes it, such as OK or Cancel: the button that has the
+    /// focus is about to leave the page. Does nothing when the popover is already closed.
+    /// </remarks>
+    /// <returns>A task that completes when the focus is back on the trigger.</returns>
+    public async Task CloseAsync()
+    {
+        if (!Context.IsOpen)
+        {
+            return;
+        }
+
+        Context.Close();
+        await FocusTriggerAsync();
+    }
+
     private async Task HandleKeyDown(KeyboardEventArgs args)
     {
         if (args.Key == "Escape")
@@ -254,8 +273,7 @@
             // had it is about to leave the page (Sevak TR-050).
             if (CloseOnEscape)
             {
-                Context.Close();
-                await FocusTriggerAsync();
+                await CloseAsync();
             }
         }
     }
@@ -278,6 +296,10 @@
         catch (JSDisconnectedException)
         {
             // The circuit has gone.
+        }
+        catch (TaskCanceledException)
+        {
+            // The page went away before it answered.
         }
         catch (InvalidOperationException)
         {
