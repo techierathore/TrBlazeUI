@@ -106,9 +106,10 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <div class="layout">
   <nav class="side">
     <h1>TrBlazeUI — Developer Guide (as-built screen map)</h1>
-    <div class="sub">Last rendered: 2026-12-16</div>
+    <div class="sub">Last rendered: 2026-12-31</div>
     <div class="group">Contents</div>
     <ol>
+        <li class="h3"><a href="#consumer-checks-new-in-the-next-release">Consumer checks — new in the next release</a></li>
         <li><a href="#table-of-contents">Table of Contents</a></li>
         <li><a href="#roles-navigation">1. Roles &amp;amp; navigation</a></li>
         <li><a href="#app-shell-shared-services">2. App shell &amp;amp; shared services</a></li>
@@ -122,9 +123,11 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
         <li class="h3"><a href="#astrolyfe-feedback-of-8-dec-2026-req-ui-005-req-ui-002-req-fn-006">AstroLyfe feedback of 8 Dec 2026 (REQ-UI-005, REQ-UI-002, REQ-FN-006)</a></li>
         <li class="h3"><a href="#pickers-take-a-value-on-ok-req-ui-107-req-ui-109-runtime-verified-2026-12-16">Pickers take a value on OK (REQ-UI-107…REQ-UI-109 — runtime-verified 2026-12-16)</a></li>
         <li class="h3"><a href="#markdown-view-req-ui-106">Markdown view (REQ-UI-106)</a></li>
+        <li class="h3"><a href="#consumer-cases-new-in-the-next-release">Consumer cases — new in the next release</a></li>
         <li><a href="#library-lineage-how-a-styled-component-resolves">4. Library lineage — how a styled component resolves</a></li>
         <li><a href="#known-issues">5. Known issues</a></li>
         <li><a href="#runtime-screenshots">6. Runtime screenshots</a></li>
+        <li class="h3"><a href="#kal-and-chatur-31-december-2026">Kal and Chatur, 31 December 2026</a></li>
         <li class="h3"><a href="#the-2-1-0-surface-captured-2026-08-11-at-handoff-1366-900">6.1 The 2.1.0 surface (captured 2026-08-11 at handoff, 1366×900)</a></li>
         <li class="h3"><a href="#the-2-0-6-changes-captured-2026-09-13-at-1366-900-and-390-844">6.3 The 2.0.6 changes (captured 2026-09-13 at 1366×900 and 390×844)</a></li>
         <li class="h3"><a href="#earlier-sampled-key-screens-2026-06-30-datatable-png-recaptured-2026-07-21">6.2 Earlier sampled key screens (2026-06-30; datatable.png recaptured 2026-07-21)</a></li>
@@ -132,11 +135,12 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
   </nav>
   <main>
     <h1>TrBlazeUI — Developer Guide (as-built screen map)</h1>
-    <div class="subtitle">Rendered 2026-12-16 &middot; source <code>TrBlazeUI-DevGuide.md</code></div>
+    <div class="subtitle">Rendered 2026-12-31 &middot; source <code>TrBlazeUI-DevGuide.md</code></div>
 
     <div class="toc-inline">
       <div>Contents</div>
       <ol>
+        <li class="h3"><a href="#consumer-checks-new-in-the-next-release">Consumer checks — new in the next release</a></li>
         <li><a href="#table-of-contents">Table of Contents</a></li>
         <li><a href="#roles-navigation">1. Roles &amp;amp; navigation</a></li>
         <li><a href="#app-shell-shared-services">2. App shell &amp;amp; shared services</a></li>
@@ -150,21 +154,43 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
         <li class="h3"><a href="#astrolyfe-feedback-of-8-dec-2026-req-ui-005-req-ui-002-req-fn-006">AstroLyfe feedback of 8 Dec 2026 (REQ-UI-005, REQ-UI-002, REQ-FN-006)</a></li>
         <li class="h3"><a href="#pickers-take-a-value-on-ok-req-ui-107-req-ui-109-runtime-verified-2026-12-16">Pickers take a value on OK (REQ-UI-107…REQ-UI-109 — runtime-verified 2026-12-16)</a></li>
         <li class="h3"><a href="#markdown-view-req-ui-106">Markdown view (REQ-UI-106)</a></li>
+        <li class="h3"><a href="#consumer-cases-new-in-the-next-release">Consumer cases — new in the next release</a></li>
         <li><a href="#library-lineage-how-a-styled-component-resolves">4. Library lineage — how a styled component resolves</a></li>
         <li><a href="#known-issues">5. Known issues</a></li>
         <li><a href="#runtime-screenshots">6. Runtime screenshots</a></li>
+        <li class="h3"><a href="#kal-and-chatur-31-december-2026">Kal and Chatur, 31 December 2026</a></li>
         <li class="h3"><a href="#the-2-1-0-surface-captured-2026-08-11-at-handoff-1366-900">6.1 The 2.1.0 surface (captured 2026-08-11 at handoff, 1366×900)</a></li>
         <li class="h3"><a href="#the-2-0-6-changes-captured-2026-09-13-at-1366-900-and-390-844">6.3 The 2.0.6 changes (captured 2026-09-13 at 1366×900 and 390×844)</a></li>
         <li class="h3"><a href="#earlier-sampled-key-screens-2026-06-30-datatable-png-recaptured-2026-07-21">6.2 Earlier sampled key screens (2026-06-30; datatable.png recaptured 2026-07-21)</a></li>
       </ol>
     </div>
+<p><strong>Popup placement:</strong> <code>FloatingPortal.razor</code> passes exact or minimum width to <code>positioning.js</code> and the fallback in <code>element-utils.js</code>. Inspect <code>data-placement-engine</code> and the local <code>js/primitives/floating-ui/</code> requests. Use <code>/verify-chatur-tr026</code> for Select widths, <code>/verify-dec07</code> for zoom and <code>/components/dropdown-menu</code> for focus through Send to. <code>tests/verify/package-placement.spec.ts</code> exercises assets installed by NuGet, without demo scripts.</p>
+<p><strong>Accessibility:</strong> Check <code>/primitives/radio-group</code> with Tab in both directions after selection. Inspect the accessible names on <code>/primitives/select</code>, <code>/primitives/table</code> and <code>/primitives/tooltip</code>. The primitive route scan saves controls, order, misses and axe targets separately from package checks.</p>
+<p>To refresh the packaged modules from the lock file, run <code>npm ci --ignore-scripts</code> and <code>npm run vendor</code> in <code>tools/floating-ui</code>. Keep the generated MIT notices with the four local modules. No Node installation is required in a consumer.</p>
 <table>
 <thead><tr><th></th><th></th></tr></thead>
 <tbody>
 <tr><td>Phase</td><td>1 of 1</td></tr>
 </tbody>
 </table>
-<p><strong>Last updated:</strong> 2026-10-15 (triage-and-fix + handoff — Lekhak TR-007, InputGroup)
+<p><strong>Last updated:</strong> 2026-12-31 (Kal and Chatur)</p>
+<h3 id="consumer-checks-new-in-the-next-release"><a id="consumer-checks--new-in-the-next-release"></a>Consumer checks — new in the next release<a class="anchor-link" href="#consumer-checks-new-in-the-next-release">#</a></h3>
+<p>Start in <code>src/TrBlazeUI.Components/Components/</code> unless noted. The requirement numbers below identify the browser tests under <code>tests/verify/</code>.</p>
+<p>Demo routes: <code>/verify-kal-input</code> for links, focus, binding and date ranges; <code>/components/input-otp</code> for code entry; <code>/phone-shell</code> for navigation, dialogs and notifications; <code>/components/rich-text-editor</code> for HTML; <code>/verify-editor-case</code> for debugger markers. In the editor, compare <code>GoToLineAsync</code> with <code>SelectLineAsync</code> on line 300. Both reveal the line but only the latter selects its text.</p>
+<table>
+<thead><tr><th>What to trace</th><th>Source and behavior</th><th>Requirement</th></tr></thead>
+<tbody>
+<tr><td>Links and text entry</td><td><code>Item</code> chooses the element. <code>Input</code> handles typing and <code>Input</code> and <code>Textarea</code> forward focus to the rendered element. <code>InputGroupInput.OnInputRef</code> returns the inner reference after first render.</td><td>REQ-UI-110, 111, 115</td></tr>
+<tr><td>Calendar controls</td><td><code>DateRangePicker</code> forwards attributes to the trigger and labels month navigation.</td><td>REQ-UI-116</td></tr>
+<tr><td>PIN entry</td><td><code>InputOTP</code> enables the boxes after <code>wwwroot/js/input-otp.js</code> attaches the focus handler. The browser advances immediately. Blazor handles binding, reset and completion. Masking is display only.</td><td>REQ-UI-117 to 119</td></tr>
+<tr><td>Mobile navigation</td><td><code>SidebarProvider</code> manages the phone sheet separately from desktop state. Query the links only after opening the sheet.</td><td>REQ-UI-112, 120</td></tr>
+<tr><td>Modal feedback</td><td>On <code>/phone-shell</code>, check the <code>DialogBody</code> scroll boundary, not just the field's own styles. Compare the <code>ToastService</code> shortcut with an explicit variant.</td><td>REQ-UI-121, 122</td></tr>
+<tr><td>Editor HTML</td><td>Load local <code>quill.core.css</code> and <code>quill.js</code> on the host. <code>wwwroot/js/quill-interop.js</code> uses the same conversion for changes and explicit reads. Keep sanitization enabled.</td><td>REQ-UI-113, 114</td></tr>
+<tr><td>Upload</td><td>Inspect the native file input and then test the Android system picker. The picker filter is not server-side validation.</td><td>REQ-UI-123</td></tr>
+<tr><td>Debugger</td><td><code>CodeEditor</code> displays marker data and reports line numbers. The host owns breakpoints and execution state.</td><td>REQ-UI-124</td></tr>
+</tbody>
+</table>
+<p><strong>26 December implementation notes.</strong> <code>AlertDialogCancel.razor</code> uses <code>HasButton</code> to distinguish a library Button from a component icon. Explicit <code>AsChild</code> bypasses detection. Use only a label or one trigger-aware TrBlazeUI <code>Button</code>, never a native button or link. Blazor offers no stable public query for a fragment's component types. BL0006 is suppressed only while inspecting render frames and restored immediately. Check this code after Blazor upgrades with the five keyboard cases in <code>studio-case.spec.ts</code>. The host loads <code>js/theme-mode-init.js</code> before CSS. <code>code-editor.js</code> observes the textarea's size and synchronizes the line-number gutter on resize and scroll. <code>positioning.js</code> and <code>element-utils.js</code> apply the same vertical overlap option on the normal and fallback paths. In the fallback, <code>placeUnderAnchor</code> always clamps horizontal position and matches the trigger width only on request, before measuring the panel.
 <strong>Verification status:</strong> ✅ <strong>RUNTIME-VERIFIED.</strong> On <strong>2026-10-07</strong> the anonymous demo visitor drove the 11 screens of the Chatur controls (§3, Chatur screens) at 1366 and 390 wide: all render, 0 console errors, 0 sideways scroll. Before that, the visitor drove the 8 screens changed by the TfLens passes on <strong>2026-09-13</strong> at 1366 and 390 wide, plus the phone menu at 390: all render, 0 console errors, 0 sideways scroll (screenshots in §6.3). Acceptance suite 33/33; Release build <strong>0 warnings / 0 errors</strong>. Earlier screens were last runtime-verified on 2026-08-25.</p>
 <blockquote>
 <p><strong>What this document is.</strong> The screen-by-screen, as-built map a developer uses to chase a bug or catch AI-hallucinated code. TrBlazeUI is a <strong>component library with a demo application</strong> and has <strong>no database, no API, no stored procedures, and no auth</strong> — so the usual <em>page → service → data-access → proc</em> lineage collapses to <strong>demo page → demo-shared composition → library component → primitive → JS interop / service</strong>. There is exactly one role: the <strong>anonymous demo visitor</strong>.</p>
@@ -456,6 +482,21 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </table>
 <h3 id="markdown-view-req-ui-106">Markdown view (REQ-UI-106)<a class="anchor-link" href="#markdown-view-req-ui-106">#</a></h3>
 <p><code>Prose/Markdown.razor</code> → <code>MarkdownRenderer</code> → <code>Prose</code>; <code>/verify-markdown</code>.</p>
+<h3 id="consumer-cases-new-in-the-next-release"><a id="consumer-cases--new-in-the-next-release"></a>Consumer cases — new in the next release<a class="anchor-link" href="#consumer-cases-new-in-the-next-release">#</a></h3>
+<p>The anonymous visitor opened these seven Server demo pages at 1280 and 390 pixels in both themes. All rendered. The paths below start in <code>TrBlazeUI.Demo.Shared/Pages</code>; component paths start in <code>TrBlazeUI.Components/Components</code>. These examples have no back end.</p>
+<p><strong>When the demo disagrees with the theme source:</strong> the CI build skips Tailwind. A stale generated <code>wwwroot/css/app.css</code> in Demo.Shared can override the library's correct dark foreground. Rebuild that sheet from <code>wwwroot/css/app-input.css</code> with the Tailwind CLI, rebuild the demo and restart it before diagnosing <code>ThemeModeSelect</code>. <code>req-ui-010.spec.ts</code> checks contrast through the demo switch; <code>photo-case.spec.ts</code> checks persistence and live device changes.</p>
+<table>
+<thead><tr><th>Page and pictures</th><th>Call chain and breakpoint</th><th>What to watch</th></tr></thead>
+<tbody>
+<tr><td><code>ShortFilter.razor</code> · <code>/examples/short-filter</code> · <a href="screenshots/TrBlazeUI/case-shortfilter-1280.png">desktop</a> · <a href="screenshots/TrBlazeUI/case-shortfilter-390.png">phone</a> · <a href="screenshots/TrBlazeUI/case-november.png">950 × 546</a></td><td>DatePicker → Popover → FloatingPortal → Primitives <code>wwwroot/js/primitives/positioning.js:206</code>; fallback <code>element-utils.js</code> → <code>placeUnderAnchor</code></td><td>Flip first, shift on both axes if neither side fits. At y=180 the last row and both actions fit. <code>objEnd</code> changes only on OK.</td></tr>
+<tr><td><code>PagerCase.razor</code> · <code>/pager-case</code> · <a href="screenshots/TrBlazeUI/case-pager-1280.png">desktop</a> · <a href="screenshots/TrBlazeUI/case-pager-390.png">phone</a></td><td><code>DataTable/DataTable.razor:56,187,266</code> → <code>DataTable.razor.cs:794,735</code>; <code>Pagination/Pagination.razor:22,88</code> → <code>GoToPageAsync</code></td><td><code>TableAttributes</code> on table, <code>PaginationAttributes</code> on pager. <code>HeaderFilter</code> narrows rows without changing the sort. Selector, boundaries and number buttons update <code>State.CurrentPage</code>.</td></tr>
+<tr><td><code>PhotoCase.razor</code> · <code>/photo-case</code> · <a href="screenshots/TrBlazeUI/case-photo-1280.png">desktop</a> · <a href="screenshots/TrBlazeUI/case-photo-390.png">phone</a></td><td><code>ThemeModeSelect/ThemeModeSelect.razor:46</code> → <code>theme-mode-select.js</code>; <code>FileUpload/FileUpload.razor:289,317</code> → <code>PreviewAsync</code></td><td><code>objMode</code> follows a stored preference. Only System follows media changes. A null preview is not a refusal: check the file in <code>FilesChanged</code>.</td></tr>
+<tr><td><code>MenuCase.razor</code> · <code>/menu-case/home</code> · <a href="screenshots/TrBlazeUI/case-menu-1280.png">desktop</a> · <a href="screenshots/TrBlazeUI/case-menu-390.png">phone</a></td><td><code>ShowPlaces</code> → <code>Menubar/Menubar.razor:72</code>; <code>MarkdownEditor/MarkdownEditor.razor:138</code> → <code>PreviewTemplate</code> → <code>Prose/Markdown.razor</code></td><td>Escape clears the active menu even on the trigger. Both views receive the same source and render the same heading and paragraph.</td></tr>
+<tr><td><code>MultiCase.razor</code> · <code>/verify-multi</code> · <a href="screenshots/TrBlazeUI/case-multi-1280.png">desktop</a> · <a href="screenshots/TrBlazeUI/case-multi-390.png">phone</a></td><td><code>MultiSelect/MultiSelect.razor:64</code> → nested FloatingPortal → <code>HandleToggle</code> → <code>ValuesChanged</code></td><td>Watch <code>objColours</code> receive both keys inside the modal. <code>Id</code> names the trigger, not its wrapper. Remove buttons are separate.</td></tr>
+<tr><td><code>EditorCase.razor</code> · <code>/verify-editor-case</code> · <a href="screenshots/TrBlazeUI/case-editor-1280.png">desktop</a> · <a href="screenshots/TrBlazeUI/case-editor-390.png">phone</a></td><td><code>JumpAsync</code> → <code>CodeEditor/CodeEditor.razor:324</code>; <code>FlushAsync</code> at line 456 → <code>Save</code>; <code>CodeEditor/EditorTabs.razor:39,46</code></td><td>The captured callback owns the pending edit. Capture the file when rendering and supply <code>DocumentId</code> for equal texts. <code>DirtyMarkPosition</code> defaults to Before.</td></tr>
+<tr><td><code>StudioCase.razor</code> · <code>/examples/controls</code> · <a href="screenshots/TrBlazeUI/case-controls-1280.png">desktop</a> · <a href="screenshots/TrBlazeUI/case-controls-390.png">phone</a></td><td><code>AlertDialog/AlertDialogCancel.razor:11</code> → DialogClose → OpenChanged; <code>Badge/Badge.razor.cs:145</code>; Select and DropdownMenu → <code>positioning.js</code></td><td>A label produces an outline button, a child button keeps its handler, and <code>objOpen</code> becomes false. The Badge gap is 4 px. At CSS zoom 150% check screen coordinates before scaling back to CSS pixels.</td></tr>
+</tbody>
+</table>
 <h2 id="library-lineage-how-a-styled-component-resolves"><a id="4-library-lineage--how-a-styled-component-resolves"></a>4. Library lineage — how a styled component resolves<a class="anchor-link" href="#library-lineage-how-a-styled-component-resolves">#</a></h2>
 <div class="diagram">
   <div class="dt">
@@ -546,6 +587,18 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </li>
 </ul>
 <h2 id="runtime-screenshots"><a id="6-runtime-screenshots"></a>6. Runtime screenshots<a class="anchor-link" href="#runtime-screenshots">#</a></h2>
+<h3 id="kal-and-chatur-31-december-2026">Kal and Chatur, 31 December 2026<a class="anchor-link" href="#kal-and-chatur-31-december-2026">#</a></h3>
+<table>
+<thead><tr><th>Demo</th><th>What to look for</th></tr></thead>
+<tbody>
+<tr><td><code>/verify-kal-input</code></td><td><a href="screenshots/TrBlazeUI/consumer-input.png">Bound values</a> and <a href="screenshots/TrBlazeUI/consumer-range.png">month navigation</a></td></tr>
+<tr><td><code>/components/input-otp</code></td><td><a href="screenshots/TrBlazeUI/consumer-mask.png">Masked numeric entry</a></td></tr>
+<tr><td><code>/phone-shell</code></td><td><a href="screenshots/TrBlazeUI/consumer-phone.png">Open sheet</a>, <a href="screenshots/TrBlazeUI/consumer-dialog.png">last field focus</a>, <a href="screenshots/TrBlazeUI/consumer-toast.png">toast variants</a></td></tr>
+<tr><td><code>/components/rich-text-editor</code></td><td><a href="screenshots/TrBlazeUI/consumer-rich.png">Bound and requested HTML</a></td></tr>
+<tr><td><code>/components/file-upload</code></td><td><a href="screenshots/TrBlazeUI/consumer-upload.png">ZIP returned to the demo by Android 16</a></td></tr>
+<tr><td><code>/verify-editor-case</code></td><td><a href="screenshots/TrBlazeUI/consumer-editor.png">Line 300 selected and marked</a></td></tr>
+</tbody>
+</table>
 <p>Captured from the booted Blazor Server demo via headless Chromium (Playwright). These prove the as-built screens render with real data and correct layout.</p>
 <h3 id="the-2-1-0-surface-captured-2026-08-11-at-handoff-1366-900"><a id="61-the-210-surface-captured-2026-08-11-at-handoff-1366900"></a>6.1 The 2.1.0 surface (captured 2026-08-11 at handoff, 1366×900)<a class="anchor-link" href="#the-2-1-0-surface-captured-2026-08-11-at-handoff-1366-900">#</a></h3>
 <h4 id="what-s-new-2-1-0-release-page-whats-new"><a id="whats-new--210-release-page-whats-new"></a>What's new — 2.1.0 release page (<code>/whats-new</code>)<a class="anchor-link" href="#what-s-new-2-1-0-release-page-whats-new">#</a></h4>

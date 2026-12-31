@@ -1,0 +1,12 @@
+@using TrBlazeUI.Primitives.Select
+
+<span id="@SelectContext.ValueId">@ChildContent</span>
+
+@code {
+    [CascadingParameter]
+    private ISelectValueDisplay SelectContext { get; set; } = default!;
+
+    /// <summary>Gets or sets the custom text that names this demo's combobox.</summary>
+    [Parameter, EditorRequired]
+    public RenderFragment? ChildContent { get; set; }
+}

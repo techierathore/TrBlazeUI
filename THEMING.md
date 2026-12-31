@@ -378,6 +378,17 @@ Here's a complete theme file with all variables:
 
 ## Dark Mode
 
+**ThemeModeSelect — new in the next release.** Place one selector in the interactive layout so it stays mounted across navigation:
+
+```razor
+@using TrBlazeUI.Components.ThemeModeSelect
+<ThemeModeSelect aria-label="Appearance" />
+```
+
+The first visit uses System. Light and Dark override the device setting. Switching back to System applies the current device setting and follows later changes. The selector remembers the choice in browser storage under `trblazeui.themeMode`. If storage is unavailable, it still works while mounted.
+
+Use this selector **or** let the app manage the class, not both. For manual control:
+
 TrBlazeUI uses class-based dark mode. Add the `dark` class to the `<html>` element to enable dark mode:
 
 ```html
@@ -387,11 +398,6 @@ TrBlazeUI uses class-based dark mode. Add the `dark` class to the `<html>` eleme
 Toggle with JavaScript:
 ```javascript
 document.documentElement.classList.toggle('dark');
-```
-
-Or with Blazor:
-```csharp
-await JS.InvokeVoidAsync("eval", "document.documentElement.classList.toggle('dark')");
 ```
 
 ---

@@ -4,9 +4,13 @@
 |---|---|
 | App | TrStudio |
 | Upstream | TrBlazeUI |
-| Updated | 2026-11-21 |
+| Updated | 2026-12-25 |
 
 ## Summary
+
+19 entries: 0 open, 4 fixed upstream awaiting recheck, 15 closed. Nothing is blocked. TR-017 and TR-019 passed after changes. TR-018 already worked with the existing zoom fix.
+
+#### Earlier summaries
 
 **2026-11-21:** TR-015 re-checked in the code (fixed in 2.2.6, to re-check on the Mac); TR-016 re-checked, still not reproduced here. See the reply at the foot.
 
@@ -212,6 +216,8 @@ Closed 2026-11-15: fixed by TrBlazeUI 2.2.5. Proof: on the test host, opening Ad
 
 ### TR-016 — A `Badge` keeps its first `Class` when the parameter changes
 
+#### Earlier investigation and original report
+
 - **Answer from TrBlazeUI, 2026-11-19 — not reproduced, no library change:** `Badge` builds its classes on every render. `tests/verify/req-ui-070.spec.ts` (page `/verify-trstudio-tr016`) flips your exact markup both ways in Chromium and the class and colour follow. This machine cannot run a Mac Catalyst WKWebView, and the badge carries `transition-colors`. On the Mac, without `@key`, read the badge's `className` after the click: `badge-ok` with an orange badge on screen is the web view's paint (work-round: `style="transition: none"`); `badge-warn` is a library defect — please add that output here.
 
 - **Severity:** minor
@@ -223,6 +229,64 @@ Closed 2026-11-15: fixed by TrBlazeUI 2.2.5. Proof: on the test host, opening Ad
 - **Workaround:** `@key="objComfyConnected"` on the badge (`src/TrStudioUI/Pages/Admin/AdminHardware.razor:155`), taken by the builder; remove it when the library changes
 - **Suggested fix:** build the class list on every render (or in `OnParametersSet`), not once in `OnInitialized`
 - **Read on the Mac (TrStudio, 20 Nov 2026), as asked:** real Mac app, Debug, signed, still with the `@key` workaround; user 1, Hardware & setup. Before Connect: "Not connected", orange; after Connect (a stand-in ComfyUI answer on 127.0.0.1:8188): "Connected", green, no reload (`tests/.artifacts/verify/mac/comfy-before.png`, `comfy-after.png`). The class name cannot be read on Mac Catalyst: its web view gives no DOM class list to accessibility and the app has no script console, so the colour stands in for the class. The flip without `@key` needs a code change (`*fix-issues`).
+
+### TR-017 — `AlertDialogCancel` without `AsChild` draws bare text that does not close the dialog
+
+- **Status:** fixed upstream on 2026-12-25.
+
+- **Severity:** major
+- **Blocks:** no — TrStudio uses its own outline `Button` that closes the dialog, and the work carried on
+- **Repro:** `<AlertDialog Open="…" OpenChanged="…"><AlertDialogContent>…<AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction AsChild><Button …/></AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>` (the app's content policy dialog)
+- **Expected:** Cancel is drawn as an outline button with room beside the action, and pressing it closes the dialog
+- **Actual:** Cancel is plain text with no button role, squeezed against the action button, and pressing it does nothing (owner's screenshot of 22 Nov 2026; reproduced headless on the test host). A `SheetClose` wrapping a `Button` without `AsChild` also nests a button inside a button
+- **Encountered in:** owner run of 22 Nov 2026, point 5 (REQ-UI-075, REQ-UI-134)
+- **Workaround:** a plain `Button Variant="Outline"` whose `OnClick` closes the controlled dialog (in the app's content policy screen); the same for the other admin panels; remove when the library changes
+- **Suggested fix:** render `AlertDialogCancel` as the library's outline button by default and wire its click to close the dialog through `OpenChanged`
+
+<a id="reply-tr-017"></a>
+**Reply (TrBlazeUI team, 2026-12-25)**
+
+**Behaviour change (26 December):** A label (text with an optional icon) makes an outline button automatically. For the old custom style use `AsChild="true"` with one trigger-aware TrBlazeUI `Button`, not a native button or link.
+
+Fixed, new in the next release. [Cancel test](../tests/verify/studio-case.spec.ts) · REQ-UI-034. A plain Cancel label produced a separate outline button and closed the controlled dialog. Recheck Cancel without `AsChild`, including keyboard activation, and confirm the action does not run.
+
+### TR-018 — Popups land at zoom × their place when the page is zoomed with CSS `zoom` on `<html>`
+
+- **Status:** fixed upstream; existing behavior rechecked 2026-12-25.
+
+- **Severity:** major
+- **Blocks:** no — TrStudio supplies `window.FloatingUIDOM` with a zoom-aware wrapper, and the work carried on
+- **Repro:** `Select` (also `DropdownMenu`) on a page whose `<html>` has `style="zoom:1.5"` (the Mac app's readable zoom); open the list
+- **Expected:** the list opens under its trigger and inside the window
+- **Actual:** Double scaling put the list at y=805 instead of 528, with its last item at 1156 in a 900 px window. The width was also multiplied by 1.5.
+- **Encountered in:** owner run of 22 Nov 2026, points 2.4 and 4 (REQ-UI-084, REQ-UI-113, REQ-UI-127)
+- **Workaround:** the app's zoom-aware popups script sets `window.FloatingUIDOM` to the bundled Floating UI with positions and sizes divided by the page's zoom, keeping popups inside the window; remove when the library changes
+- **Suggested fix:** divide Floating UI's result by `getComputedStyle(document.documentElement).zoom` (or use Floating UI's platform hooks), and ship Floating UI with the package instead of loading it from a CDN at run time
+
+<a id="reply-tr-018"></a>
+**Reply (TrBlazeUI team, 2026-12-25)**
+
+Already works under REQ-UI-105. [Chromium](../tests/verify/studio-case.spec.ts) and [WebKit](../tests/verify/tools/studio-zoom.js) placed both lists 6 px below their triggers at 150% CSS zoom in a 900 px high window. The last item worked, and Select matched its trigger width. No second scaling fix was needed. Recheck both controls without the app's zoom wrapper. The library's loading strategy has not changed.
+
+### TR-019 — A `Badge` puts no space between its children
+
+- **Status:** fixed upstream on 2026-12-25.
+
+- **Severity:** minor
+- **Blocks:** no — TrStudio gives its status dot a 6 px gap in its own stylesheet
+- **Repro:** `<Badge Variant="BadgeVariant.Outline"><span class="dot ok"></span> Connected</Badge>`
+- **Expected:** a space between the dot and the word
+- **Actual:** the badge is laid out as flex with no gap, so the typed space is dropped and the dot touches the word (owner's screenshots of 11 Dec 2026, two list screens)
+- **Encountered in:** owner test of 11 Dec 2026 (REQ-UI-198)
+- **Workaround:** `.dot` has a 6 px right margin in the app's stylesheet
+- **Suggested fix:** give `Badge` a small default `gap`
+
+<a id="reply-tr-019"></a>
+**Reply (TrBlazeUI team, 2026-12-25)**
+
+**Behaviour change (26 December):** Badge adds 4 px between children; use `Class="gap-0"` to keep only your own margin.
+
+Added a default gap, new in the next release. [Badge test](../tests/verify/studio-case.spec.ts) · REQ-UI-070. The measured distance between the dot and Connected increased from 0 to 4 px. Recheck without the app's extra margin to avoid double spacing.
 
 ## Replies from TrBlazeUI
 

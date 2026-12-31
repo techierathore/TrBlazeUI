@@ -106,7 +106,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <div class="layout">
   <nav class="side">
     <h1>TrBlazeUI — Status</h1>
-    <div class="sub">Last rendered: 2026-12-16</div>
+    <div class="sub">Last rendered: 2026-12-31</div>
     <div class="group">Contents</div>
     <ol>
         <li><a href="#where-i-am">Where I am</a></li>
@@ -121,7 +121,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
   </nav>
   <main>
     <h1>TrBlazeUI — Status</h1>
-    <div class="subtitle">Rendered 2026-12-16 &middot; source <code>PROJECT-STATUS.md</code></div>
+    <div class="subtitle">Rendered 2026-12-31 &middot; source <code>PROJECT-STATUS.md</code></div>
     <div class="cta-next" style="padding:20px; background:var(--cta-bg); border:2px solid var(--accent); border-radius:10px; margin:20px 0;">
       <div style="font-size:11px; color:var(--muted); letter-spacing:.5px;">NEXT COMMAND TO RUN</div>
       <div style="font-family:var(--mono); font-size:18px; margin-top:6px;">(owner) commit, then build and publish the package — its shipped documents are current; no agent command</div>
@@ -129,10 +129,10 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <table>
 <tbody>
 <tr><th>project</th><td>TrBlazeUI</td></tr>
-<tr><th>last_updated</th><td>2026-12-16</td></tr>
-<tr><th>current_phase</th><td>Phase 1 of 1 (The library as built to 2026-12-07) · Release — handoff done, 112 of 112 verified</td></tr>
+<tr><th>last_updated</th><td>2026-12-31</td></tr>
+<tr><th>current_phase</th><td>Phase 1 of 1 (The library as built to 2026-12-07) · Release — handoff done, 127 of 127 verified</td></tr>
 <tr><th>last_verified_build</th><td>PASS</td></tr>
-<tr><th>last_verified_date</th><td>2026-12-16</td></tr>
+<tr><th>last_verified_date</th><td>2026-12-31</td></tr>
 </tbody>
 </table>
     <div class="toc-inline">
@@ -149,7 +149,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
       </ol>
     </div>
 <h2 id="where-i-am">Where I am<a class="anchor-link" href="#where-i-am">#</a></h2>
-<p>Phase 1 of 1: 112 of 112 rows Verified. The Microsoft.AspNetCore.Components packages are at 10.0.16, so an ordinary Release build passes with 0 warnings and the security check on (REQ-NFR-005). The time, date and range pickers take a value only on OK or Apply (REQ-UI-107 to REQ-UI-109). Next release prepared, not cut; the owner names its number.</p>
+<p>All 15 Kal and Chatur requirements passed on 31 December. The other 112 keep their earlier results. The broader run passed 307 tests and skipped three external checks. After the upload and PIN startup fixes, all 39 focused tests passed. The verifier repeated eight PIN tests successfully. App rechecks remain open. Nothing was published. <a href="run-output/2026-12-31/index.html">Results and pictures</a>.</p>
 <h2 id="next-command-to-run">Next command to run<a class="anchor-link" href="#next-command-to-run">#</a></h2>
 <p>Claude Code:</p>
 <pre><code>(owner) commit, then build and publish the package — its shipped documents are current; no agent command</code></pre>
@@ -173,11 +173,17 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </ul>
 <h2 id="known-blockers">Known blockers<a class="anchor-link" href="#known-blockers">#</a></h2>
 <ul>
-<li>Consuming apps: one that names an older <code>Microsoft.AspNetCore.Components.*</code> version stops at restore (NU1605) until it is raised to 10.0.16. In the release notes.
+<li>Native Mac window checks need a visible window. Android used a test WebView, not Kal.
 </li>
-<li>Mac suite, unchanged: REQ-FN-004 (no Python <code>yaml</code>), REQ-FN-010 (script first), REQ-NFR-001 (no axe scanner), REQ-UI-010 (dark Destructive 2.77:1), REQ-UI-020 (TR-031 header).
+<li>Older <code>Microsoft.AspNetCore.Components.*</code> pins can stop restore (NU1605). See release notes.
 </li>
-<li>Full suite of 2026-12-16, before the package upgrade and not re-run after it: REQ-UI-021 (<code>Virtualize</code> on dispose), REQ-UI-063 (test presses before the menu is ready), REQ-UI-092 (needs a Release <code>bin</code>).
+<li>REQ-FN-004: earlier HTTP 401 responses did not prove package availability.
+</li>
+<li>The demos request external Quill assets. <a href="run-output/2026-12-26-accessibility-placement/pairs.tsv">Earlier offline results</a>. The new test used local Quill.
+</li>
+<li>No .NET test project exists in the solution. TechieFlow TF-012 tracks the misleading restore-only pass.
+</li>
+<li>AstroLyfe width and TR-036 need checks in that app. Mac app integration remains unmeasured in AstroLyfe, Sevak and TrStudio. TF-011 remains open.
 </li>
 <li>DateRangePicker: on a phone the months are wider than the window; its buttons are in reach.
 </li>
@@ -191,21 +197,25 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <table>
 <thead><tr><th>Date</th><th>Phase</th><th>Result</th><th>Status table</th></tr></thead>
 <tbody>
-<tr><td>2026-12-07</td><td>triage-and-fix + handoff</td><td>109/109 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
-<tr><td>2026-12-07</td><td>status</td><td>109/109 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
-<tr><td>2026-12-08</td><td>triage-and-fix + handoff</td><td>109/109 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
-<tr><td>2026-12-16</td><td>triage-and-fix + handoff</td><td>111/112 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
-<tr><td>2026-12-16</td><td>triage-and-fix + handoff</td><td>112/112 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
+<tr><td>2026-12-26</td><td>owner-findings</td><td>110/112 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
+<tr><td>2026-12-26</td><td>owner-findings</td><td>108/112 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
+<tr><td>2026-12-26</td><td>verify-phase</td><td>111/112 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
+<tr><td>2026-12-26</td><td>owner-findings + handoff</td><td>112/112 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
+<tr><td>2026-12-31</td><td>owner-findings + handoff</td><td>127/127 Verified</td><td>docs/TrBlazeUI-Checklist.md#requirements-status</td></tr>
 </tbody>
 </table>
 <h2 id="library-feedback-summary">Library feedback summary<a class="anchor-link" href="#library-feedback-summary">#</a></h2>
 <ul>
-<li>TechieFlow: 4 open · 1 fixed upstream, not yet re-checked (TF-006) · 5 closed — docs/TrBlazeUI-TechieFlow-Feedback.md
+<li>Blazor-ApexCharts: 1 open · 0 closed — docs/TrBlazeUI-Blazor-ApexCharts-Feedback.md
+</li>
+<li>Blazor: 1 open · 0 closed — docs/TrBlazeUI-Blazor-Feedback.md
+</li>
+<li>TechieFlow: 6 open · 1 fixed upstream, not yet re-checked (TF-006) · 5 closed — docs/TrBlazeUI-TechieFlow-Feedback.md
 </li>
 </ul>
 <h2 id="standards-compliance">Standards compliance<a class="anchor-link" href="#standards-compliance">#</a></h2>
 <ul>
-<li>Last check 2026-12-16: 0 code warnings; the test-settings scan passes on 85 test files.
+<li>Last check 2026-12-31: 0 warnings, 0 errors. Release build on macOS via dotnet (rung 1). The run used isolated settings and kept the owner's verification history intact.
 </li>
 </ul>
 <h2 id="deferred-future"><a id="deferred--future"></a>Deferred / future<a class="anchor-link" href="#deferred-future">#</a></h2>

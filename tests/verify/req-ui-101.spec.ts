@@ -136,6 +136,7 @@ for (const vZoom of [1, 1.3, 0.8]) {
       await page.waitForTimeout(600);
       const vTriggerBox = (await page.getByTestId(vTrigger).boundingBox())!;
       const vListBox = (await page.getByTestId(vList).boundingBox())!;
+      await test.info().attach('zoom', { body: await page.screenshot(), contentType: 'image/png' });
       expect(Math.abs(vListBox.x - vTriggerBox.x)).toBeLessThan(6);
       const vGap = vListBox.y - (vTriggerBox.y + vTriggerBox.height);
       const vGapAbove = vTriggerBox.y - (vListBox.y + vListBox.height);

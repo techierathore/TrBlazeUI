@@ -36,13 +36,17 @@
                         aria-current="@(vIsActive ? "true" : null)"
                         class="flex min-w-0 items-center gap-2 py-2 pl-3 pr-1 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                         @onclick="() => SelectAsync(vItem)">
-                    @if (vItem.IsDirty)
+                    @if (vItem.IsDirty && DirtyMarkPosition == DirtyMarkPosition.Before)
                     {
                         <span data-slot="editor-tab-dirty" aria-hidden="true" class="size-2 shrink-0 rounded-full bg-current"></span>
                     }
                     <span class="truncate">@vItem.Label</span>
                     @if (vItem.IsDirty)
                     {
+                        @if (DirtyMarkPosition == DirtyMarkPosition.After)
+                        {
+                            <span data-slot="editor-tab-dirty" aria-hidden="true" class="size-2 shrink-0 rounded-full bg-current"></span>
+                        }
                         <span class="sr-only">, unsaved changes</span>
                     }
                 </button>
@@ -85,6 +89,11 @@
     private const string InactiveTabClass = BaseTabClass + " bg-muted/40 text-muted-foreground hover:text-foreground";
 
     private string? objInternalActiveId;
+
+    /// <summary>Gets or sets which side of the file name shows the unsaved dot.</summary>
+    /// <remarks>Defaults to before the name. The accessible label is unchanged.</remarks>
+    [Parameter]
+    public DirtyMarkPosition DirtyMarkPosition { get; set; }
 
     /// <summary>
     /// Gets or sets the open files, in the order they are shown.

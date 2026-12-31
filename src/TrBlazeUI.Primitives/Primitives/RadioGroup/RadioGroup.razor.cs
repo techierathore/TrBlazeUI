@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Web;
+using Microsoft.JSInterop;
 
 namespace TrBlazeUI.Primitives.RadioGroup;
 
@@ -40,8 +40,10 @@ namespace TrBlazeUI.Primitives.RadioGroup;
 public partial class RadioGroup<TValue> : ComponentBase
 {
     private RadioGroupContext<TValue> context = new();
-    private List<RadioGroupItem<TValue>>? objCachedEnabledItems;
-    private int objLastItemsVersion;
+    private ElementReference objGroup;
+
+    [Inject]
+    private IJSRuntime JsRuntime { get; set; } = default!;
 
     /// <summary>
     /// Gets or sets the currently selected value.
@@ -99,132 +101,37 @@ public partial class RadioGroup<TValue> : ComponentBase
     /// <summary>
     /// Selects a value and notifies listeners.
     /// </summary>
-    /// <param name="value">The value to select.</param>
-    private async Task SelectValueAsync(TValue value)
+    /// <param name="aValue">The value to select.</param>
+    private async Task SelectValueAsync(TValue aValue)
     {
         if (Disabled)
         {
             return;
         }
 
-        Value = value;
-        await ValueChanged.InvokeAsync(value);
+        Value = aValue;
+        context.Value = aValue;
+        await ValueChanged.InvokeAsync(aValue);
+        StateHasChanged();
     }
 
-    /// <summary>
-    /// Checks if the given value is the currently selected value.
-    /// </summary>
-    /// <param name="value">The value to check.</param>
-    /// <returns>True if the value is selected, false otherwise.</returns>
-    private bool IsSelected(TValue? value)
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (Value == null && value == null)
-        {
-            return true;
-        }
-
-        if (Value == null || value == null)
-        {
-            return false;
-        }
-
-        return EqualityComparer<TValue>.Default.Equals(Value, value);
-    }
-
-    /// <summary>
-    /// Handles keyboard navigation for the radio group.
-    /// </summary>
-    /// <param name="args">The keyboard event arguments.</param>
-    /// <remarks>
-    /// Implements WCAG 2.1 keyboard accessibility:
-    /// - Arrow Down/Right: Navigate to next radio item
-    /// - Arrow Up/Left: Navigate to previous radio item
-    /// - Automatically selects the navigated item and focuses it
-    /// - Prevents default browser scroll behavior for arrow keys
-    /// </remarks>
-    private async Task HandleKeyDown(KeyboardEventArgs args)
-    {
-        if (Disabled)
+        if (!firstRender)
         {
             return;
         }
 
-        var enabledItems = GetEnabledItems();
-        if (enabledItems.Count == 0)
+        try
         {
-            return;
+            await using var vModule = await JsRuntime.InvokeAsync<IJSObjectReference>(
+                "import", "./_content/TrBlazeUI.Primitives/js/primitives/keyboard-nav.js");
+            await vModule.InvokeVoidAsync("setupRadioGroup", objGroup);
         }
-
-
-        switch (args.Key)
+        catch (JSDisconnectedException)
         {
-            case "ArrowDown":
-            case "ArrowRight":
-                await NavigateNextAsync(enabledItems);
-                break;
-
-            case "ArrowUp":
-            case "ArrowLeft":
-                await NavigatePreviousAsync(enabledItems);
-                break;
-        }
-    }
-
-    /// <summary>
-    /// Gets the list of enabled items, using a cached version when possible
-    /// to avoid allocations on every keyboard navigation.
-    /// </summary>
-    private List<RadioGroupItem<TValue>> GetEnabledItems()
-    {
-        // Use items count as a simple version check - if count changed, items changed
-        var currentVersion = context.Items.Count;
-        if (objCachedEnabledItems == null || objLastItemsVersion != currentVersion)
-        {
-            objCachedEnabledItems = context.Items.Where(i => !i.Disabled).ToList();
-            objLastItemsVersion = currentVersion;
-        }
-        return objCachedEnabledItems;
-    }
-
-    /// <summary>
-    /// Navigates to the next radio item.
-    /// </summary>
-    private async Task NavigateNextAsync(List<RadioGroupItem<TValue>> enabledItems)
-    {
-        if (enabledItems.Count == 0)
-        {
-            return;
-        }
-
-        var currentIndex = enabledItems.FindIndex(i => IsSelected(i.Value));
-        var nextIndex = (currentIndex + 1) % enabledItems.Count;
-
-        var nextItem = enabledItems[nextIndex];
-        if (nextItem.Value != null)
-        {
-            await SelectValueAsync(nextItem.Value);
-            await nextItem.FocusAsync();
-        }
-    }
-
-    /// <summary>
-    /// Navigates to the previous radio item.
-    /// </summary>
-    private async Task NavigatePreviousAsync(List<RadioGroupItem<TValue>> enabledItems)
-    {
-        if (enabledItems.Count == 0)
-        {
-            return;
-        }
-
-        var currentIndex = enabledItems.FindIndex(i => IsSelected(i.Value));
-        var prevIndex = currentIndex <= 0 ? enabledItems.Count - 1 : currentIndex - 1;
-
-        var prevItem = enabledItems[prevIndex];
-        if (prevItem.Value != null)
-        {
-            await SelectValueAsync(prevItem.Value);
-            await prevItem.FocusAsync();
+            // The circuit closed during setup.
         }
     }
 

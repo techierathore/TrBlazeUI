@@ -5,11 +5,12 @@
 @using TrBlazeUI.Icons.Lucide.Components
 @using TrBlazeUI.Primitives.Services
 
-<Popover Open="@objIsOpen" OpenChanged="@HandleOpenChanged" @attributes="AdditionalAttributes">
+<Popover Open="@objIsOpen" OpenChanged="@HandleOpenChanged">
     <PopoverTrigger AsChild="true">
         <Button Variant="ButtonVariant.Outline"
                 Class="@ButtonCssClass"
-                Disabled="@Disabled">
+                Disabled="@Disabled"
+                @attributes="AdditionalAttributes">
             <LucideIcon Name="calendar" Class="mr-2 h-4 w-4" />
             @if (Value != null)
             {
@@ -21,7 +22,8 @@
             }
         </Button>
     </PopoverTrigger>
-    <PopoverContent @ref="objContent" Class="w-auto p-0" Align="@PopoverAlign.Start" OnContentReady="@FocusPanelAsync">
+    <PopoverContent @ref="objContent" Class="w-auto p-0" Align="@PopoverAlign.Start"
+                    AllowAnchorOverlap="@AllowAnchorOverlap" OnContentReady="@FocusPanelAsync">
         <div @ref="objPanel" tabindex="-1" class="flex flex-col outline-none">
             @if (ShowPresets)
             {
@@ -46,7 +48,7 @@
                                 <div class="flex items-center justify-between mb-3">
                                     <button type="button"
                                             class="inline-flex items-center justify-center h-7 w-7 rounded-md border border-input bg-transparent hover:bg-accent hover:text-accent-foreground opacity-50 hover:opacity-100"
-                                            @onclick="PreviousMonth">
+                                            aria-label="Previous month" @onclick="PreviousMonth">
                                         <LucideIcon Name="chevron-left" Class="h-4 w-4" />
                                     </button>
                                     <span class="text-sm font-medium">@GetMonthName(objDisplayMonth1.Month) @objDisplayMonth1.Year</span>
@@ -54,7 +56,7 @@
                                     {
                                         <button type="button"
                                                 class="inline-flex items-center justify-center h-7 w-7 rounded-md border border-input bg-transparent hover:bg-accent hover:text-accent-foreground opacity-50 hover:opacity-100"
-                                                @onclick="NextMonth">
+                                                aria-label="Next month" @onclick="NextMonth">
                                             <LucideIcon Name="chevron-right" Class="h-4 w-4" />
                                         </button>
                                     }
@@ -75,7 +77,7 @@
                                         <span class="text-sm font-medium">@GetMonthName(objDisplayMonth2.Month) @objDisplayMonth2.Year</span>
                                         <button type="button"
                                                 class="inline-flex items-center justify-center h-7 w-7 rounded-md border border-input bg-transparent hover:bg-accent hover:text-accent-foreground opacity-50 hover:opacity-100"
-                                                @onclick="NextMonth">
+                                                aria-label="Next month" @onclick="NextMonth">
                                             <LucideIcon Name="chevron-right" Class="h-4 w-4" />
                                         </button>
                                     </div>
@@ -95,7 +97,7 @@
                         <div class="flex items-center justify-between mb-3">
                             <button type="button"
                                     class="inline-flex items-center justify-center h-7 w-7 rounded-md border border-input bg-transparent hover:bg-accent hover:text-accent-foreground opacity-50 hover:opacity-100"
-                                    @onclick="PreviousMonth">
+                                    aria-label="Previous month" @onclick="PreviousMonth">
                                 <LucideIcon Name="chevron-left" Class="h-4 w-4" />
                             </button>
                             <span class="text-sm font-medium">@GetMonthName(objDisplayMonth1.Month) @objDisplayMonth1.Year</span>
@@ -103,7 +105,7 @@
                             {
                                 <button type="button"
                                         class="inline-flex items-center justify-center h-7 w-7 rounded-md border border-input bg-transparent hover:bg-accent hover:text-accent-foreground opacity-50 hover:opacity-100"
-                                        @onclick="NextMonth">
+                                        aria-label="Next month" @onclick="NextMonth">
                                     <LucideIcon Name="chevron-right" Class="h-4 w-4" />
                                 </button>
                             }
@@ -124,7 +126,7 @@
                                 <span class="text-sm font-medium">@GetMonthName(objDisplayMonth2.Month) @objDisplayMonth2.Year</span>
                                 <button type="button"
                                         class="inline-flex items-center justify-center h-7 w-7 rounded-md border border-input bg-transparent hover:bg-accent hover:text-accent-foreground opacity-50 hover:opacity-100"
-                                        @onclick="NextMonth">
+                                        aria-label="Next month" @onclick="NextMonth">
                                     <LucideIcon Name="chevron-right" Class="h-4 w-4" />
                                 </button>
                             </div>

@@ -32,6 +32,15 @@ public partial class MarkdownEditor : ComponentBase, IAsyncDisposable
     [Parameter]
     public EventCallback<string?> ValueChanged { get; set; }
 
+    /// <summary>Gets or sets a custom renderer for the Preview tab.</summary>
+    /// <remarks>
+    /// Receives the current Markdown source, or an empty string for a null value.
+    /// Use the read-only Markdown component for matching styles and safe rendering.
+    /// When omitted, the built-in sanitized preview and empty state are unchanged.
+    /// </remarks>
+    [Parameter]
+    public RenderFragment<string>? PreviewTemplate { get; set; }
+
     /// <summary>
     /// Gets or sets the placeholder text displayed when the editor is empty.
     /// </summary>

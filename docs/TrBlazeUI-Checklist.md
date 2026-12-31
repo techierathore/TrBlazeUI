@@ -22,126 +22,146 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 
 ## Requirements Status
 
+**26 December 2026 · Mac.** The verifier graded all 112 rows: 110 passed, none failed, two not measured. REQ-FN-004 needs live GitHub release evidence and REQ-NFR-005 needs fresh NuGet advisories. Neither download was permitted. No row is blocked. Release compiled with zero warnings and errors; zero unit tests ran.
+
+**Separate final browser run:** 254 collected, 252 passed, 0 failed, 2 skipped, 0 not run. [Evidence by test](../run-output/2026-12-26/index.html). The 25 December run covered 11 rows and 72 tests, not the whole suite. Its earlier results are preserved in [the archive](../run-output/2026-12-25/index.html).
+
 | ID | Requirement | Status | % | Remarks | Details |
 |----|-------------|--------|---|---------|---------|
-| REQ-UI-001 | Headless primitives (16) | Verified | 100% | 2026-11-05 verify: PASS — test `Rows the fix cycle touched REQ-UI-001 the Collapsible primit` |\| Open`, and the styled wrapper hard-codes `ForceMount="true"` (`Components/Collapsible/CollapsibleContent.razor:3`) to drive the `grid-rows-[0fr]→[1fr]` height animation; `overflow:hidden` clips the paint but never the layout. The primitive's own XML doc (`CollapsibleContent.razor.cs:23,29-33`) claims "conditional rendering via display:none" — that claim is false of the current markup on both layers. Kind: layout. Docs-only triage; no code changed → route to *fix-issues. [REQ-UI-019] | [view](#d-req-ui-001) |
-| REQ-UI-002 | Form components (~28) | Verified | 100% | 2026-12-16 verify: PASS — test `Rows the fix cycle touched REQ-UI-002 NativeSelect and the f` | [view](#d-req-ui-002) |
-| REQ-UI-003 | Layout & navigation components | Verified | 100% | 2026-11-05 verify: PASS — test `Rows the fix cycle touched REQ-UI-003 the shell composes and` | [view](#d-req-ui-003) |
-| REQ-UI-004 | Overlay & feedback components + reactive portal | Verified | 100% | 2026-11-05 verify: PASS — test `Standalone verifier scripts, one per row — part A REQ-UI-004` | [view](#d-req-ui-004) |
-| REQ-UI-005 | Data & content components (DataTable, Markdown/RichText editors) | Verified | 100% | 2026-12-08 verify: PASS — test `Rows the fix cycle touched REQ-UI-005 the DataTable demo sti` [REQ-UI-005] AstroLyfe TR-033 fixed: an empty DataTable keeps its header (test ui-astrolyfe-tr033.spec.ts) | [view](#d-req-ui-005) |
-| REQ-UI-006 | Display components | Verified | 100% | 2026-11-05 verify: PASS — test `Rows the fix cycle touched REQ-UI-006 display components ren` | [view](#d-req-ui-006) |
-| REQ-UI-007 | Toolbar component family | Done (pre-existing) | 100% | 2026-11-05 verify: not measured — no test named REQ-UI-007 ran | [view](#d-req-ui-007) |
-| REQ-UI-008 | Charts (6 types) | Verified | 100% | 2026-11-05 verify: PASS — test `Rows the fix cycle touched REQ-UI-008 each chart type still ` | [view](#d-req-ui-008) |
-| REQ-UI-009 | Icon libraries (Lucide/Heroicons/Feather) | Verified | 100% | 2026-11-05 verify: PASS — test `Standalone verifier scripts, one per row — part B REQ-UI-019` | [view](#d-req-ui-009) |
-| REQ-UI-010 | Theming & dark mode | Verified | 100% | 2026-12-04 verify: PASS — test `Theming & dark mode REQ-UI-010 dark mode toggles, restyles c` | [view](#d-req-ui-010) |
-| REQ-UI-011 | Demo apps (Server/WASM/Auto) + layout toggle | Done (pre-existing) | 100% | 2026-11-05 verify: not measured — no test named REQ-UI-011 ran | [view](#d-req-ui-011) |
-| REQ-UI-012 | Universal `CaptureUnmatchedValues` attribute splatting | Verified | 100% | 2026-11-05 verify: PASS — test `Standalone verifier scripts, one per row — part B REQ-UI-018` | [view](#d-req-ui-012) |
-| REQ-UI-013 | `ButtonIcon`/`AlertIcon` wrappers (RZ10012-free) | Done (pre-existing) | 100% | 2026-11-05 verify: not measured — no test named REQ-UI-013 ran | [view](#d-req-ui-013) |
-| REQ-UI-014 | AstroLyfe consumer-feedback fixes (TR-001…TR-009) incl. Grid/GridItem | Verified | 100% | 2026-11-05 verify: PASS — test `Standalone verifier scripts, one per row — part A REQ-UI-014` | [view](#d-req-ui-014) |
-| REQ-UI-015 | TrStudio consumer-feedback fixes (TR-001…TR-011) incl. Mac Catalyst packaging blocker | Verified | 100% | 2026-11-05 verify: PASS — test `Standalone verifier scripts, one per row — part B REQ-UI-015` | [view](#d-req-ui-015) |
-| REQ-UI-016 | AstroLyfe UAT-2/UAT-3 feedback (TR-010…TR-012): DataTable default chrome, Dialog vertical clamp, Select popover-token dependency | Verified | 100% | 2026-11-05 verify: PASS — test `Standalone verifier scripts, one per row — part A REQ-UI-016` | [view](#d-req-ui-016) |
-| REQ-UI-017 | TechieBlog consumer-feedback fixes (TR-001…TR-065): catalog-wide attribute splatting, accessibility corrections, Blazor Server text entry, full utility layer, contrast-validated tokens, 12 new components | Verified | 100% | 2026-11-05 verify: PASS — test `Chatur batch 2 — consumer-feedback fixes REQ-UI-017 Sortable` | [view](#d-req-ui-017) |
-| REQ-UI-018 | Resolve TechieBlog post-2.0.2 feedback (TR-068…TR-074 and related sub-findings) | Verified | 100% | 2026-11-05 verify: PASS — test `Standalone verifier scripts, one per row — part B REQ-UI-018` | [view](#d-req-ui-018) |
-| REQ-UI-019 | TfLens consumer-feedback fixes (TR-001…TR-027) | Verified | 100% | 2026-11-05 verify: PASS — test `Standalone verifier scripts, one per row — part B REQ-UI-019` | [view](#d-req-ui-019) |
-| REQ-FN-001 | .NET 8 → .NET 10 upgrade (all 10 projects) | Verified | 100% | 2026-12-04 verify: PASS — test `Functional requirements REQ-FN-001 every project targets net` | [view](#d-req-fn-001) |
-| REQ-FN-002 | Coding-standards enforcement (obj fields, file-scoped ns, ConfigureAwait) | Verified | 100% | 2026-11-05 verify: PASS — test `Functional requirements REQ-FN-002 the coding standards hold` | [view](#d-req-fn-002) |
-| REQ-FN-003 | XML documentation on public members | Verified | 100% | 2026-11-05 verify: PASS — test `Functional requirements REQ-FN-003 public members carry XML ` | [view](#d-req-fn-003) |
-| REQ-FN-004 | GitHub Packages CI/CD (publish-github-packages.yml + build.yml) | Verified | 100% | 2026-11-05 verify: PASS — test `Functional requirements REQ-FN-004 a published release puts ` | [view](#d-req-fn-004) |
-| REQ-FN-005 | Shared versioning from the release tag + Directory.Build.props metadata | Verified | 100% | 2026-11-05 verify: PASS — test `Functional requirements REQ-FN-005 one shared version from t` | [view](#d-req-fn-005) |
-| REQ-FN-006 | AI component reference document | Verified | 100% | 2026-12-16 verify: PASS — test `Functional requirements REQ-FN-006 the AI reference imports ` | [view](#d-req-fn-006) |
-| REQ-FN-007 | Claude Code skill (`/trblazeui`) | Verified | 100% | 2026-11-05 verify: PASS — test `Functional requirements REQ-FN-007 the Claude Code skill shi` | [view](#d-req-fn-007) |
-| REQ-FN-008 | OpenCode skill (`trblazeui`) | Verified | 100% | 2026-11-05 verify: PASS — test `Functional requirements REQ-FN-008 the OpenCode agent mirror` | [view](#d-req-fn-008) |
-| REQ-FN-009 | Clear NU1902 vulnerable-transitive-dependency build failure (AngleSharp via HtmlSanitizer) | Verified | 100% | 2026-11-05 verify: PASS — test `Functional requirements REQ-FN-009 the Release build carries` | [view](#d-req-fn-009) |
-| REQ-FN-010 | Package and deploy a native Codex `trblazeui` custom agent | Verified | 100% | 2026-11-05 verify: PASS — test `Functional requirements REQ-FN-010 the Codex agent definitio` | [view](#d-req-fn-010) |
-| REQ-NFR-001 | WCAG 2.1 AA accessibility baseline | Verified | 100% | 2026-11-05 verify: PASS — test `Non-functional requirements REQ-NFR-001 interactive componen` | [view](#d-req-nfr-001) |
-| REQ-NFR-002 | Zero-config pre-built CSS | Verified | 100% | 2026-11-05 verify: PASS — test `Non-functional requirements REQ-NFR-002 the pre-built styles` | [view](#d-req-nfr-002) |
-| REQ-NFR-003 | RichTextEditor HTML sanitization | Verified | 100% | 2026-11-05 verify: PASS — test `Non-functional requirements REQ-NFR-003 rich-text HTML is sa` | [view](#d-req-nfr-003) |
-| REQ-NFR-004 | Render-mode parity (Server/WASM/Auto) | Verified | 100% | 2026-11-05 verify: PASS — test `Non-functional requirements REQ-NFR-004 Server, WASM and Aut` | [view](#d-req-nfr-004) |
-| REQ-NFR-005 | Clean Release build (0 warnings / 0 errors, warnings-as-errors) | Verified | 100% | 2026-12-16 verify: PASS — test `Non-functional requirements REQ-NFR-005 the Release build is` | [view](#d-req-nfr-005) |
-| REQ-UI-020 | TfLens post-2.1.0 consumer-feedback fixes (TR-028…TR-035) | Verified | 100% | 2026-11-05 verify: PASS — test `REQ-UI-020 — TfLens post-2.1.0 consumer-feedback fixes (TR-0` | [d](#d-req-ui-020) |
-| REQ-UI-021 | Chatur consumer-feedback fixes (TR-001…TR-004): ScrollArea StickToEnd, TreeView, DiffView, ToggleGroup | Verified | 100% | 2026-11-05 verify: PASS — test `REQ-UI-021 — Chatur consumer-feedback fixes (TR-001…TR-004) ` | [d](#d-req-ui-021) |
-| REQ-UI-022 | Editable code area and an open-file tab strip (CodeEditor, EditorTabs) | Verified | 100% | 2026-11-05 verify: PASS — test `Chatur batch 2 — consumer-feedback fixes REQ-UI-022 CodeEdit` | [d](#d-req-ui-022) |
-| REQ-UI-023 | Inline indicator for work under way with no known end (Typing, Progress.Indeterminate) | Verified | 100% | 2026-11-05 verify: PASS — test `Chatur batch 2 — consumer-feedback fixes REQ-UI-023 Typing s` | [d](#d-req-ui-023) |
-| REQ-UI-024 | Panel for the output of a running command (LogView) | Verified | 100% | 2026-11-05 verify: PASS — test `Chatur batch 2 — consumer-feedback fixes REQ-UI-024 LogView ` | [d](#d-req-ui-024) |
-| REQ-UI-025 | List that drives a detail pane (NavList) | Verified | 100% | 2026-11-05 verify: PASS — test `Chatur batch 2 — consumer-feedback fixes REQ-UI-025 NavList ` | [d](#d-req-ui-025) |
-| REQ-UI-026 | DataTable rows, header row and choose-all control take attributes (Chatur TR-011) | Verified | 100% | 2026-11-05 verify: PASS — test `Chatur batch 3 — consumer-feedback fixes (TR-011…TR-013) REQ` | [d](#d-req-ui-026) |
-| REQ-UI-027 | ToggleGroup chosen item takes another look through OnVariant (Chatur TR-012) | Verified | 100% | 2026-11-05 verify: PASS — test `Chatur batch 3 — consumer-feedback fixes (TR-011…TR-013) REQ` | [d](#d-req-ui-027) |
-| REQ-UI-028 | No control reports an unhandled error when its page stops answering during dispose | Verified | 100% | 2026-11-05 verify: PASS — test `REQ-UI-028 — dispose on a page that has stopped answering RE` | [d](#d-req-ui-028) |
-| REQ-UI-029 | Switch that is off can draw a visible border through Outlined (Chatur TR-014) | Verified | 100% | 2026-11-05 verify: PASS — test `REQ-UI-029 — Switch Outlined (Chatur TR-014) REQ-UI-029 an O` | [d](#d-req-ui-029) |
-| REQ-UI-030 | Each tab in EditorTabs can carry its own attributes through TabAttributes (Chatur TR-015) | Verified | 100% | 2026-11-05 verify: PASS — test `Chatur batch 5 — consumer-feedback fixes (TR-015…TR-017) REQ` | [d](#d-req-ui-030) |
-| REQ-UI-031 | A Stepper step can show an icon in its marker through Icon (Chatur TR-016) | Verified | 100% | 2026-11-05 verify: PASS — test `Chatur batch 5 — consumer-feedback fixes (TR-015…TR-017) REQ` | [d](#d-req-ui-031) |
-| REQ-UI-032 | Badge has a soft red Danger variant, and a text colour in Class replaces the variant's (Chatur TR-017) | Verified | 100% | 2026-11-05 verify: PASS — test `Chatur batch 5 — consumer-feedback fixes (TR-015…TR-017) REQ` | [d](#d-req-ui-032) |
-| REQ-UI-033 | EditorTabs close mark can be drawn by the consumer through CloseContent (Chatur TR-018) | Verified | 100% | 2026-11-05 verify: PASS — test `Chatur batch 6 — consumer-feedback fix (TR-018) REQ-UI-033 C` | [d](#d-req-ui-033) |
-| REQ-UI-034 | AlertDialogAction and AlertDialogCancel take an OnClick that runs before the dialog closes (Sevak TR-044) | Verified | 100% | 2026-11-05 verify: PASS — test `Sevak — consumer-feedback fixes (TR-044, TR-043, TR-023) REQ` | [d](#d-req-ui-034) |
-| REQ-UI-035 | An empty toast viewport lets clicks through to the page beneath it (Sevak TR-043) | Verified | 100% | 2026-11-05 verify: PASS — test `Sevak — consumer-feedback fixes (TR-044, TR-043, TR-023) REQ` | [d](#d-req-ui-035) |
-| REQ-UI-036 | ToastVariant gains Success, Info and Warning with matching ToastService methods (Sevak TR-023) | Verified | 100% | 2026-11-05 verify: PASS — test `Sevak — consumer-feedback fixes (TR-044, TR-043, TR-023) REQ` | [d](#d-req-ui-036) |
-| REQ-UI-037 | NumericInput and Slider emit valid, invariant ARIA range attributes (Sevak TR-033, TR-034) | Verified | 100% | 2026-11-05 verify: PASS — test `Sevak feedback — builder B (TR-033, TR-034, TR-039, TR-026, ` | [d](#d-req-ui-037) |
-| REQ-UI-038 | NumberInput fails the build with a message naming NumericInput (Sevak TR-039) | Verified | 100% | 2026-11-05 verify: PASS — test `Sevak feedback — builder B (TR-033, TR-034, TR-039, TR-026, ` | [d](#d-req-ui-038) |
-| REQ-UI-039 | Textarea takes Rows and MaxRows and grows with its content up to the cap (Sevak TR-026) | Verified | 100% | 2026-11-05 verify: PASS — test `Sevak feedback — builder B (TR-033, TR-034, TR-039, TR-026, ` | [d](#d-req-ui-039) |
-| REQ-UI-040 | Table family for a plain markup table: Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption (Sevak TR-028) | Verified | 100% | 2026-11-05 verify: PASS — test `Sevak feedback — table family, heading levels, chart attribu` | [d](#d-req-ui-040) |
-| REQ-UI-041 | CardTitle and AlertTitle take an As heading level (Sevak TR-008) | Verified | 100% | 2026-11-05 verify: PASS — test `Sevak feedback — table family, heading levels, chart attribu` | [d](#d-req-ui-041) |
-| REQ-UI-042 | Select shows its placeholder when the bound value matches no item (Sevak TR-024) | Verified | 100% | 2026-11-05 verify: PASS — test `Sevak feedback — builder B (TR-033, TR-034, TR-039, TR-026, ` | [d](#d-req-ui-042) |
-| REQ-UI-043 | The six chart components take unmatched attributes like every other component (Sevak TR-044 census) | Verified | 100% | 2026-11-05 verify: PASS — test `Sevak feedback — table family, heading levels, chart attribu` | [d](#d-req-ui-043) |
-| REQ-FN-011 | HtmlSanitizer on a stable 9.1.x release with no vulnerable AngleSharp (Sevak TR-037) | Verified | 100% | 2026-11-05 verify: PASS — test `Functional requirements REQ-FN-011 HtmlSanitizer is a stable` | [d](#d-req-fn-011) |
-| REQ-UI-044 | A Select inside a Dialog never freezes the page: a portal or positioning failure is logged and the list falls back, never thrown into the circuit (Sevak TR-041) | Verified | 100% | 2026-11-05 verify: PASS — test `Sevak feedback — a Select inside a Dialog never freezes the ` | [d](#d-req-ui-044) |
-| REQ-UI-045 | Chat family: ChatThread, ChatMessage and ChatComposer for a message thread with a composer (Sevak TR-006) | Verified | 100% | 2026-11-05 verify: PASS — test `Sevak feedback — chat family (TR-006) REQ-UI-045 messages al` | [d](#d-req-ui-045) |
-| REQ-UI-046 | DataTableColumn hides itself below a screen width through HideBelow (Chatur TR-019) | Verified | 100% | 2026-11-05 verify: PASS — test `Chatur TR-019 — a DataTable column hidden below a screen wid` | [d](#d-req-ui-046) |
-| REQ-UI-047 | Host CSS gets a documented cascade-layer slot between Preflight and the components (Lekhak TR-002) | Verified | 100% | 2026-11-05 verify: PASS — test `Lekhak feedback — host CSS, imports, tokens and Button borde` | [d](#d-req-ui-047) |
-| REQ-FN-012 | Agent reference explains coexisting with another component library and scopes ApexCharts to chart pages (Lekhak TR-003) | Verified | 100% | 2026-11-05 verify: PASS — test `Lekhak feedback — host CSS, imports, tokens and Button borde` | [d](#d-req-fn-012) |
-| REQ-UI-048 | Sidebar width tokens are declared through zero-specificity :where(:root) (Lekhak TR-004) | Verified | 100% | 2026-11-05 verify: PASS — test `Lekhak feedback — host CSS, imports, tokens and Button borde` | [d](#d-req-ui-048) |
-| REQ-UI-049 | A filled Button draws no border even when host CSS gives buttons one (Lekhak TR-006) | Verified | 100% | 2026-11-05 verify: PASS — test `Lekhak feedback — host CSS, imports, tokens and Button borde` | [d](#d-req-ui-049) |
-| REQ-UI-050 | Menubar, DropdownMenu and ContextMenu submenus: Sub, SubTrigger and SubContent, nestable three levels (Chatur TR-020) | Verified | 100% | 2026-11-05 verify: PASS — test `Chatur TR-020 — submenus in Menubar, DropdownMenu and Contex` | [d](#d-req-ui-050) |
-| REQ-UI-051 | A disabled menu item renders aria-disabled and data-disabled (Chatur TR-021) | Verified | 100% | 2026-11-05 verify: PASS — test `Chatur TR-021 — a disabled menu item is announced as disable` | [d](#d-req-ui-051) |
-| REQ-UI-052 | InputGroupButton is the button itself: the reference shows one button, and its attributes reach it (Lekhak TR-007) | Verified | 100% | 2026-11-05 verify: PASS — test `REQ-UI-052 InputGroupButton is the button itself REQ-UI-052 ` | [d](#d-req-ui-052) |
-| REQ-UI-053 | Toast description draws at full opacity so it clears WCAG 2.1 AA contrast (Sevak TR-045) | Verified | 100% | 2026-11-05 verify: PASS — test `Sevak TR-045 — toast description contrast REQ-UI-053 the toa` | [d](#d-req-ui-053) |
-| REQ-UI-054 | FileUpload AriaLabel and InputId reach the rendered file input (Sevak TR-046) | Verified | 100% | 2026-11-05 verify: PASS — test `Sevak TR-046 — FileUpload aria-label and input id REQ-UI-054` | [d](#d-req-ui-054) |
-| REQ-UI-055 | Select returns focus to its trigger after selection so Escape still dismisses a parent Dialog (TechieBlog TR-075) | Verified | 100% | 2026-11-05 verify: PASS — test `TechieBlog TR-075 — Select focus returns to trigger inside a` | [d](#d-req-ui-055) |
-| REQ-UI-056 | NumericInput supports nullable binding so an empty box binds null (Lekhak TR-008) | Verified | 100% | 2026-11-05 verify: PASS — test `Lekhak TR-008 — NumericInput nullable value binding REQ-UI-0` | [d](#d-req-ui-056) |
-| REQ-UI-057 | CardAction sits at the right edge of the title row when placed inside CardHeader (Lekhak TR-009) | Verified | 100% | 2026-11-05 verify: PASS — test `Lekhak TR-009 — CardAction positioned at the header right ed` | [d](#d-req-ui-057) |
-| REQ-UI-058 | A CardHeader without a CardAction keeps its description under the title and fits a 390 px viewport (Lekhak TR-010) | Verified | 100% | 2026-11-05 verify: PASS — test `Lekhak TR-010 — CardHeader without CardAction keeps descript` | [d](#d-req-ui-058) |
-| REQ-UI-059 | Sidebar active item renders data-active="true"/"false" and paints its active style (TechieBlog TR-076) | Verified | 100% | 2026-11-05 verify: PASS — test `TechieBlog TR-076 — sidebar active item renders and paints i` | [d](#d-req-ui-059) |
-| REQ-UI-061 | SelectValue renders its placeholder, not an exception, when its Select is bound to a value no item carries and the page re-renders (TechieBlog TR-077) | Verified | 100% | 2026-11-05 verify: PASS — test `TechieBlog TR-077 — Select bound to an unmatched value survi` | [d](#d-req-ui-061) |
-| REQ-UI-062 | A focused Input or SelectTrigger draws its ring on the border, a Label before a field keeps its own gap, and menu items are 10px across (Chatur TR-022) | Verified | 100% | 2026-11-05 verify: PASS — test `REQ-UI-062 a focused field in a Dialog has no ring offset an` | [d](#d-req-ui-062) |
-| REQ-UI-063 | Menubar arrow keys reach a submenu row in its on-screen place (Chatur TR-023) | Verified | 100% | 2026-11-05 verify: PASS — test `Chatur TR-023 — the arrow keys reach a submenu row in its pl` | [d](#d-req-ui-063) |
-| REQ-UI-064 | A Menubar submenu with no room on either side stays inside the window (Chatur TR-024) | Verified | 100% | 2026-11-05 verify: PASS — test `Chatur TR-024 — a submenu with no room on either side stays ` | [d](#d-req-ui-064) |
-| REQ-UI-065 | A Select bound to "" whose items never carry "" opens its list and keeps its placeholder, with or without a DisplayTextSelector that answers "" (Sevak TR-048) | Verified | 100% | 2026-11-12 verify: PASS — test `Sevak TR-048 — a Select bound to an empty string opens and k` | [d](#d-req-ui-065) |
-| REQ-UI-066 | CodeBlock's copy button takes CopyLabel, CopyButtonAttributes and reports OnCopied (Sevak TR-047) | Verified | 100% | 2026-11-12 verify: PASS — test `Sevak TR-047 — CodeBlock copy button takes a label, attribut` | [d](#d-req-ui-066) |
-| REQ-FN-013 | The published Auto demo host answers 404 for _framework/blazor.web.js, so its pages are never interactive | Verified | 100% | 2026-11-05 verify: PASS — test `Demo hosts REQ-FN-013 the host serves blazor.web.js and a me` | [d](#d-req-fn-013) |
-| REQ-UI-068 | A component torn down after its page released its JavaScript objects keeps the session (Sevak TR-049) | Verified | 100% | 2026-11-13 verify: PASS — test `Sevak TR-049 — a teardown after the page released its JavaSc` | [d](#d-req-ui-068) |
-| REQ-UI-069 | DatePicker closes on Escape and on a second click (Sevak TR-050) | Verified | 100% | 2026-12-16 verify: PASS — test `Sevak TR-050 — DatePicker closes on Escape and on a second c` | [d](#d-req-ui-069) |
-| REQ-UI-070 | A Badge draws its new Class when the value changes (TrStudio TR-016) | Verified | 100% | 2026-11-19 verify: PASS — test `TrStudio TR-016 — a Badge draws its new Class when the value` | [d](#d-req-ui-070) |
-| REQ-UI-071 | A DataTable column header can explain itself: HeaderTitle and HeaderTemplate (TfLens TR-041) | Verified | 100% | 2026-11-19 verify: PASS — test `TfLens TR-041 — a DataTable column header can explain itself` | [d](#d-req-ui-071) |
-| REQ-UI-072 | The shipped stylesheet carries the place-* utilities (Chatur TR-027) | Verified | 100% | 2026-11-19 verify: PASS — test `Chatur TR-027 — the shipped stylesheet carries the place-* u` | [d](#d-req-ui-072) |
-| REQ-UI-073 | LogView never states a line count other than the lines it shows (Chatur, owner report) | Verified | 100% | 2026-11-19 verify: PASS — test `Chatur — LogView never states a line count other than the li` | [d](#d-req-ui-073) |
-| REQ-UI-074 | A Select's list can be wider than its button (Chatur TR-026) | Verified | 100% | 2026-11-19 verify: PASS — test `Chatur TR-026 — a Select's list can be wider than its button` | [d](#d-req-ui-074) |
-| REQ-UI-075 | The sidebar's phone mode follows a one-step window resize (TrStudio TR-015) | Verified | 100% | 2026-11-19 verify: PASS — test `TrStudio TR-015 — the sidebar's phone mode follows a one-ste` | [d](#d-req-ui-075) |
-| REQ-UI-076 | A pulled-back submenu keeps its 8 px margin when its rows wrap (Chatur TR-025) | Verified | 100% | 2026-11-19 verify: PASS — test `Chatur TR-025 — a pulled-back submenu keeps its 8 px margin ` | [d](#d-req-ui-076) |
-| REQ-UI-077 | The Calendar can mark the days that have content (MyDiary TR-001) | Verified | 100% | 2026-11-19 verify: PASS — test `MyDiary TR-001 — the Calendar can mark the days that have co` | [d](#d-req-ui-077) |
-| REQ-UI-078 | A Combobox takes Id or id inside a Dialog without ending the session (Sevak TR-042) | Verified | 100% | 2026-11-19 verify: PASS — test `Sevak TR-042 — a Combobox takes Id or id inside a Dialog REQ` | [d](#d-req-ui-078) |
-| REQ-UI-079 | Leaving a page that registered keyboard shortcuts logs no unobserved task exception | Verified | 100% | 2026-11-19 verify: PASS — test `Keyboard shortcuts — leaving the page logs no unobserved tas` | [d](#d-req-ui-079) |
-| REQ-UI-084 | A Select item with only Text draws it, and the closed trigger reads it (AstroLyfe TR-016) | Verified | 100% | 2026-11-21 verify: PASS — test `AstroLyfe TR-016 — a SelectItem with only Text draws it REQ-` | [d](#d-req-ui-084) |
-| REQ-UI-085 | A Combobox Id lands on its trigger so a Label For reaches it (AstroLyfe TR-021) | Verified | 100% | 2026-11-21 verify: PASS — test `AstroLyfe TR-021 — Combobox Id reaches the trigger REQ-UI-08` | [d](#d-req-ui-085) |
-| REQ-UI-086 | A Select inside a modal Dialog opens and takes a choice (AstroLyfe TR-022) | Verified | 100% | 2026-11-21 verify: PASS — test `AstroLyfe TR-022 — a Select inside a modal Dialog opens REQ-` | [d](#d-req-ui-086) |
-| REQ-UI-087 | FileUpload DropzoneContent is drawn and listed in the AI reference (AstroLyfe TR-019) | Verified | 100% | 2026-11-21 verify: PASS — test `AstroLyfe TR-019 — FileUpload DropzoneContent is drawn and l` | [d](#d-req-ui-087) |
-| REQ-UI-092 | Icon tables are embedded data with no large method, so a precompiled Mac app renders icons (Chatur TR-030) | Verified | 100% | 2026-11-29 [REQ-UI-092] Mac run (`tests/mac-aot/run.sh`, Release, precompiled, no interpreter): the page reports its icons drawn, with these tables and the old ones. Chatur TR-030 was the app's own Dapper read, not the icons; the AI reference tells apps what to set. Not run on the Mac: the browser suite, 51 demo pages. | [d](#d-req-ui-092) |
-| REQ-UI-093 | A whole-box padding replaces earlier per-side classes, so header-less CardContent keeps its top padding (TechieBlog TR-078) | Verified | 100% | 2026-11-28 verify: PASS — test `TechieBlog TR-078 — a card part keeps the caller's padding R` | [d](#d-req-ui-093) |
-| REQ-UI-094 | SelectSeparator exists and the AlertDialog example shows Button children (Chatur TR-028) | Verified | 100% | 2026-11-28 verify: PASS — test `Chatur TR-028 — SelectSeparator compiles and the AlertDialog` | [d](#d-req-ui-094) |
-| REQ-UI-095 | A Select with MatchTriggerWidth false opens and picks without error (Sevak Senders) | Verified | 100% | 2026-11-28 verify: PASS — test `Sevak Senders — a Select with MatchTriggerWidth="false" REQ-` | [d](#d-req-ui-095) |
-| REQ-UI-101 | A caller that pages its own rows can sort the whole list (consumer entry TR-032) | Verified | 100% | 2026-12-07 verify: PASS — test `REQ-UI-101 the page that cuts its own rows sorts the whole l` | [d](#d-req-ui-101) |
-| REQ-UI-102 | The calendar year list follows MinDate and MaxDate (consumer entry TR-029) | Verified | 100% | 2026-12-16 verify: PASS — test `REQ-UI-102 the year list runs from MinDate to MaxDate and a ` | [d](#d-req-ui-102) |
-| REQ-UI-103 | Only a disabled Command or Combobox item carries a disabled attribute (consumer entry TR-030) | Verified | 100% | 2026-12-07 verify: PASS — test `REQ-UI-103 only a disabled list item carries a disabled attr` | [d](#d-req-ui-103) |
-| REQ-UI-104 | A Combobox list can grow to its longest item (consumer entry TR-031) | Verified | 100% | 2026-12-07 verify: PASS — test `REQ-UI-104 a Combobox with AutoWidth grows to its longest it` | [d](#d-req-ui-104) |
-| REQ-UI-105 | Floating lists open under their box on a page zoomed with CSS zoom (consumer entry TR-023) | Verified | 100% | 2026-12-07 verify: PASS — test `REQ-UI-105 a Select opens under its box at CSS zoom 1` | [d](#d-req-ui-105) |
-| REQ-UI-106 | A read-only Markdown view (Chatur markdown entry, decision 1 option A) | Verified | 100% | 2026-12-07 verify: PASS — test `REQ-UI-106 a reply is shown formatted inside Prose` | [d](#d-req-ui-106) |
-| REQ-UI-107 | TimePicker takes the time only on OK; Cancel, Escape and a click outside keep the old one | Verified | 100% | 2026-12-16 verify: PASS — test `REQ-UI-107 desktop light: the time reaches the form on OK on` | [d](#d-req-ui-107) |
-| REQ-UI-108 | DatePicker takes the day only on OK; choosing a day keeps the calendar open | Verified | 100% | 2026-12-16 verify: PASS — test `REQ-UI-108 desktop light: the day reaches the form on OK onl` | [d](#d-req-ui-108) |
-| REQ-UI-109 | DateRangePicker has Cancel beside Apply, and Clear waits for Apply | Verified | 100% | 2026-12-16 verify: PASS — test `REQ-UI-109 desktop light: the range reaches the form on Appl` | [d](#d-req-ui-109) |
+| REQ-UI-001 | Headless primitives (16) | Verified | 100% | 2026-12-26 verify: PASS — test `Rows the fix cycle touched REQ-UI-001 TR-036 leaving a page ` | [view](#d-req-ui-001) |
+| REQ-UI-002 | Form components (~28) | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-002 WebKit pointer, typing and dismissal` | [view](#d-req-ui-002) |
+| REQ-UI-003 | Layout & navigation components | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-003 AstroLyfe TR-036 first click after navigation and` | [view](#d-req-ui-003) |
+| REQ-UI-004 | Overlay & feedback components + reactive portal | Verified | 100% | 2026-12-26 verify: PASS — test `Standalone verifier scripts, one per row — part A REQ-UI-004` | [view](#d-req-ui-004) |
+| REQ-UI-005 | Data & content components (DataTable, Markdown/RichText editors) | Verified | 100% | 2026-12-26 verify: PASS — test `Rows the fix cycle touched REQ-UI-005 the DataTable demo sti` | [view](#d-req-ui-005) |
+| REQ-UI-006 | Display components | Verified | 100% | 2026-12-26 verify: PASS — test `Rows the fix cycle touched REQ-UI-006 display components ren` | [view](#d-req-ui-006) |
+| REQ-UI-007 | Toolbar component family | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-007 ToolbarExamples` | [view](#d-req-ui-007) |
+| REQ-UI-008 | Charts (6 types) | Verified | 100% | 2026-12-26 verify: PASS — test `Rows the fix cycle touched REQ-UI-008 each chart type still ` | [view](#d-req-ui-008) |
+| REQ-UI-009 | Icon libraries (Lucide/Heroicons/Feather) | Verified | 100% | 2026-12-26 verify: PASS — test `Standalone verifier scripts, one per row — part B REQ-UI-019` | [view](#d-req-ui-009) |
+| REQ-UI-010 | Theming & dark mode | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-010 AstroLyfe TR-025 System follows OS and explicit c` | [view](#d-req-ui-010) |
+| REQ-UI-011 | Demo apps (Server/WASM/Auto) + layout toggle | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-011 ServerLayoutRoundTrip` | [view](#d-req-ui-011) |
+| REQ-UI-012 | Universal `CaptureUnmatchedValues` attribute splatting | Verified | 100% | 2026-12-26 verify: PASS — test `Standalone verifier scripts, one per row — part B REQ-UI-018` | [view](#d-req-ui-012) |
+| REQ-UI-013 | `ButtonIcon`/`AlertIcon` wrappers (RZ10012-free) | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-013 IconWrappersCompile` | [view](#d-req-ui-013) |
+| REQ-UI-014 | AstroLyfe consumer-feedback fixes (TR-001…TR-009) incl. Grid/GridItem | Verified | 100% | 2026-12-26 verify: PASS — test `Standalone verifier scripts, one per row — part A REQ-UI-014` | [view](#d-req-ui-014) |
+| REQ-UI-015 | TrStudio consumer-feedback fixes (TR-001…TR-011) incl. Mac Catalyst packaging blocker | Verified | 100% | 2026-12-26 verify: PASS — test `Standalone verifier scripts, one per row — part B REQ-UI-015` | [view](#d-req-ui-015) |
+| REQ-UI-016 | AstroLyfe UAT-2/UAT-3 feedback (TR-010…TR-012): DataTable default chrome, Dialog vertical clamp, Select popover-token dependency | Verified | 100% | 2026-12-26 verify: PASS — test `Standalone verifier scripts, one per row — part A REQ-UI-016` | [view](#d-req-ui-016) |
+| REQ-UI-017 | TechieBlog consumer-feedback fixes (TR-001…TR-065): catalog-wide attribute splatting, accessibility corrections, Blazor Server text entry, full utility layer, contrast-validated tokens, 12 new components | Verified | 100% | 2026-12-26 verify: PASS — test `Chatur batch 2 — consumer-feedback fixes REQ-UI-017 Sortable` | [view](#d-req-ui-017) |
+| REQ-UI-018 | Resolve TechieBlog post-2.0.2 feedback (TR-068…TR-074 and related sub-findings) | Verified | 100% | 2026-12-26 verify: PASS — test `Standalone verifier scripts, one per row — part B REQ-UI-018` | [view](#d-req-ui-018) |
+| REQ-UI-019 | TfLens consumer-feedback fixes (TR-001…TR-027) | Verified | 100% | 2026-12-26 verify: PASS — test `Standalone verifier scripts, one per row — part B REQ-UI-019` | [view](#d-req-ui-019) |
+| REQ-FN-001 | .NET 8 → .NET 10 upgrade (all 10 projects) | Verified | 100% | 2026-12-26 verify: PASS — test `Functional requirements REQ-FN-001 every project targets net` | [view](#d-req-fn-001) |
+| REQ-FN-002 | Coding-standards enforcement (obj fields, file-scoped ns, ConfigureAwait) | Verified | 100% | 2026-12-26 verify: PASS — test `Functional requirements REQ-FN-002 the coding standards hold` | [view](#d-req-fn-002) |
+| REQ-FN-003 | XML documentation on public members | Verified | 100% | 2026-12-26 verify: PASS — test `Functional requirements REQ-FN-003 public members carry XML ` | [view](#d-req-fn-003) |
+| REQ-FN-004 | GitHub Packages CI/CD (publish-github-packages.yml + build.yml) | Verified | 100% | 2026-12-26 verify: PASS — test `Functional requirements REQ-FN-004 a published release puts ` | [view](#d-req-fn-004) |
+| REQ-FN-005 | Shared versioning from the release tag + Directory.Build.props metadata | Verified | 100% | 2026-12-26 verify: PASS — test `Functional requirements REQ-FN-005 one shared version from t` | [view](#d-req-fn-005) |
+| REQ-FN-006 | AI component reference document | Verified | 100% | 2026-12-26 verify: PASS — test `Functional requirements REQ-FN-006 the AI reference imports ` | [view](#d-req-fn-006) |
+| REQ-FN-007 | Claude Code skill (`/trblazeui`) | Verified | 100% | 2026-12-26 verify: PASS — test `Functional requirements REQ-FN-007 the Claude Code skill shi` | [view](#d-req-fn-007) |
+| REQ-FN-008 | OpenCode skill (`trblazeui`) | Verified | 100% | 2026-12-26 verify: PASS — test `Functional requirements REQ-FN-008 the OpenCode agent mirror` | [view](#d-req-fn-008) |
+| REQ-FN-009 | Clear NU1902 vulnerable-transitive-dependency build failure (AngleSharp via HtmlSanitizer) | Verified | 100% | 2026-12-26 verify: PASS — test `Functional requirements REQ-FN-009 the Release build carries` | [view](#d-req-fn-009) |
+| REQ-FN-010 | Package and deploy a native Codex `trblazeui` custom agent | Verified | 100% | 2026-12-26 verify: PASS — test `Functional requirements REQ-FN-010 the Codex agent definitio` | [view](#d-req-fn-010) |
+| REQ-NFR-001 | WCAG 2.1 AA accessibility baseline | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-NFR-001 RadioActivationAndExit` | [view](#d-req-nfr-001) |
+| REQ-NFR-002 | Zero-config pre-built CSS | Verified | 100% | 2026-12-26 verify: PASS — test `Non-functional requirements REQ-NFR-002 the pre-built styles` | [view](#d-req-nfr-002) |
+| REQ-NFR-003 | RichTextEditor HTML sanitization | Verified | 100% | 2026-12-26 verify: PASS — test `Non-functional requirements REQ-NFR-003 rich-text HTML is sa` | [view](#d-req-nfr-003) |
+| REQ-NFR-004 | Render-mode parity (Server/WASM/Auto) | Verified | 100% | 2026-12-26 verify: PASS — test `Non-functional requirements REQ-NFR-004 Server, WASM and Aut` | [view](#d-req-nfr-004) |
+| REQ-NFR-005 | Clean Release build (0 warnings / 0 errors, warnings-as-errors) | Verified | 100% | 2026-12-26 verify: PASS — test `Non-functional requirements REQ-NFR-005 the Release build is` | [view](#d-req-nfr-005) |
+| REQ-UI-020 | TfLens post-2.1.0 consumer-feedback fixes (TR-028…TR-035) | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-020 — TfLens post-2.1.0 consumer-feedback fixes (TR-0` | [d](#d-req-ui-020) |
+| REQ-UI-021 | Chatur consumer-feedback fixes (TR-001…TR-004): ScrollArea StickToEnd, TreeView, DiffView, ToggleGroup | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-021 — Chatur consumer-feedback fixes (TR-001…TR-004) ` | [d](#d-req-ui-021) |
+| REQ-UI-022 | Editable code area and an open-file tab strip (CodeEditor, EditorTabs) | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-022 gutter follows Rows and CSS height while scrolled` | [d](#d-req-ui-022) |
+| REQ-UI-023 | Inline indicator for work under way with no known end (Typing, Progress.Indeterminate) | Verified | 100% | 2026-12-26 verify: PASS — test `Chatur batch 2 — consumer-feedback fixes REQ-UI-023 Typing s` | [d](#d-req-ui-023) |
+| REQ-UI-024 | Panel for the output of a running command (LogView) | Verified | 100% | 2026-12-26 verify: PASS — test `Chatur batch 2 — consumer-feedback fixes REQ-UI-024 LogView ` | [d](#d-req-ui-024) |
+| REQ-UI-025 | List that drives a detail pane (NavList) | Verified | 100% | 2026-12-26 verify: PASS — test `Chatur batch 2 — consumer-feedback fixes REQ-UI-025 NavList ` | [d](#d-req-ui-025) |
+| REQ-UI-026 | DataTable rows, header row and choose-all control take attributes (Chatur TR-011) | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-026 AstroLyfe TR-028 pager exposes its bar, size, pag` | [d](#d-req-ui-026) |
+| REQ-UI-027 | ToggleGroup chosen item takes another look through OnVariant (Chatur TR-012) | Verified | 100% | 2026-12-26 verify: PASS — test `Chatur batch 3 — consumer-feedback fixes (TR-011…TR-013) REQ` | [d](#d-req-ui-027) |
+| REQ-UI-028 | No control reports an unhandled error when its page stops answering during dispose | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-028 — dispose on a page that has stopped answering RE` | [d](#d-req-ui-028) |
+| REQ-UI-029 | Switch that is off can draw a visible border through Outlined (Chatur TR-014) | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-029 — Switch Outlined (Chatur TR-014) REQ-UI-029 an O` | [d](#d-req-ui-029) |
+| REQ-UI-030 | Each tab in EditorTabs can carry its own attributes through TabAttributes (Chatur TR-015) | Verified | 100% | 2026-12-26 verify: PASS — test `Chatur batch 5 — consumer-feedback fixes (TR-015…TR-017) REQ` | [d](#d-req-ui-030) |
+| REQ-UI-031 | A Stepper step can show an icon in its marker through Icon (Chatur TR-016) | Verified | 100% | 2026-12-26 verify: PASS — test `Chatur batch 5 — consumer-feedback fixes (TR-015…TR-017) REQ` | [d](#d-req-ui-031) |
+| REQ-UI-032 | Badge has a soft red Danger variant, and a text colour in Class replaces the variant's (Chatur TR-017) | Verified | 100% | 2026-12-26 verify: PASS — test `Chatur batch 5 — consumer-feedback fixes (TR-015…TR-017) REQ` | [d](#d-req-ui-032) |
+| REQ-UI-033 | EditorTabs close mark can be drawn by the consumer through CloseContent (Chatur TR-018) | Verified | 100% | 2026-12-26 verify: PASS — test `Chatur batch 6 — consumer-feedback fix (TR-018) REQ-UI-033 C` | [d](#d-req-ui-033) |
+| REQ-UI-034 | AlertDialogAction and AlertDialogCancel take an OnClick that runs before the dialog closes (Sevak TR-044) | Verified | 100% | 2026-12-26 verify: PASS — test `Sevak — consumer-feedback fixes (TR-044, TR-043, TR-023) REQ` | [d](#d-req-ui-034) |
+| REQ-UI-035 | An empty toast viewport lets clicks through to the page beneath it (Sevak TR-043) | Verified | 100% | 2026-12-26 verify: PASS — test `Sevak — consumer-feedback fixes (TR-044, TR-043, TR-023) REQ` | [d](#d-req-ui-035) |
+| REQ-UI-036 | ToastVariant gains Success, Info and Warning with matching ToastService methods (Sevak TR-023) | Verified | 100% | 2026-12-26 verify: PASS — test `Sevak — consumer-feedback fixes (TR-044, TR-043, TR-023) REQ` | [d](#d-req-ui-036) |
+| REQ-UI-037 | NumericInput and Slider emit valid, invariant ARIA range attributes (Sevak TR-033, TR-034) | Verified | 100% | 2026-12-26 verify: PASS — test `Sevak feedback — builder B (TR-033, TR-034, TR-039, TR-026, ` | [d](#d-req-ui-037) |
+| REQ-UI-038 | NumberInput fails the build with a message naming NumericInput (Sevak TR-039) | Verified | 100% | 2026-12-26 verify: PASS — test `Sevak feedback — builder B (TR-033, TR-034, TR-039, TR-026, ` | [d](#d-req-ui-038) |
+| REQ-UI-039 | Textarea takes Rows and MaxRows and grows with its content up to the cap (Sevak TR-026) | Verified | 100% | 2026-12-26 verify: PASS — test `Sevak feedback — builder B (TR-033, TR-034, TR-039, TR-026, ` | [d](#d-req-ui-039) |
+| REQ-UI-040 | Table family for a plain markup table: Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption (Sevak TR-028) | Verified | 100% | 2026-12-26 verify: PASS — test `Sevak feedback — table family, heading levels, chart attribu` | [d](#d-req-ui-040) |
+| REQ-UI-041 | CardTitle and AlertTitle take an As heading level (Sevak TR-008) | Verified | 100% | 2026-12-26 verify: PASS — test `Sevak feedback — table family, heading levels, chart attribu` | [d](#d-req-ui-041) |
+| REQ-UI-042 | Select shows its placeholder when the bound value matches no item (Sevak TR-024) | Verified | 100% | 2026-12-26 verify: PASS — test `Sevak feedback — builder B (TR-033, TR-034, TR-039, TR-026, ` | [d](#d-req-ui-042) |
+| REQ-UI-043 | The six chart components take unmatched attributes like every other component (Sevak TR-044 census) | Verified | 100% | 2026-12-26 verify: PASS — test `Sevak feedback — table family, heading levels, chart attribu` | [d](#d-req-ui-043) |
+| REQ-FN-011 | HtmlSanitizer on a stable 9.1.x release with no vulnerable AngleSharp (Sevak TR-037) | Verified | 100% | 2026-12-26 verify: PASS — test `Functional requirements REQ-FN-011 HtmlSanitizer is a stable` | [d](#d-req-fn-011) |
+| REQ-UI-044 | A Select inside a Dialog never freezes the page: a portal or positioning failure is logged and the list falls back, never thrown into the circuit (Sevak TR-041) | Verified | 100% | 2026-12-26 verify: PASS — test `Sevak feedback — a Select inside a Dialog never freezes the ` | [d](#d-req-ui-044) |
+| REQ-UI-045 | Chat family: ChatThread, ChatMessage and ChatComposer for a message thread with a composer (Sevak TR-006) | Verified | 100% | 2026-12-26 verify: PASS — test `Sevak feedback — chat family (TR-006) REQ-UI-045 messages al` | [d](#d-req-ui-045) |
+| REQ-UI-046 | DataTableColumn hides itself below a screen width through HideBelow (Chatur TR-019) | Verified | 100% | 2026-12-26 verify: PASS — test `Chatur TR-019 — a DataTable column hidden below a screen wid` | [d](#d-req-ui-046) |
+| REQ-UI-047 | Host CSS gets a documented cascade-layer slot between Preflight and the components (Lekhak TR-002) | Verified | 100% | 2026-12-26 verify: PASS — test `Lekhak feedback — host CSS, imports, tokens and Button borde` | [d](#d-req-ui-047) |
+| REQ-FN-012 | Agent reference explains coexisting with another component library and scopes ApexCharts to chart pages (Lekhak TR-003) | Verified | 100% | 2026-12-26 verify: PASS — test `Lekhak feedback — host CSS, imports, tokens and Button borde` | [d](#d-req-fn-012) |
+| REQ-UI-048 | Sidebar width tokens are declared through zero-specificity :where(:root) (Lekhak TR-004) | Verified | 100% | 2026-12-26 verify: PASS — test `Lekhak feedback — host CSS, imports, tokens and Button borde` | [d](#d-req-ui-048) |
+| REQ-UI-049 | A filled Button draws no border even when host CSS gives buttons one (Lekhak TR-006) | Verified | 100% | 2026-12-26 verify: PASS — test `Lekhak feedback — host CSS, imports, tokens and Button borde` | [d](#d-req-ui-049) |
+| REQ-UI-050 | Menubar, DropdownMenu and ContextMenu submenus: Sub, SubTrigger and SubContent, nestable three levels (Chatur TR-020) | Verified | 100% | 2026-12-26 verify: PASS — test `Chatur TR-020 — submenus in Menubar, DropdownMenu and Contex` | [d](#d-req-ui-050) |
+| REQ-UI-051 | A disabled menu item renders aria-disabled and data-disabled (Chatur TR-021) | Verified | 100% | 2026-12-26 verify: PASS — test `Chatur TR-021 — a disabled menu item is announced as disable` | [d](#d-req-ui-051) |
+| REQ-UI-052 | InputGroupButton is the button itself: the reference shows one button, and its attributes reach it (Lekhak TR-007) | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-052 InputGroupButton is the button itself REQ-UI-052 ` | [d](#d-req-ui-052) |
+| REQ-UI-053 | Toast description draws at full opacity so it clears WCAG 2.1 AA contrast (Sevak TR-045) | Verified | 100% | 2026-12-26 verify: PASS — test `Sevak TR-045 — toast description contrast REQ-UI-053 the toa` | [d](#d-req-ui-053) |
+| REQ-UI-054 | FileUpload AriaLabel and InputId reach the rendered file input (Sevak TR-046) | Verified | 100% | 2026-12-26 verify: PASS — test `Sevak TR-046 — FileUpload aria-label and input id REQ-UI-054` | [d](#d-req-ui-054) |
+| REQ-UI-055 | Select returns focus to its trigger after selection so Escape still dismisses a parent Dialog (TechieBlog TR-075) | Verified | 100% | 2026-12-26 verify: PASS — test `TechieBlog TR-075 — Select focus returns to trigger inside a` | [d](#d-req-ui-055) |
+| REQ-UI-056 | NumericInput supports nullable binding so an empty box binds null (Lekhak TR-008) | Verified | 100% | 2026-12-26 verify: PASS — test `Lekhak TR-008 — NumericInput nullable value binding REQ-UI-0` | [d](#d-req-ui-056) |
+| REQ-UI-057 | CardAction sits at the right edge of the title row when placed inside CardHeader (Lekhak TR-009) | Verified | 100% | 2026-12-26 verify: PASS — test `Lekhak TR-009 — CardAction positioned at the header right ed` | [d](#d-req-ui-057) |
+| REQ-UI-058 | A CardHeader without a CardAction keeps its description under the title and fits a 390 px viewport (Lekhak TR-010) | Verified | 100% | 2026-12-26 verify: PASS — test `Lekhak TR-010 — CardHeader without CardAction keeps descript` | [d](#d-req-ui-058) |
+| REQ-UI-059 | Sidebar active item renders data-active="true"/"false" and paints its active style (TechieBlog TR-076) | Verified | 100% | 2026-12-26 verify: PASS — test `TechieBlog TR-076 — sidebar active item renders and paints i` | [d](#d-req-ui-059) |
+| REQ-UI-061 | SelectValue renders its placeholder, not an exception, when its Select is bound to a value no item carries and the page re-renders (TechieBlog TR-077) | Verified | 100% | 2026-12-26 verify: PASS — test `TechieBlog TR-077 — Select bound to an unmatched value survi` | [d](#d-req-ui-061) |
+| REQ-UI-062 | A focused Input or SelectTrigger draws its ring on the border, a Label before a field keeps its own gap, and menu items are 10px across (Chatur TR-022) | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-062 a focused field in a Dialog has no ring offset an` | [d](#d-req-ui-062) |
+| REQ-UI-063 | Menubar arrow keys reach a submenu row in its on-screen place (Chatur TR-023) | Verified | 100% | 2026-12-26 verify: PASS — test `Chatur TR-023 — the arrow keys reach a submenu row in its pl` | [d](#d-req-ui-063) |
+| REQ-UI-064 | A Menubar submenu with no room on either side stays inside the window (Chatur TR-024) | Verified | 100% | 2026-12-26 verify: PASS — test `Chatur TR-024 — a submenu with no room on either side stays ` | [d](#d-req-ui-064) |
+| REQ-UI-065 | A Select bound to "" whose items never carry "" opens its list and keeps its placeholder, with or without a DisplayTextSelector that answers "" (Sevak TR-048) | Verified | 100% | 2026-12-26 verify: PASS — test `Sevak TR-048 — a Select bound to an empty string opens and k` | [d](#d-req-ui-065) |
+| REQ-UI-066 | CodeBlock's copy button takes CopyLabel, CopyButtonAttributes and reports OnCopied (Sevak TR-047) | Verified | 100% | 2026-12-26 verify: PASS — test `Sevak TR-047 — CodeBlock copy button takes a label, attribut` | [d](#d-req-ui-066) |
+| REQ-FN-013 | The published Auto demo host answers 404 for _framework/blazor.web.js, so its pages are never interactive | Verified | 100% | 2026-12-26 verify: PASS — test `Demo hosts REQ-FN-013 the host serves blazor.web.js and a me` | [d](#d-req-fn-013) |
+| REQ-UI-068 | A component torn down after its page released its JavaScript objects keeps the session (Sevak TR-049) | Verified | 100% | 2026-12-26 verify: PASS — test `Sevak TR-049 — a teardown after the page released its JavaSc` | [d](#d-req-ui-068) |
+| REQ-UI-069 | DatePicker closes on Escape and on a second click (Sevak TR-050) | Verified | 100% | 2026-12-26 verify: PASS — test `Sevak TR-050 — DatePicker closes on Escape and on a second c` | [d](#d-req-ui-069) |
+| REQ-UI-070 | A Badge draws its new Class when the value changes (TrStudio TR-016) | Verified | 100% | 2026-12-26 verify: PASS — test `TrStudio TR-016 — a Badge draws its new Class when the value` | [d](#d-req-ui-070) |
+| REQ-UI-071 | A DataTable column header can explain itself: HeaderTitle and HeaderTemplate (TfLens TR-041) | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-071 AstroLyfe TR-024 header search filters only its c` | [d](#d-req-ui-071) |
+| REQ-UI-072 | The shipped stylesheet carries the place-* utilities (Chatur TR-027) | Verified | 100% | 2026-12-26 verify: PASS — test `Chatur TR-027 — the shipped stylesheet carries the place-* u` | [d](#d-req-ui-072) |
+| REQ-UI-073 | LogView never states a line count other than the lines it shows (Chatur, owner report) | Verified | 100% | 2026-12-26 verify: PASS — test `Chatur — LogView never states a line count other than the li` | [d](#d-req-ui-073) |
+| REQ-UI-074 | A Select's list can be wider than its button (Chatur TR-026) | Verified | 100% | 2026-12-26 verify: PASS — test `Chatur TR-026 — a Select's list can be wider than its button` | [d](#d-req-ui-074) |
+| REQ-UI-075 | The sidebar's phone mode follows a one-step window resize (TrStudio TR-015) | Verified | 100% | 2026-12-26 verify: PASS — test `TrStudio TR-015 — the sidebar's phone mode follows a one-ste` | [d](#d-req-ui-075) |
+| REQ-UI-076 | A pulled-back submenu keeps its 8 px margin when its rows wrap (Chatur TR-025) | Verified | 100% | 2026-12-26 verify: PASS — test `Chatur TR-025 — a pulled-back submenu keeps its 8 px margin ` | [d](#d-req-ui-076) |
+| REQ-UI-077 | The Calendar can mark the days that have content (MyDiary TR-001) | Verified | 100% | 2026-12-26 verify: PASS — test `MyDiary TR-001 — the Calendar can mark the days that have co` | [d](#d-req-ui-077) |
+| REQ-UI-078 | A Combobox takes Id or id inside a Dialog without ending the session (Sevak TR-042) | Verified | 100% | 2026-12-26 verify: PASS — test `Sevak TR-042 — a Combobox takes Id or id inside a Dialog REQ` | [d](#d-req-ui-078) |
+| REQ-UI-079 | Leaving a page that registered keyboard shortcuts logs no unobserved task exception | Verified | 100% | 2026-12-26 verify: PASS — test `Keyboard shortcuts — leaving the page logs no unobserved tas` | [d](#d-req-ui-079) |
+| REQ-UI-084 | A Select item with only Text draws it, and the closed trigger reads it (AstroLyfe TR-016) | Verified | 100% | 2026-12-26 verify: PASS — test `AstroLyfe TR-016 — a SelectItem with only Text draws it REQ-` | [d](#d-req-ui-084) |
+| REQ-UI-085 | A Combobox Id lands on its trigger so a Label For reaches it (AstroLyfe TR-021) | Verified | 100% | 2026-12-26 verify: PASS — test `AstroLyfe TR-021 — Combobox Id reaches the trigger REQ-UI-08` | [d](#d-req-ui-085) |
+| REQ-UI-086 | A Select inside a modal Dialog opens and takes a choice (AstroLyfe TR-022) | Verified | 100% | 2026-12-26 verify: PASS — test `AstroLyfe TR-022 — a Select inside a modal Dialog opens REQ-` | [d](#d-req-ui-086) |
+| REQ-UI-087 | FileUpload DropzoneContent is drawn and listed in the AI reference (AstroLyfe TR-019) | Verified | 100% | 2026-12-26 verify: PASS — test `AstroLyfe TR-019 — FileUpload DropzoneContent is drawn and l` | [d](#d-req-ui-087) |
+| REQ-UI-092 | Icon tables are embedded data with no large method, so a precompiled Mac app renders icons (Chatur TR-030) | Verified | 100% | 2026-12-26 verify: PASS — test `Chatur TR-030 — icons render in a precompiled Mac app REQ-UI` | [d](#d-req-ui-092) |
+| REQ-UI-093 | A whole-box padding replaces earlier per-side classes, so header-less CardContent keeps its top padding (TechieBlog TR-078) | Verified | 100% | 2026-12-26 verify: PASS — test `TechieBlog TR-078 — a card part keeps the caller's padding R` | [d](#d-req-ui-093) |
+| REQ-UI-094 | SelectSeparator exists and the AlertDialog example shows Button children (Chatur TR-028) | Verified | 100% | 2026-12-26 verify: PASS — test `Chatur TR-028 — SelectSeparator compiles and the AlertDialog` | [d](#d-req-ui-094) |
+| REQ-UI-095 | A Select with MatchTriggerWidth false opens and picks without error (Sevak Senders) | Verified | 100% | 2026-12-26 verify: PASS — test `Sevak Senders — a Select with MatchTriggerWidth="false" REQ-` | [d](#d-req-ui-095) |
+| REQ-UI-101 | A caller that pages its own rows can sort the whole list (consumer entry TR-032) | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-101 the page that cuts its own rows sorts the whole l` | [d](#d-req-ui-101) |
+| REQ-UI-102 | The calendar year list follows MinDate and MaxDate (consumer entry TR-029) | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-102 the year list runs from MinDate to MaxDate and a ` | [d](#d-req-ui-102) |
+| REQ-UI-103 | Only a disabled Command or Combobox item carries a disabled attribute (consumer entry TR-030) | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-103 only a disabled list item carries a disabled attr` | [d](#d-req-ui-103) |
+| REQ-UI-104 | A Combobox list can grow to its longest item (consumer entry TR-031) | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-104 a Combobox with AutoWidth grows to its longest it` | [d](#d-req-ui-104) |
+| REQ-UI-105 | Floating lists open under their box on a page zoomed with CSS zoom (consumer entry TR-023) | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-105 WebKit Select and Popover placement` | [d](#d-req-ui-105) |
+| REQ-UI-106 | A read-only Markdown view (Chatur markdown entry, decision 1 option A) | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-106 AstroLyfe TR-039 editor preview matches the read-` | [d](#d-req-ui-106) |
+| REQ-UI-107 | TimePicker takes the time only on OK; Cancel, Escape and a click outside keep the old one | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-107 desktop light: the time reaches the form on OK on` | [d](#d-req-ui-107) |
+| REQ-UI-108 | DatePicker takes the day only on OK; choosing a day keeps the calendar open | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-108 desktop light: the day reaches the form on OK onl` | [d](#d-req-ui-108) |
+| REQ-UI-109 | DateRangePicker has Cancel beside Apply, and Clear waits for Apply | Verified | 100% | 2026-12-26 verify: PASS — test `REQ-UI-109 desktop light: the range reaches the form on Appl` | [d](#d-req-ui-109) |
+| REQ-UI-110 | Item follows Href | Verified | 100% | [REQ-UI-110] Kal TR-UI-001; 2026-12-31 verify: PASS | [d](#d-req-ui-110) |
+| REQ-UI-111 | Input binds explicit input events | Verified | 100% | [REQ-UI-111] Kal TR-UI-002; 2026-12-31 verify: PASS | [d](#d-req-ui-111) |
+| REQ-UI-112 | Phone menu lifetime | Verified | 100% | [REQ-UI-112] Kal TR-UI-003; 2026-12-31 verify: PASS | [d](#d-req-ui-112) |
+| REQ-UI-113 | Quill host instructions | Verified | 100% | [REQ-UI-113] Kal TR-UI-004 reference test passed; 2026-12-31 verify: PASS | [d](#d-req-ui-113) |
+| REQ-UI-114 | Rich text wrapping | Verified | 100% | [REQ-UI-114] Kal TR-UI-005; 2026-12-31 verify: PASS | [d](#d-req-ui-114) |
+| REQ-UI-115 | Programmatic focus | Verified | 100% | [REQ-UI-115] Kal TR-UI-006; 2026-12-31 verify: PASS | [d](#d-req-ui-115) |
+| REQ-UI-116 | Range trigger and month names | Verified | 100% | [REQ-UI-116] Kal TR-UI-007; 2026-12-31 verify: PASS | [d](#d-req-ui-116) |
+| REQ-UI-117 | Clear OTP | Verified | 100% | [REQ-UI-117] Kal TR-UI-008; 2026-12-31 reverify: PASS — cleared and retried on the same inputs. | [d](#d-req-ui-117) |
+| REQ-UI-118 | Mask OTP | Verified | 100% | [REQ-UI-118] Kal TR-UI-009; 2026-12-31 reverify: PASS — masked numeric PIN bound, completed and cleared. | [d](#d-req-ui-118) |
+| REQ-UI-119 | Rapid OTP entry | Verified | 100% | [REQ-UI-119] Kal TR-UI-010; 2026-12-31 reverify: PASS — first PIN 2468 completed once on Server, Auto and WASM with the focus module delayed 1.8 seconds. | [d](#d-req-ui-119) |
+| REQ-UI-120 | Close phone navigation | Verified | 100% | [REQ-UI-120] Kal TR-UI-011; 2026-12-31 verify: PASS | [d](#d-req-ui-120) |
+| REQ-UI-121 | Dialog focus rings | Verified | 100% | [REQ-UI-121] Kal TR-UI-012; 2026-12-31 verify: PASS | [d](#d-req-ui-121) |
+| REQ-UI-122 | Success toast style | Verified | 100% | [REQ-UI-122] Kal TR-UI-013; 2026-12-31 verify: PASS | [d](#d-req-ui-122) |
+| REQ-UI-123 | Android file selection | Verified | 100% | [REQ-UI-123] Kal TR-UI-014 — 2026-12-31 verify: PASS — Mac Release build and both browser tests passed. Retained Android 16 picker tests showed plan.json and plan.zip disabled before the fix and selected in the demo after it (run-output/2026-12-31/android/device-after.txt). | [d](#d-req-ui-123) |
+| REQ-UI-124 | CodeEditor debugger lines | Verified | 100% | [REQ-UI-124] Chatur TR-035; 2026-12-31 verify: PASS | [d](#d-req-ui-124) |
 
 **Status values:** `Not Started` · `In Progress` · `Implemented` · `Verified` · `Done (pre-existing)` (migrated as already complete — do NOT rebuild) · `Needs re-verify` · `PARTIAL` · `FAIL` · `Blocked` · `N/A`.
 
 **% guide:** `0` not started · `25` scaffolded · `50` in progress · `75` implemented-unverified · `100` verified.
 
 ## UI / Pages
+
 
 <!-- Component-library "pages" = demo pages under demos/TrBlazeUI.Demo.Shared/Pages. UI REQs map to component families, not mockups (this library predates the mockup flow). -->
 
@@ -151,9 +171,12 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 
 <a id="d-req-ui-002"></a>
 - **REQ-UI-002** — ~28 form components with two-way binding and validation compatibility. *Demo:* `/components/*`. (extends BRD-4 to BRD-12)
+  - AstroLyfe TR-037, TR-038, TR-041: accepted HEIC reaches FilesChanged without a preview; refusals have reasons. Modal MultiSelect delivers ValuesChanged. Labels work, tags wrap and remove buttons are separate.
+    With a long option visible, check the 300 px default, explicit fixed width, requested growth and trigger width.
   - *Acceptance:* Button, Input, Textarea, Checkbox, Switch, RadioGroup, Toggle, Select, NativeSelect, Combobox, MultiSelect, Calendar, DatePicker, DateRangePicker, TimePicker, NumericInput, CurrencyInput, MaskedInput, InputOTP, InputGroup, Slider, RangeSlider, Rating, ColorPicker, FileUpload, Field, Label all render and bind.
 
 <a id="d-req-ui-003"></a>
+  - AstroLyfe TR-036 and TR-040: after navigation and Escape, one click opens another menu. First, Last, numbers and labelled page jump share one state; navigation and numbers accept different variants.
 - **REQ-UI-003** — Layout & navigation: Sidebar (22 parts, collapsible, variants, mobile sheet, Ctrl/Cmd+B, persistence), Card, Resizable, ScrollArea, AspectRatio, Separator, Item, Breadcrumb, NavigationMenu, Menubar, Pagination, ResponsiveNav, Tabs. (extends BRD-13 to BRD-18)
   - *Acceptance:* shell composes; sidebar collapse persists; horizontal nav dropdowns don't clip (FloatingPortal fix). *(The Sidebar analyzer issue that previously blocked the Release build is resolved — see REQ-NFR-005.)*
 
@@ -183,6 +206,8 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 
 <a id="d-req-ui-010"></a>
 - **REQ-UI-010** — Theming: shadcn/tweakcn CSS variables in `theme.css`; `.dark` class dark mode; OKLCH colors. (extends BRD-35 to BRD-37)
+  - AstroLyfe TR-025: Light, Dark and System persist; only System follows device changes.
+    Added 26 December: before styles load and with Blazor delayed, the demo respects saved Light, Dark and System, including either system preference.
   - *Acceptance:* swapping theme variables restyles all components; dark mode toggles.
 
 <a id="d-req-ui-011"></a>
@@ -302,10 +327,12 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
   - *(Acceptance line written 2026-09-12 by the verifier from this row's own description; no scope changed.)*
 
 <a id="d-req-fn-009"></a>
+  - Evidence must include an enabled audit on the same restore as the Release log and resolved dependency list. An offline compile alone does not count.
 - **REQ-FN-009** — The strict Release build (`dotnet build TrBlazeUI.sln -c Release -p:CI=true`) must restore and compile with **0 NU1902** audit errors. Currently `HtmlSanitizer 9.0.892` (referenced by `TrBlazeUI.Components` for REQ-NFR-003) drags in `AngleSharp 0.17.1`, which carries a known moderate-severity advisory (GHSA-pgww-w46g-26qg); NuGetAudit raises NU1902 and `TreatWarningsAsErrors` turns it into 6 build errors across the shipped library + all demo hosts. *Logged from triage 2026-07-18.* (extends BRD-49)
   - *Acceptance:* `dotnet build TrBlazeUI.sln -c Release -p:CI=true` returns **0 warnings / 0 errors** again — no NU1902 — achieved by upgrading `HtmlSanitizer` to a version whose transitive `AngleSharp` is patched (or an explicit patched `AngleSharp` PackageReference / a justified, scoped `NuGetAuditSuppress` with a comment); RichTextEditor sanitization (REQ-NFR-003) still functions; then REQ-NFR-005 re-verifies to `Verified`.
 
 <a id="d-req-fn-010"></a>
+  - Build both consumers in this run with a new project-local writable cache. Do not reuse deployment files.
 - **REQ-FN-010** — Ship a library-owned Codex specialist definition with the NuGet package. (extends BRD-45/BRD-46)
   - *Acceptance:* `docs/skills/codex-trblazeui.toml` is packed and deployed to `.codex/agents/trblazeui.toml`; it uses plain `developer_instructions`, reads `.trblazeui/TrBlazeUI-AI-Reference.md`, follows consumer `AGENTS.md`, preserves unrelated consumer files, and is discoverable in a clean NuGet-only Codex consumer after `dotnet build`.
 
@@ -360,6 +387,7 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 
 - <a id="d-req-ui-026"></a> **REQ-UI-026** (extends BRD-25 DataTable) DataTable rows, header row and choose-all control take attributes (Chatur TR-011)
   - *Acceptance:* When a consumer passes RowAttributes, HeaderRowAttributes and SelectAllAttributes on the DataTable demo screen, then each row, the header row and the choose-all control carry them and keep their own styling.
+  - AstroLyfe TR-028, Chatur TR-033: pager, size, current page and individual navigation buttons have separate selectors; TableAttributes targets the table.
 
 - <a id="d-req-ui-027"></a> **REQ-UI-027** (extends BRD-6 ToggleGroup) ToggleGroup chosen item takes another look through OnVariant (Chatur TR-012)
   - *Acceptance:* When a consumer sets OnVariant to Card or Primary on the Toggle Group demo screen, then the chosen item paints that colour, and a group that sets nothing stays accent.
@@ -389,6 +417,8 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 
 - <a id="d-req-ui-034"></a> **REQ-UI-034** (extends BRD-19 Dialog, AlertDialog) AlertDialogAction and AlertDialogCancel take an OnClick that runs before the dialog closes (Sevak TR-044)
   - *Acceptance:* When a consumer sets OnClick on AlertDialogAction on the Alert Dialog demo screen, then the handler runs and the dialog closes.
+  - TrStudio TR-017: a text-only Cancel renders an outline button and closes the controlled dialog; child buttons keep working.
+    Text, icon with text, an existing button and both explicit modes each provide one accessible button, one callback per keyboard activation and working PreventClose.
   - *Mockup:* [mockups/sevak-backup.html](mockups/sevak-backup.html), the restore confirmation; copied unchanged from Sevak's `docs/mockups/` on 2026-10-07 — the consumer's design, not a library screen.
 
 - <a id="d-req-ui-035"></a> **REQ-UI-035** (extends BRD-24 Toasts) An empty toast viewport lets clicks through to the page beneath it (Sevak TR-043)
@@ -460,7 +490,9 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 
 ## Editor
 
-- <a id="d-req-ui-022"></a> **REQ-UI-022** (BRD-pending) Editable code area and an open-file tab strip (CodeEditor, EditorTabs)
+- <a id="d-req-ui-022"></a> **REQ-UI-022** (BRD-15) Editable code area and an open-file tab strip (CodeEditor, EditorTabs)
+  - Chatur TR-031, TR-032, TR-034: line 300 and caret in view; blur, quick replacement and disposal deliver pending edits once to the original file; dot before or after the name.
+    Line numbers follow the visible text when resized and scrolled with Rows or 600 px CSS height.
   - *Acceptance:* When a Chatur developer edits a source file on the Editor screen, then an editable code area binds its text two ways, shows line numbers, indents on Tab instead of moving focus, and a tab strip above it gives each open file a close button and an unsaved mark.
 
 
@@ -591,19 +623,23 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
   - *Acceptance:* When the calendar is open on /components/date-picker, then Escape or a second click on its button closes it, and focus returns to the button
 
 - <a id="d-req-ui-108"></a> **REQ-UI-108** (BRD-8) DatePicker takes the day only on OK; choosing a day keeps the calendar open
+  - Sevak TR-051: at 950 × 546 with To at y=180, 30 November and both actions are fully reachable; OK saves and Cancel keeps the prior date.
+    Other popups keep their former placement unless overlap is requested, including when remote positioning is unavailable.
   - *Acceptance:* When a person chooses a day on /components/date-picker, then the form changes only after OK
 
 
 ## Badge
 
-- <a id="d-req-ui-070"></a> **REQ-UI-070** (BRD-pending) A Badge draws its new Class when the value changes (TrStudio TR-016)
+- <a id="d-req-ui-070"></a> **REQ-UI-070** (BRD-28) A Badge draws its new Class when the value changes (TrStudio TR-016)
+  - TrStudio TR-019: a visible gap separates a dot and the adjacent text without app styling.
   - *Acceptance:* When a Badge's Class changes after a click on /verify-trstudio-tr016, then the rendered badge carries the new class and colour
 
 
 ## DataTable
 
-- <a id="d-req-ui-071"></a> **REQ-UI-071** (BRD-pending) A DataTable column header can explain itself: HeaderTitle and HeaderTemplate (TfLens TR-041)
+- <a id="d-req-ui-071"></a> **REQ-UI-071** (BRD-25) A DataTable column header can explain itself: HeaderTitle and HeaderTemplate (TfLens TR-041)
   - *Acceptance:* When a DataTableColumn sets HeaderTitle or HeaderTemplate on /verify-tflens-tr041, then the header cell shows that title or content
+  - AstroLyfe TR-024: entering and clearing a header filter affects only its column and never sorts it. The sort control remains usable.
 
 - <a id="d-req-ui-101"></a> **REQ-UI-101** (BRD-pending) A caller that pages its own rows can sort the whole list (consumer entry TR-032)
   - *Acceptance:* When a DataTable with ManualSorting on /verify-dec07 has a sortable header clicked, then OnSort names the column and direction and the rows stay in the order the page gave
@@ -665,13 +701,17 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 
 ## Positioning
 
-- <a id="d-req-ui-105"></a> **REQ-UI-105** (BRD-pending) Floating lists open under their box on a page zoomed with CSS zoom (consumer entry TR-023)
+- <a id="d-req-ui-105"></a> **REQ-UI-105** (BRD-21) Floating lists open under their box on a page zoomed with CSS zoom (consumer entry TR-023)
+  - A package-only consumer needs no outside script or global setup. Check local modules and notices, compatible preloading and fallback with the local module withheld.
+  - TrStudio TR-018: at 150% CSS zoom and 900 px height, Select and DropdownMenu align and their last items work in Chromium and WebKit.
+  - Both engines must show Close as the selected action. Run both zoom cases on the same build.
   - *Acceptance:* When a Select or Popover opens on /verify-dec07 with CSS zoom 1.3 or 0.8, then it opens against its own box
 
 
 ## verify-markdown
 
 - <a id="d-req-ui-106"></a> **REQ-UI-106** (BRD-26) A read-only Markdown view (Chatur markdown entry, decision 1 option A)
+  - AstroLyfe TR-039: using Markdown in PreviewTemplate gives identical headings and line breaks to the read-only view.
   - *Acceptance:* When a reply is shown on /verify-markdown, then its markdown is formatted, its HTML is plain text, and its unsafe link has no address
 
 
@@ -685,3 +725,36 @@ Deliver and maintain TrBlazeUI — a .NET 10 Blazor UI component library (16 hea
 
 - <a id="d-req-ui-109"></a> **REQ-UI-109** (BRD-8) DateRangePicker has Cancel beside Apply, and Clear waits for Apply
   - *Acceptance:* When a person presses Clear or Cancel on /components/date-range-picker, then the form keeps its range until Apply
+
+## Consumer demo checks
+
+- <a id="d-req-ui-110"></a> **REQ-UI-110** (BRD-16) Item
+  - *Acceptance:* When an Item has only Href on the demo, then it is a keyboard link with the given query string.
+- <a id="d-req-ui-111"></a> **REQ-UI-111** (BRD-5) Input
+  - *Acceptance:* When someone types on the Input demo using explicit oninput binding, then Save reads the text without losing ordinary binding.
+- <a id="d-req-ui-112"></a> **REQ-UI-112** (BRD-13) Sidebar
+  - *Acceptance:* When a 390 px sidebar is closed on the demo, then the sheet is absent as documented and opening mounts it.
+- <a id="d-req-ui-113"></a> **REQ-UI-113** (BRD-56) Quill
+  - *Acceptance:* When the developer reads the setup on the RichTextEditor reference page, then local script, stylesheet and load order are shown.
+- <a id="d-req-ui-114"></a> **REQ-UI-114** (BRD-27) RichTextEditor
+  - *Acceptance:* When someone types a sentence on the editor demo, then Value and GetHtmlAsync return wrapping spaces and retain intentional non-breaking spaces.
+- <a id="d-req-ui-115"></a> **REQ-UI-115** (BRD-55) Focus
+  - *Acceptance:* When FocusAsync runs on the forms demo, then Input or Textarea gains keyboard focus.
+- <a id="d-req-ui-116"></a> **REQ-UI-116** (BRD-8) DateRangePicker
+  - *Acceptance:* When a picker opens on the demo, then its trigger has the supplied attributes and both month buttons have accessible names.
+- <a id="d-req-ui-117"></a> **REQ-UI-117** (BRD-9) Reset
+  - *Acceptance:* When the parent clears the code on the OTP demo, then every box clears and a new code works without remounting.
+- <a id="d-req-ui-118"></a> **REQ-UI-118** (BRD-54) Mask
+  - *Acceptance:* When masking is enabled on the OTP demo, then digits are hidden with numeric input and unchanged binding.
+- <a id="d-req-ui-119"></a> **REQ-UI-119** (BRD-9) Speed
+  - *Acceptance:* When 2468 is typed with zero delay on the Server OTP demo, then the value is 2468.
+- <a id="d-req-ui-120"></a> **REQ-UI-120** (BRD-13) Mobile navigation
+  - *Acceptance:* When a link changes pages on the mobile demo, then the sheet closes by default without changing desktop state.
+- <a id="d-req-ui-121"></a> **REQ-UI-121** (BRD-19) Dialog
+  - *Acceptance:* When tabbing on the Dialog demo, then the first and last focus rings fit inside the scroll area.
+- <a id="d-req-ui-122"></a> **REQ-UI-122** (BRD-24) Toast
+  - *Acceptance:* When Success is called on the demo, then it matches the explicit success variant.
+- <a id="d-req-ui-123"></a> **REQ-UI-123** (BRD-11) FileUpload
+  - *Acceptance:* When the Android picker opens from the demo with .json,.zip, then both types are selectable.
+- <a id="d-req-ui-124"></a> **REQ-UI-124** (BRD-57) CodeEditor
+  - *Acceptance:* When a developer clicks a gutter on the editor demo, then it reports the line, shows three marker kinds and tips, tracks the caret and selects a line in view.

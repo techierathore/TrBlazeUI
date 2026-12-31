@@ -26,7 +26,7 @@
             <p class="text-sm text-muted-foreground">Simple table with no sorting, pagination, or selection</p>
         </div>
 
-        <div class="rounded-md border">
+        <div class="rounded-md border overflow-x-auto">
             <Table TData="Person" Data="@people" Class="w-full caption-bottom text-sm">
                 <TableHeader Class="[&_tr]:border-b">
                     <TableRow TData="Person" Class="border-b transition-colors hover:bg-muted/50">
@@ -58,7 +58,7 @@
             <p class="text-sm text-muted-foreground">Table with an actions dropdown menu for each row</p>
         </div>
 
-        <div class="rounded-md border">
+        <div class="rounded-md border overflow-x-auto">
             <Table TData="Person" Data="@people" Class="w-full caption-bottom text-sm">
                 <TableHeader Class="[&_tr]:border-b">
                     <TableRow TData="Person" Class="border-b transition-colors hover:bg-muted/50">
@@ -77,8 +77,8 @@
                             <TableCell Class="p-4 align-middle">@person.Department</TableCell>
                             <TableCell Class="p-4 align-middle text-right">
                                 <DropdownMenu>
-                                    <DropdownMenuTrigger>
-                                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon" Class="h-8 w-8" AriaLabel="Open menu">
+                                    <DropdownMenuTrigger AsChild>
+                                        <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon" Class="h-8 w-8" AriaLabel="@($"Open menu for {person.Name}")">
                                             <LucideIcon Name="ellipsis" Size="16" />
                                         </Button>
                                     </DropdownMenuTrigger>
@@ -130,7 +130,7 @@
             <p class="text-sm text-muted-foreground">Click column headers to sort. Three-state cycle: None → Ascending → Descending → None</p>
         </div>
 
-        <div class="rounded-md border">
+        <div class="rounded-md border overflow-x-auto">
             <Table TData="Person" Data="@GetSortedPeople()" @bind-State="@sortableTableState" Class="w-full caption-bottom text-sm">
                 <TableHeader Class="[&_tr]:border-b">
                     <TableRow TData="Person" Class="border-b transition-colors hover:bg-muted/50">
@@ -231,7 +231,7 @@
         </div>
 
         <div class="space-y-4">
-            <div class="rounded-md border">
+            <div class="rounded-md border overflow-x-auto">
                 <Table TData="Person" Data="@largePeopleDataset" @bind-State="@paginatedTableState"
                        OnPageChange="@HandlePaginationChange"
                        OnPageSizeChange="@HandlePaginationChange"
@@ -262,15 +262,15 @@
                              OnPageChange="@HandlePaginationChange"
                              OnPageSizeChange="@HandlePaginationChange">
                 <PaginationTemplate Context="context">
-                    <div class="flex items-center justify-between px-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 px-2">
                         <div class="flex-1 text-sm text-muted-foreground">
                             @context.GetPageInfoText()
                         </div>
-                        <div class="flex items-center space-x-6 lg:space-x-8">
+                        <div class="flex flex-wrap items-center gap-4 lg:gap-8">
                             <div class="flex items-center space-x-2">
-                                <p class="text-sm font-medium">Rows per page</p>
-                                <select @onchange="@((e) => context.ChangePageSize(int.Parse(e.Value?.ToString() ?? "10")))"
-                                        class="h-8 w-[70px] rounded-md border border-input bg-background px-2 py-1 text-sm">
+                                <label for="paginated-page-size" class="text-sm font-medium">Rows per page</label>
+                                <select id="paginated-page-size" @onchange="@((e) => context.ChangePageSize(int.Parse(e.Value?.ToString() ?? "10")))"
+                                        class="h-8 w-20 shrink-0 rounded-md border border-input bg-background px-2 py-1 text-sm">
                                     @foreach (var size in context.PageSizeOptions)
                                     {
                                         <option value="@size" selected="@(context.State.PageSize == size)">@size</option>
@@ -334,7 +334,7 @@
         </div>
 
         <div class="space-y-4">
-            <div class="rounded-md border">
+            <div class="rounded-md border overflow-x-auto">
                 <Table TData="Person" Data="@people" @bind-State="@selectableTableState"
                        SelectionMode="SelectionMode.Multiple"
                        EnableKeyboardNavigation="@enableKeyboardNavigation"
@@ -375,10 +375,10 @@
                                 <TableCell Class="p-4 align-middle">@person.Email</TableCell>
                                 <TableCell Class="p-4 align-middle">@person.Age</TableCell>
                                 <TableCell Class="p-4 align-middle">@person.Department</TableCell>
-                                <TableCell Class="p-4 align-middle text-right" @onclick:stopPropagation="true">
+                                <TableCell Class="p-4 align-middle text-right" @onclick:stopPropagation="true" @onkeydown:stopPropagation="true">
                                     <DropdownMenu>
-                                        <DropdownMenuTrigger>
-                                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon" Class="h-8 w-8" AriaLabel="Open menu">
+                                        <DropdownMenuTrigger AsChild>
+                                            <Button Variant="ButtonVariant.Ghost" Size="ButtonSize.Icon" Class="h-8 w-8" AriaLabel="@($"Open menu for {person.Name}")">
                                                 <LucideIcon Name="ellipsis" Size="16" />
                                             </Button>
                                         </DropdownMenuTrigger>
@@ -441,7 +441,7 @@
         </div>
 
         <div class="space-y-4">
-            <div class="rounded-md border">
+            <div class="rounded-md border overflow-x-auto">
                 <Table TData="Person" Data="@GetSortedCombinedData()" @bind-State="@combinedTableState"
                        SelectionMode="SelectionMode.Multiple"
                        OnPageChange="@HandleCombinedPaginationChange"
@@ -475,11 +475,8 @@
                                         }
                                     </div>
                                     <Popover>
-                                        <PopoverTrigger>
-                                            <button class="inline-flex items-center justify-center h-6 w-6 rounded hover:bg-accent @(!string.IsNullOrWhiteSpace(combinedNameFilter) ? "text-primary" : "text-muted-foreground")"
-                                                    aria-label="Filter name">
-                                                <LucideIcon Name="filter" Size="14" />
-                                            </button>
+                                        <PopoverTrigger class="@FilterClass(combinedNameFilter)" aria-label="Filter name">
+                                            <LucideIcon Name="filter" Size="14" />
                                         </PopoverTrigger>
                                         <PopoverContent Class="w-64 p-4 bg-popover text-popover-foreground rounded-md border shadow-md" Align="PopoverAlign.Start">
                                             <div class="space-y-2">
@@ -520,11 +517,8 @@
                                         }
                                     </div>
                                     <Popover>
-                                        <PopoverTrigger>
-                                            <button class="inline-flex items-center justify-center h-6 w-6 rounded hover:bg-accent @(!string.IsNullOrWhiteSpace(combinedEmailFilter) ? "text-primary" : "text-muted-foreground")"
-                                                    aria-label="Filter email">
-                                                <LucideIcon Name="filter" Size="14" />
-                                            </button>
+                                        <PopoverTrigger class="@FilterClass(combinedEmailFilter)" aria-label="Filter email">
+                                            <LucideIcon Name="filter" Size="14" />
                                         </PopoverTrigger>
                                         <PopoverContent Class="w-64 p-4 bg-popover text-popover-foreground rounded-md border shadow-md" Align="PopoverAlign.Start">
                                             <div class="space-y-2">
@@ -565,11 +559,8 @@
                                         }
                                     </div>
                                     <Popover>
-                                        <PopoverTrigger>
-                                            <button class="inline-flex items-center justify-center h-6 w-6 rounded hover:bg-accent @(!string.IsNullOrWhiteSpace(combinedAgeFilter) ? "text-primary" : "text-muted-foreground")"
-                                                    aria-label="Filter age">
-                                                <LucideIcon Name="filter" Size="14" />
-                                            </button>
+                                        <PopoverTrigger class="@FilterClass(combinedAgeFilter)" aria-label="Filter age">
+                                            <LucideIcon Name="filter" Size="14" />
                                         </PopoverTrigger>
                                         <PopoverContent Class="w-64 p-4 bg-popover text-popover-foreground rounded-md border shadow-md" Align="PopoverAlign.Start">
                                             <div class="space-y-2">
@@ -610,11 +601,8 @@
                                         }
                                     </div>
                                     <Popover>
-                                        <PopoverTrigger>
-                                            <button class="inline-flex items-center justify-center h-6 w-6 rounded hover:bg-accent @(!string.IsNullOrWhiteSpace(combinedDepartmentFilter) ? "text-primary" : "text-muted-foreground")"
-                                                    aria-label="Filter department">
-                                                <LucideIcon Name="filter" Size="14" />
-                                            </button>
+                                        <PopoverTrigger class="@FilterClass(combinedDepartmentFilter)" aria-label="Filter department">
+                                            <LucideIcon Name="filter" Size="14" />
                                         </PopoverTrigger>
                                         <PopoverContent Class="w-64 p-4 bg-popover text-popover-foreground rounded-md border shadow-md" Align="PopoverAlign.Start">
                                             <div class="space-y-2">
@@ -668,7 +656,7 @@
                              OnPageChange="@HandleCombinedPaginationChange"
                              OnPageSizeChange="@HandleCombinedPaginationChange">
                 <PaginationTemplate Context="context">
-                    <div class="flex items-center justify-between px-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 px-2">
                         <div class="flex-1 text-sm text-muted-foreground">
                             @{
                                 var selectedOnPage = combinedTableState.Selection.SelectedCount;
@@ -680,11 +668,11 @@
                                 <span class="ml-2">(@selectedOnPage selected)</span>
                             }
                         </div>
-                        <div class="flex items-center space-x-6 lg:space-x-8">
+                        <div class="flex flex-wrap items-center gap-4 lg:gap-8">
                             <div class="flex items-center space-x-2">
-                                <p class="text-sm font-medium">Rows per page</p>
-                                <select @onchange="@((e) => context.ChangePageSize(int.Parse(e.Value?.ToString() ?? "10")))"
-                                        class="h-8 w-[70px] rounded-md border border-input bg-background px-2 py-1 text-sm">
+                                <label for="combined-page-size" class="text-sm font-medium">Rows per page</label>
+                                <select id="combined-page-size" @onchange="@((e) => context.ChangePageSize(int.Parse(e.Value?.ToString() ?? "10")))"
+                                        class="h-8 w-20 shrink-0 rounded-md border border-input bg-background px-2 py-1 text-sm">
                                     @foreach (var size in context.PageSizeOptions)
                                     {
                                         <option value="@size" selected="@(context.State.PageSize == size)">@size</option>
@@ -751,7 +739,7 @@
         </div>
 
         <div class="space-y-4">
-            <div class="rounded-md border">
+            <div class="rounded-md border overflow-x-auto">
                 <Table TData="Person" Data="@GetFilteredPeople()" @bind-State="@filteredTableState"
                        OnPageChange="@HandleFilteredPaginationChange"
                        OnPageSizeChange="@HandleFilteredPaginationChange"
@@ -762,11 +750,8 @@
                                 <div class="flex items-center gap-2">
                                     <span>Name</span>
                                     <Popover>
-                                        <PopoverTrigger>
-                                            <button class="inline-flex items-center justify-center h-6 w-6 rounded hover:bg-accent @(!string.IsNullOrWhiteSpace(nameFilter) ? "text-primary" : "text-muted-foreground")"
-                                                    aria-label="Filter name">
-                                                <LucideIcon Name="filter" Size="14" />
-                                            </button>
+                                        <PopoverTrigger class="@FilterClass(nameFilter)" aria-label="Filter name">
+                                            <LucideIcon Name="filter" Size="14" />
                                         </PopoverTrigger>
                                         <PopoverContent Class="w-64 p-4 bg-popover text-popover-foreground rounded-md border shadow-md" Align="PopoverAlign.Start">
                                             <div class="space-y-2">
@@ -793,11 +778,8 @@
                                 <div class="flex items-center gap-2">
                                     <span>Email</span>
                                     <Popover>
-                                        <PopoverTrigger>
-                                            <button class="inline-flex items-center justify-center h-6 w-6 rounded hover:bg-accent @(!string.IsNullOrWhiteSpace(emailFilter) ? "text-primary" : "text-muted-foreground")"
-                                                    aria-label="Filter email">
-                                                <LucideIcon Name="filter" Size="14" />
-                                            </button>
+                                        <PopoverTrigger class="@FilterClass(emailFilter)" aria-label="Filter email">
+                                            <LucideIcon Name="filter" Size="14" />
                                         </PopoverTrigger>
                                         <PopoverContent Class="w-64 p-4 bg-popover text-popover-foreground rounded-md border shadow-md" Align="PopoverAlign.Start">
                                             <div class="space-y-2">
@@ -824,11 +806,8 @@
                                 <div class="flex items-center gap-2">
                                     <span>Department</span>
                                     <Popover>
-                                        <PopoverTrigger>
-                                            <button class="inline-flex items-center justify-center h-6 w-6 rounded hover:bg-accent @(!string.IsNullOrWhiteSpace(departmentFilter) ? "text-primary" : "text-muted-foreground")"
-                                                    aria-label="Filter department">
-                                                <LucideIcon Name="filter" Size="14" />
-                                            </button>
+                                        <PopoverTrigger class="@FilterClass(departmentFilter)" aria-label="Filter department">
+                                            <LucideIcon Name="filter" Size="14" />
                                         </PopoverTrigger>
                                         <PopoverContent Class="w-64 p-4 bg-popover text-popover-foreground rounded-md border shadow-md" Align="PopoverAlign.Start">
                                             <div class="space-y-2">
@@ -884,15 +863,15 @@
                              OnPageChange="@HandleFilteredPaginationChange"
                              OnPageSizeChange="@HandleFilteredPaginationChange">
                 <PaginationTemplate Context="context">
-                    <div class="flex items-center justify-between px-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 px-2">
                         <div class="flex-1 text-sm text-muted-foreground">
                             @context.GetPageInfoText()
                         </div>
-                        <div class="flex items-center space-x-6 lg:space-x-8">
+                        <div class="flex flex-wrap items-center gap-4 lg:gap-8">
                             <div class="flex items-center space-x-2">
-                                <p class="text-sm font-medium">Rows per page</p>
-                                <select @onchange="@((e) => context.ChangePageSize(int.Parse(e.Value?.ToString() ?? "10")))"
-                                        class="h-8 w-[70px] rounded-md border border-input bg-background px-2 py-1 text-sm">
+                                <label for="filtered-page-size" class="text-sm font-medium">Rows per page</label>
+                                <select id="filtered-page-size" @onchange="@((e) => context.ChangePageSize(int.Parse(e.Value?.ToString() ?? "10")))"
+                                        class="h-8 w-20 shrink-0 rounded-md border border-input bg-background px-2 py-1 text-sm">
                                     @foreach (var size in context.PageSizeOptions)
                                     {
                                         <option value="@size" selected="@(context.State.PageSize == size)">@size</option>
@@ -978,7 +957,7 @@
                 }
             </div>
 
-            <div class="rounded-md border">
+            <div class="rounded-md border overflow-x-auto">
                 <Table TData="Person" Data="@GetGloballyFilteredPeople()" @bind-State="@globalSearchTableState"
                        OnPageChange="@HandleGlobalSearchPaginationChange"
                        OnPageSizeChange="@HandleGlobalSearchPaginationChange"
@@ -1023,15 +1002,15 @@
                              OnPageChange="@HandleGlobalSearchPaginationChange"
                              OnPageSizeChange="@HandleGlobalSearchPaginationChange">
                 <PaginationTemplate Context="context">
-                    <div class="flex items-center justify-between px-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 px-2">
                         <div class="flex-1 text-sm text-muted-foreground">
                             @context.GetPageInfoText()
                         </div>
-                        <div class="flex items-center space-x-6 lg:space-x-8">
+                        <div class="flex flex-wrap items-center gap-4 lg:gap-8">
                             <div class="flex items-center space-x-2">
-                                <p class="text-sm font-medium">Rows per page</p>
-                                <select @onchange="@((e) => context.ChangePageSize(int.Parse(e.Value?.ToString() ?? "10")))"
-                                        class="h-8 w-[70px] rounded-md border border-input bg-background px-2 py-1 text-sm">
+                                <label for="search-page-size" class="text-sm font-medium">Rows per page</label>
+                                <select id="search-page-size" @onchange="@((e) => context.ChangePageSize(int.Parse(e.Value?.ToString() ?? "10")))"
+                                        class="h-8 w-20 shrink-0 rounded-md border border-input bg-background px-2 py-1 text-sm">
                                     @foreach (var size in context.PageSizeOptions)
                                     {
                                         <option value="@size" selected="@(context.State.PageSize == size)">@size</option>
@@ -1162,7 +1141,7 @@
             </div>
 
             <div class="space-y-4">
-                <div class="rounded-lg border p-4">
+                <div class="rounded-lg border p-4" style="overflow-wrap: anywhere">
                     <h3 class="font-semibold mb-3">Table</h3>
                     <div class="space-y-3 text-sm">
                         <div>
@@ -1258,6 +1237,10 @@
 </div>
 
 @code {
+    private static string FilterClass(string? aFilter) =>
+        "inline-flex items-center justify-center h-6 w-6 rounded hover:bg-accent " +
+        (string.IsNullOrWhiteSpace(aFilter) ? "text-muted-foreground" : "text-primary");
+
     private List<Person> people = new();
     private List<Person> largePeopleDataset = new();
 

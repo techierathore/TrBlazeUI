@@ -1,0 +1,36 @@
+@inherits LayoutComponentBase
+@using TrBlazeUI.Components.Toast
+@using TrBlazeUI.Primitives.Services
+
+@if (objIsPinned)
+{
+    <SidebarProvider CookieKey="@null" CloseOnNavigate="@false">@Shell</SidebarProvider>
+}
+else
+{
+    <SidebarProvider CookieKey="@null">@Shell</SidebarProvider>
+}
+
+<ToastProvider />
+<PortalHost />
+
+@code {
+    private bool objIsPinned;
+
+    private RenderFragment Shell => @<text>
+        <Sidebar>
+            <SidebarContent Class="p-4" data-testid="phone-menu">
+                <SidebarMenuButton Href="/phone-shell">Overview</SidebarMenuButton>
+                <SidebarMenuButton Href="/phone-shell/habits" data-testid="habits-link">Habits</SidebarMenuButton>
+            </SidebarContent>
+        </Sidebar>
+        <main class="space-y-4 p-6">
+            <SidebarTrigger data-testid="phone-trigger" />
+            <label class="block text-sm">
+                <input type="checkbox" data-testid="pin-sheet" @bind="objIsPinned" />
+                Keep phone menu open on navigation
+            </label>
+            @Body
+        </main>
+    </text>;
+}

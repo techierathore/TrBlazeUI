@@ -1,0 +1,21 @@
+@page "/photo-case"
+@using TrBlazeUI.Components.FileUpload
+@using TrBlazeUI.Components.ThemeModeSelect
+
+<h1>Photo settings</h1>
+<ThemeModeSelect />
+<section data-testid="photos">
+    <FileUpload Multiple="true" InputId="photos" AriaLabel="Photos" FilesChanged="ShowFiles" />
+</section>
+<section data-testid="limited">
+    <FileUpload Multiple="true" InputId="limited" AriaLabel="Limited photos"
+                Accept=".heic,image/heic,image/png" MaxFileCount="2" FilesChanged="ShowFiles" />
+</section>
+<output data-testid="selected">@objSelection</output>
+
+@code {
+    private string objSelection = "";
+
+    private void ShowFiles(IReadOnlyList<FileUploadItem> aFiles) =>
+        objSelection = string.Join(", ", aFiles.Select(vItem => vItem.Name));
+}

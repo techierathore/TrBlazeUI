@@ -1,10 +1,35 @@
 # TrBlazeUI — Developer Guide (as-built screen map)
 
+**Popup placement:** `FloatingPortal.razor` passes exact or minimum width to `positioning.js` and the fallback in `element-utils.js`. Inspect `data-placement-engine` and the local `js/primitives/floating-ui/` requests. Use `/verify-chatur-tr026` for Select widths, `/verify-dec07` for zoom and `/components/dropdown-menu` for focus through Send to. `tests/verify/package-placement.spec.ts` exercises assets installed by NuGet, without demo scripts.
+
+**Accessibility:** Check `/primitives/radio-group` with Tab in both directions after selection. Inspect the accessible names on `/primitives/select`, `/primitives/table` and `/primitives/tooltip`. The primitive route scan saves controls, order, misses and axe targets separately from package checks.
+
+To refresh the packaged modules from the lock file, run `npm ci --ignore-scripts` and `npm run vendor` in `tools/floating-ui`. Keep the generated MIT notices with the four local modules. No Node installation is required in a consumer.
+
 | | |
 |---|---|
 | Phase | 1 of 1 |
 
-**Last updated:** 2026-10-15 (triage-and-fix + handoff — Lekhak TR-007, InputGroup)
+**Last updated:** 2026-12-31 (Kal and Chatur)
+
+### Consumer checks — new in the next release
+
+Start in `src/TrBlazeUI.Components/Components/` unless noted. The requirement numbers below identify the browser tests under `tests/verify/`.
+
+Demo routes: `/verify-kal-input` for links, focus, binding and date ranges; `/components/input-otp` for code entry; `/phone-shell` for navigation, dialogs and notifications; `/components/rich-text-editor` for HTML; `/verify-editor-case` for debugger markers. In the editor, compare `GoToLineAsync` with `SelectLineAsync` on line 300. Both reveal the line but only the latter selects its text.
+
+| What to trace | Source and behavior | Requirement |
+|---|---|---|
+| Links and text entry | `Item` chooses the element. `Input` handles typing and `Input` and `Textarea` forward focus to the rendered element. `InputGroupInput.OnInputRef` returns the inner reference after first render. | REQ-UI-110, 111, 115 |
+| Calendar controls | `DateRangePicker` forwards attributes to the trigger and labels month navigation. | REQ-UI-116 |
+| PIN entry | `InputOTP` enables the boxes after `wwwroot/js/input-otp.js` attaches the focus handler. The browser advances immediately. Blazor handles binding, reset and completion. Masking is display only. | REQ-UI-117 to 119 |
+| Mobile navigation | `SidebarProvider` manages the phone sheet separately from desktop state. Query the links only after opening the sheet. | REQ-UI-112, 120 |
+| Modal feedback | On `/phone-shell`, check the `DialogBody` scroll boundary, not just the field's own styles. Compare the `ToastService` shortcut with an explicit variant. | REQ-UI-121, 122 |
+| Editor HTML | Load local `quill.core.css` and `quill.js` on the host. `wwwroot/js/quill-interop.js` uses the same conversion for changes and explicit reads. Keep sanitization enabled. | REQ-UI-113, 114 |
+| Upload | Inspect the native file input and then test the Android system picker. The picker filter is not server-side validation. | REQ-UI-123 |
+| Debugger | `CodeEditor` displays marker data and reports line numbers. The host owns breakpoints and execution state. | REQ-UI-124 |
+
+**26 December implementation notes.** `AlertDialogCancel.razor` uses `HasButton` to distinguish a library Button from a component icon. Explicit `AsChild` bypasses detection. Use only a label or one trigger-aware TrBlazeUI `Button`, never a native button or link. Blazor offers no stable public query for a fragment's component types. BL0006 is suppressed only while inspecting render frames and restored immediately. Check this code after Blazor upgrades with the five keyboard cases in `studio-case.spec.ts`. The host loads `js/theme-mode-init.js` before CSS. `code-editor.js` observes the textarea's size and synchronizes the line-number gutter on resize and scroll. `positioning.js` and `element-utils.js` apply the same vertical overlap option on the normal and fallback paths. In the fallback, `placeUnderAnchor` always clamps horizontal position and matches the trigger width only on request, before measuring the panel.
 **Verification status:** ✅ **RUNTIME-VERIFIED.** On **2026-10-07** the anonymous demo visitor drove the 11 screens of the Chatur controls (§3, Chatur screens) at 1366 and 390 wide: all render, 0 console errors, 0 sideways scroll. Before that, the visitor drove the 8 screens changed by the TfLens passes on **2026-09-13** at 1366 and 390 wide, plus the phone menu at 390: all render, 0 console errors, 0 sideways scroll (screenshots in §6.3). Acceptance suite 33/33; Release build **0 warnings / 0 errors**. Earlier screens were last runtime-verified on 2026-08-25.
 
 > **What this document is.** The screen-by-screen, as-built map a developer uses to chase a bug or catch AI-hallucinated code. TrBlazeUI is a **component library with a demo application** and has **no database, no API, no stored procedures, and no auth** — so the usual *page → service → data-access → proc* lineage collapses to **demo page → demo-shared composition → library component → primitive → JS interop / service**. There is exactly one role: the **anonymous demo visitor**.
@@ -288,6 +313,22 @@ Where to break: `PopoverTrigger.razor:142`, `LogView.razor:527`, `submenu.js:19`
 
 `Prose/Markdown.razor` → `MarkdownRenderer` → `Prose`; `/verify-markdown`.
 
+### Consumer cases — new in the next release
+
+The anonymous visitor opened these seven Server demo pages at 1280 and 390 pixels in both themes. All rendered. The paths below start in `TrBlazeUI.Demo.Shared/Pages`; component paths start in `TrBlazeUI.Components/Components`. These examples have no back end.
+
+**When the demo disagrees with the theme source:** the CI build skips Tailwind. A stale generated `wwwroot/css/app.css` in Demo.Shared can override the library's correct dark foreground. Rebuild that sheet from `wwwroot/css/app-input.css` with the Tailwind CLI, rebuild the demo and restart it before diagnosing `ThemeModeSelect`. `req-ui-010.spec.ts` checks contrast through the demo switch; `photo-case.spec.ts` checks persistence and live device changes.
+
+| Page and pictures | Call chain and breakpoint | What to watch |
+|---|---|---|
+| `ShortFilter.razor` · `/examples/short-filter` · [desktop](screenshots/TrBlazeUI/case-shortfilter-1280.png) · [phone](screenshots/TrBlazeUI/case-shortfilter-390.png) · [950 × 546](screenshots/TrBlazeUI/case-november.png) | DatePicker → Popover → FloatingPortal → Primitives `wwwroot/js/primitives/positioning.js:206`; fallback `element-utils.js` → `placeUnderAnchor` | Flip first, shift on both axes if neither side fits. At y=180 the last row and both actions fit. `objEnd` changes only on OK. |
+| `PagerCase.razor` · `/pager-case` · [desktop](screenshots/TrBlazeUI/case-pager-1280.png) · [phone](screenshots/TrBlazeUI/case-pager-390.png) | `DataTable/DataTable.razor:56,187,266` → `DataTable.razor.cs:794,735`; `Pagination/Pagination.razor:22,88` → `GoToPageAsync` | `TableAttributes` on table, `PaginationAttributes` on pager. `HeaderFilter` narrows rows without changing the sort. Selector, boundaries and number buttons update `State.CurrentPage`. |
+| `PhotoCase.razor` · `/photo-case` · [desktop](screenshots/TrBlazeUI/case-photo-1280.png) · [phone](screenshots/TrBlazeUI/case-photo-390.png) | `ThemeModeSelect/ThemeModeSelect.razor:46` → `theme-mode-select.js`; `FileUpload/FileUpload.razor:289,317` → `PreviewAsync` | `objMode` follows a stored preference. Only System follows media changes. A null preview is not a refusal: check the file in `FilesChanged`. |
+| `MenuCase.razor` · `/menu-case/home` · [desktop](screenshots/TrBlazeUI/case-menu-1280.png) · [phone](screenshots/TrBlazeUI/case-menu-390.png) | `ShowPlaces` → `Menubar/Menubar.razor:72`; `MarkdownEditor/MarkdownEditor.razor:138` → `PreviewTemplate` → `Prose/Markdown.razor` | Escape clears the active menu even on the trigger. Both views receive the same source and render the same heading and paragraph. |
+| `MultiCase.razor` · `/verify-multi` · [desktop](screenshots/TrBlazeUI/case-multi-1280.png) · [phone](screenshots/TrBlazeUI/case-multi-390.png) | `MultiSelect/MultiSelect.razor:64` → nested FloatingPortal → `HandleToggle` → `ValuesChanged` | Watch `objColours` receive both keys inside the modal. `Id` names the trigger, not its wrapper. Remove buttons are separate. |
+| `EditorCase.razor` · `/verify-editor-case` · [desktop](screenshots/TrBlazeUI/case-editor-1280.png) · [phone](screenshots/TrBlazeUI/case-editor-390.png) | `JumpAsync` → `CodeEditor/CodeEditor.razor:324`; `FlushAsync` at line 456 → `Save`; `CodeEditor/EditorTabs.razor:39,46` | The captured callback owns the pending edit. Capture the file when rendering and supply `DocumentId` for equal texts. `DirtyMarkPosition` defaults to Before. |
+| `StudioCase.razor` · `/examples/controls` · [desktop](screenshots/TrBlazeUI/case-controls-1280.png) · [phone](screenshots/TrBlazeUI/case-controls-390.png) | `AlertDialog/AlertDialogCancel.razor:11` → DialogClose → OpenChanged; `Badge/Badge.razor.cs:145`; Select and DropdownMenu → `positioning.js` | A label produces an outline button, a child button keeps its handler, and `objOpen` becomes false. The Badge gap is 4 px. At CSS zoom 150% check screen coordinates before scaling back to CSS pixels. |
+
 ## 4. Library lineage — how a styled component resolves
 
 ```mermaid
@@ -342,6 +383,17 @@ A reader chasing a bug starts at the demo page, drops into the styled component 
 - Status is reflected in `docs/TrBlazeUI-Checklist.md` (all REQs terminal). Screens are runtime-verified — the 2.1.0 set on 2026-08-11 (25/25), earlier key screens with screenshots in `docs/screenshots/TrBlazeUI/`; run `*devguide TrBlazeUI --update` for a fresh sweep after the next change.
 
 ## 6. Runtime screenshots
+
+### Kal and Chatur, 31 December 2026
+
+| Demo | What to look for |
+|---|---|
+| `/verify-kal-input` | [Bound values](screenshots/TrBlazeUI/consumer-input.png) and [month navigation](screenshots/TrBlazeUI/consumer-range.png) |
+| `/components/input-otp` | [Masked numeric entry](screenshots/TrBlazeUI/consumer-mask.png) |
+| `/phone-shell` | [Open sheet](screenshots/TrBlazeUI/consumer-phone.png), [last field focus](screenshots/TrBlazeUI/consumer-dialog.png), [toast variants](screenshots/TrBlazeUI/consumer-toast.png) |
+| `/components/rich-text-editor` | [Bound and requested HTML](screenshots/TrBlazeUI/consumer-rich.png) |
+| `/components/file-upload` | [ZIP returned to the demo by Android 16](screenshots/TrBlazeUI/consumer-upload.png) |
+| `/verify-editor-case` | [Line 300 selected and marked](screenshots/TrBlazeUI/consumer-editor.png) |
 
 Captured from the booted Blazor Server demo via headless Chromium (Playwright). These prove the as-built screens render with real data and correct layout.
 

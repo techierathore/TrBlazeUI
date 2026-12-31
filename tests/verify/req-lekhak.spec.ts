@@ -82,7 +82,9 @@ test.describe('Lekhak feedback — host CSS, imports, tokens and Button borders'
     // page that uses the three shared names on both sides.
     const vBin = ['Debug', 'Release']
       .map(aConfig => path.join(REPO, `src/TrBlazeUI.Components/bin/${aConfig}/net10.0`))
-      .filter(aDir => fs.existsSync(path.join(aDir, 'TrBlazeUI.Components.dll')))
+      .concat(path.join(REPO, 'tests/.artifacts/build/bin/TrBlazeUI.Components/release'))
+      .filter(aDir => ['TrBlazeUI.Components', 'TrBlazeUI.Primitives', 'TrBlazeUI.Icons.Lucide']
+        .every(aName => fs.existsSync(path.join(aDir, `${aName}.dll`))))
       .sort((aLeft, aRight) => fs.statSync(path.join(aRight, 'TrBlazeUI.Components.dll')).mtimeMs
         - fs.statSync(path.join(aLeft, 'TrBlazeUI.Components.dll')).mtimeMs)[0];
     expect(vBin, 'a built TrBlazeUI.Components is on disk').toBeTruthy();

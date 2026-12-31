@@ -10,6 +10,7 @@
                                                    Side="@Side"
                                                    Align="@Align"
                                                    Offset="@Offset"
+                                                   AllowAnchorOverlap="@AllowAnchorOverlap"
                                                    MatchTriggerWidth="@MatchTriggerWidth"
                                                    MinTriggerWidth="@MinTriggerWidth"
                                                    OnEscapeKeyDown="@OnEscapeKeyDown"
@@ -47,6 +48,11 @@
 
     [Parameter]
     public int Offset { get; set; } = 4;
+
+    /// <summary>Whether the panel may cover its trigger when neither side fits.</summary>
+    /// <remarks>Off by default. Enable for panels whose actions must stay in view.</remarks>
+    [Parameter]
+    public bool AllowAnchorOverlap { get; set; }
 
     [Parameter]
     public bool MatchTriggerWidth { get; set; } = false;

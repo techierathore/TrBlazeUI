@@ -1,13 +1,21 @@
 @namespace TrBlazeUI.Components.AlertDialog
 @using TrBlazeUI.Primitives.Dialog
+@using TrBlazeUI.Components.Button
 
 @*
     Alert Dialog Cancel - the cancel button.
     Closes the dialog when clicked, then runs OnClick.
 *@
 
-<DialogClose AsChild="@AsChild" OnClick="@OnClick" PreventClose="@PreventClose" @attributes="AdditionalAttributes">
-    @ChildContent
+<DialogClose AsChild="true" OnClick="@OnClick" PreventClose="@PreventClose">
+    @if (objHasExplicitMode ? AsChild : HasButton())
+    {
+        @ChildContent
+    }
+    else
+    {
+        <Button Variant="ButtonVariant.Outline" @attributes="AdditionalAttributes">@ChildContent</Button>
+    }
 </DialogClose>
 
 @code {
@@ -19,10 +27,41 @@
 
     /// <summary>
     /// When true, the cancel will not render a default button wrapper.
-    /// Instead, the child component receives close behavior via cascading context.
+    /// Instead, supply a child that consumes the close context. When omitted, a Button
+    /// is recognized automatically; text and decorative components get an outline button.
     /// </summary>
     [Parameter]
-    public bool AsChild { get; set; } = true;
+    public bool AsChild { get; set; }
+
+    private bool objHasExplicitMode;
+
+    /// <inheritdoc />
+    public override Task SetParametersAsync(ParameterView aParameters)
+    {
+        objHasExplicitMode = aParameters.TryGetValue<bool>(nameof(AsChild), out var vMode);
+        return base.SetParametersAsync(aParameters);
+    }
+
+    // Only Button is known to consume the close context. An icon is label content,
+    // not a trigger. Custom triggers should opt in with AsChild="true".
+    private bool HasButton()
+    {
+        using var vBuilder = new Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder();
+        ChildContent?.Invoke(vBuilder);
+#pragma warning disable BL0006 // Blazor exposes the fragment's node kinds only through its render frames.
+        var vFrames = vBuilder.GetFrames();
+        for (var vIndex = 0; vIndex < vFrames.Count; vIndex++)
+        {
+            ref readonly var vFrame = ref vFrames.Array[vIndex];
+            if (vFrame.FrameType is Microsoft.AspNetCore.Components.RenderTree.RenderTreeFrameType.Component
+                && typeof(TrBlazeUI.Components.Button.Button).IsAssignableFrom(vFrame.ComponentType))
+            {
+                return true;
+            }
+        }
+#pragma warning restore BL0006
+        return false;
+    }
 
     /// <summary>
     /// Gets or sets the handler run when cancel is pressed, after the dialog has closed

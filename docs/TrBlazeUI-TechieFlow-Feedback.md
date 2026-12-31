@@ -4,11 +4,11 @@
 |---|---|
 | App | TrBlazeUI |
 | Upstream | TechieFlow |
-| Updated | 2026-12-16 |
+| Updated | 2026-12-26 |
 
 ## Summary
 
-10 entries: 0 blocking now, 4 filed and not blocking, 1 fixed upstream.
+12 entries: 0 blocking now, 6 filed and not blocking, 1 fixed upstream.
 
 Nothing is blocked. TF-007, TF-008 and TF-009 were found on 2026-12-07, TF-010 on 2026-12-16; TF-006 is still to be re-checked here.
 
@@ -37,7 +37,33 @@ The fix ships in **TechieFlow v1.2.0**. It is already in this project's `.tfcore
 
 ## Entries
 
+### TF-012 — A restore-only test command prints PASS
+
+- **Blocks:** no — separate browser tests measure the requirements.
+- **Severity:** Medium
+- **Encountered in:** TrBlazeUI on macOS, 26 December 2026.
+- **Repro:** Run `tf-verify-tests.sh --no-browser` on TrBlazeUI.sln.
+- **Expected:** Zero executed tests is not a test pass.
+- **Actual:** The command prints “unit tests: PASS” and zero rows. `dotnet test TrBlazeUI.sln --list-tests -v:diag` reports ten `NoIsTestProjectProperty` skips. No test project exists in this solution, and the parser lost no results. The earlier log `20261226T074822Z-test-14538.log` has no test summary either.
+- **Workaround:** Read the raw test counts separately from process status.
+- **Suggested fix:** Require an execution summary before printing a test pass.
+- **Verify from here:** On a solution with no test project, report not measured rather than a test pass. Distinguish no test run from real tests that do not carry requirement IDs.
+
+### TF-011 — A deliberately fixed list can wrap without clipping
+
+- **Blocks:** no — the tests measured the complete option and verification continued.
+- **Severity:** minor
+- **Encountered in:** `*owner-findings TrBlazeUI`, 26 December 2026, REQ-UI-002.
+- **Suggested fix:** distinguish deliberate wrapping from clipping by checking the full label bounds.
+- **Status:** filed 2026-12-26.
+- **Repro:** run `tf-verify-screens.sh` against `/verify-multi` at 1280 px.
+- **Actual:** the fixed and matched lists fail visual width because the long option wraps. The complete label fits and remains visible. See `run-output/2026-12-26/screens.log` and `offline.json`.
+- **Expected:** report clipping or overflow, but allow intentional wrapping at a caller-specified width.
+- **Workaround:** measure the option and label bounds and scroll sizes at 390 and 1280 px. Do not widen an explicitly fixed list.
+
 ### TF-010 — The screen check fails a pop-up whose buttons wait for OK
+
+**2026-12-25:** Also reproduced with DatePicker as the first screen. Blocks: no. The menu walk called day buttons inactive. The short filter test showed that choosing a day changes the draft, OK saves and Cancel discards it. Checking the actual menu first avoids the false alarm.
 
 - **Severity:** minor
 - **Blocks:** no — the rows are graded by their own tests.

@@ -11,7 +11,7 @@
 import { setting } from './_settings';
 import { test, expect, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 
@@ -29,23 +29,43 @@ async function openPage(aPage: Page): Promise<string[]> {
   return vErrors;
 }
 
-/** Runs the IconDataCheck file-based app; returns its output and exit code. */
+/** Compile the file-based tool once per worker without the CLI's per-user file-app cache. */
+let vChecker: string | undefined;
+function compileChecker(aDotnet: string, aTool: string) {
+  const vFolder = mkdtempSync(join(ROOT, 'tests/.artifacts/icon-check-'));
+  writeFileSync(join(vFolder, 'Program.cs'), readFileSync(aTool, 'utf8').replace(/^#:.*$/gm, ''));
+  writeFileSync(join(vFolder, 'Checker.csproj'), `<Project Sdk="Microsoft.NET.Sdk.Web">
+    <PropertyGroup>
+      <TargetFramework>net10.0</TargetFramework>
+      <ImplicitUsings>enable</ImplicitUsings>
+      <Nullable>enable</Nullable>
+      <RestoreSources>$(MSBuildProjectDirectory)</RestoreSources>
+    </PropertyGroup>
+  </Project>`);
+  execFileSync(aDotnet, ['build', join(vFolder, 'Checker.csproj'), '-c', 'Release',
+    '--artifacts-path', join(vFolder, 'artifacts')], { encoding: 'utf8', timeout: 300000 });
+  return join(vFolder, 'artifacts/bin/Checker/release/Checker.dll');
+}
+
+/** Runs the checker and keeps the diagnostic output on failure. */
 function iconDataCheck(aArgs: string[]): { out: string; code: number } {
   const vHomeDotnet = join(homedir(), '.dotnet', 'dotnet');
   const vDotnet = setting('DOTNET_EXE') || (existsSync(vHomeDotnet) ? vHomeDotnet : 'dotnet');
   const vTool = join(ROOT, 'tests', 'verify', 'tools', 'IconDataCheck', 'IconDataCheck.cs');
   try {
-    // The tool's build output stays inside the repository (tests/.artifacts), not in dotnet's per-user cache.
-    const vArtifacts = join(ROOT, 'tests', '.artifacts', 'icon-data-check');
-    return { out: execFileSync(vDotnet, ['run', vTool, '--artifacts-path', vArtifacts, '--', ...aArgs], { encoding: 'utf8', timeout: 300000 }), code: 0 };
+    vChecker ??= compileChecker(vDotnet, vTool);
+    return { out: execFileSync(vDotnet, [vChecker, ...aArgs], { encoding: 'utf8', timeout: 300000 }), code: 0 };
   } catch (e) {
     const vError = e as { stdout?: string; stderr?: string; status?: number };
     return { out: `${vError.stdout ?? ''}${vError.stderr ?? ''}`, code: vError.status ?? 1 };
   }
 }
 
-const ICON_DLLS = ['Lucide', 'Heroicons', 'Feather'].map((aSet) =>
-  join(ROOT, 'src', `TrBlazeUI.Icons.${aSet}`, 'bin', 'Release', 'net10.0', `TrBlazeUI.Icons.${aSet}.dll`));
+const ICON_DLLS = ['Lucide', 'Heroicons', 'Feather'].map((aSet) => {
+  const vName = `TrBlazeUI.Icons.${aSet}`;
+  const vBuild = join(ROOT, 'tests', '.artifacts', 'build', 'bin', vName, 'release');
+  return join(existsSync(vBuild) ? vBuild : join(ROOT, 'src', vName, 'bin', 'Release', 'net10.0'), `${vName}.dll`);
+});
 
 test.describe('Chatur TR-030 — icons render in a precompiled Mac app', () => {
   test('REQ-UI-092 no icon assembly has a method over 8 KB of IL or uses Regex', () => {

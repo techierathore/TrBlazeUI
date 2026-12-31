@@ -24,21 +24,31 @@
         </div>
         <InputOTP @bind-Value="objOtpValue" OnComplete="HandleComplete" />
         <p class="text-sm text-muted-foreground">Value: @(objOtpValue ?? "empty")</p>
-        @if (objIsComplete)
+        @if (objIsComplete && objOtpValue?.Length == 6)
         {
             <p class="text-sm text-green-600">OTP Complete!</p>
         }
     </div>
 
     <!-- Without Separator -->
-    <div class="space-y-4">
+    <div class="space-y-4" data-testid="otp-retry">
         <div class="space-y-2">
             <h2 class="text-2xl font-semibold">Without Separator</h2>
             <p class="text-sm text-muted-foreground">
-                OTP input without separators.
+                Enter four digits, then clear the code to try again.
             </p>
         </div>
-        <InputOTP Length="4" ShowSeparator="false" />
+        <InputOTP Length="4" ShowSeparator="false" @bind-Value="objCode" OnComplete="CountCodes" />
+        <p class="text-sm text-muted-foreground">Code: @(string.IsNullOrEmpty(objCode) ? "empty" : objCode) · Completed: @objCodeCount</p>
+        <Button Variant="ButtonVariant.Outline" OnClick="ClearCode">Clear code</Button>
+    </div>
+
+    <div class="space-y-4" data-testid="otp-masked">
+        <h2 class="text-2xl font-semibold">Masked PIN</h2>
+        <p class="text-sm text-muted-foreground">Use Mask to hide the digits on screen.</p>
+        <InputOTP Length="4" Mask="true" ShowSeparator="false" @bind-Value="objPin" OnComplete="ConfirmPin" />
+        <p class="text-sm text-muted-foreground">Digits: @objPin.Length / 4 @(objIsPinComplete && objPin.Length == 4 ? "· PIN complete" : "")</p>
+        <Button Variant="ButtonVariant.Outline" OnClick="ClearPin">Clear PIN</Button>
     </div>
 
     <!-- Custom Separator -->
@@ -147,9 +157,22 @@
     private string? objOtpValue;
     private string? objVerifyOtp;
     private bool objIsComplete;
+    private string objCode = string.Empty;
+    private int objCodeCount;
+    private string objPin = string.Empty;
+    private bool objIsPinComplete;
 
-    private void HandleComplete(string value)
+    private void CountCodes(string aCode) => objCodeCount++;
+
+    private void ClearCode() => objCode = string.Empty;
+
+    private void ConfirmPin(string aPin) => objIsPinComplete = aPin == objPin;
+
+    private void ClearPin()
     {
-        objIsComplete = true;
+        objPin = string.Empty;
+        objIsPinComplete = false;
     }
+
+    private void HandleComplete(string aValue) => objIsComplete = true;
 }

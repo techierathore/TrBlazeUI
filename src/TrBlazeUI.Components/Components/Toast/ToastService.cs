@@ -47,14 +47,13 @@ public class ToastService
     }
 
     /// <summary>
-    /// Shows a success toast. It keeps the <see cref="ToastVariant.Default"/> look it has always
-    /// had; pass <see cref="ToastVariant.Success"/> to <see cref="Show(string, string?, ToastVariant, int)"/>
-    /// for the tinted green surface.
+    /// Shows a tinted green <see cref="ToastVariant.Success"/> toast.
+    /// For a neutral message use <see cref="Show(string, string?, ToastVariant, int)"/> without a variant.
     /// </summary>
     /// <param name="description">The message to display.</param>
     /// <param name="title">Optional title.</param>
     public void Success(string description, string? title = null) =>
-        Show(description, title, ToastVariant.Default);
+        Show(description, title, ToastVariant.Success);
 
     /// <summary>
     /// Shows an error toast (destructive variant).

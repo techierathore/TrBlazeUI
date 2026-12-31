@@ -142,7 +142,7 @@ public partial class Badge : ComponentBase
     /// </remarks>
     private string CssClass => ClassNames.cn(
         // Base badge styles (from shadcn/ui)
-        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold",
+        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold",
         "transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
         // Variant-specific styles
         Variant switch

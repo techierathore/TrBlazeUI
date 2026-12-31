@@ -44,11 +44,8 @@ public class ThemeService
 
         try
         {
-            // Try to load saved preference from localStorage
-            var savedTheme = await objJsRuntime.InvokeAsync<string?>("localStorage.getItem", "theme");
-
-            objIsDarkMode = savedTheme == "dark";
-            await ApplyThemeAsync(objIsDarkMode);
+            // Adopt the head script's choice without overwriting System during hydration.
+            objIsDarkMode = await objJsRuntime.InvokeAsync<bool>("document.documentElement.classList.contains", "dark");
 
             objIsInitialized = true;
         }
@@ -121,8 +118,8 @@ public class ThemeService
     {
         try
         {
-            var theme = isDark ? "dark" : "light";
-            await objJsRuntime.InvokeVoidAsync("localStorage.setItem", "theme", theme);
+            var vTheme = isDark ? "Dark" : "Light";
+            await objJsRuntime.InvokeVoidAsync("localStorage.setItem", "trblazeui.themeMode", vTheme);
         }
         catch
         {

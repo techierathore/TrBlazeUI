@@ -9,7 +9,7 @@
     <Select TValue="string"
             Value="@objPageSizeValue"
             ValueChanged="@HandlePageSizeChanged">
-        <SelectTrigger Class="@TriggerCssClass">
+        <SelectTrigger Class="@TriggerCssClass" data-slot="page-size">
             <SelectValue />
         </SelectTrigger>
         <SelectContent>

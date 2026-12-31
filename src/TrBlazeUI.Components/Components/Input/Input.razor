@@ -7,6 +7,7 @@
 @* value/@key come from TextValueSync, not straight from Value: on a Blazor Server circuit the
    echo of the user's own typing must never be written back into the DOM. See TextValueSync. *@
 <input
+    @ref="objElement"
     @key="objValueSync.RenderKey"
     id="@EffectiveId"
     type="@HtmlType"

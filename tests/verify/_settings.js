@@ -8,6 +8,7 @@ const KEYS = {
   BASE_URL: 'BaseUrl', SMOKE_URL: 'BaseUrl', APP_LOG: 'AppLog', OUT_DIR: 'OutDir', ROUTES: 'Routes',
   SWEEP_SHARD: 'SweepShard', DOTNET_EXE: 'DotnetExe', DISPOSE_BATCH: 'DisposeBatch',
   DISPOSE_WAIT_MS: 'DisposeWaitMs', TR013_WAIT_MS: 'Tr013WaitMs',
+  AUTO_URL: 'AutoUrl', WASM_URL: 'WasmUrl', EXTERNAL_CHECKS: 'ExternalChecks',
 };
 
 function load(aFile) {
@@ -23,7 +24,21 @@ function setting(aName) {
   const vArg = process.argv.find((a) => a.startsWith(`--${aName}=`));
   if (vArg) return vArg.slice(aName.length + 3);
   const vValue = VERIFY[KEYS[aName]];
+  if (aName === 'APP_LOG' && !vValue)
+    return path.resolve(__dirname, `../.artifacts/verify/app-${new URL(VERIFY.BaseUrl).port}.log`);
   return vValue === undefined || vValue === '' ? undefined : String(vValue);
 }
 
-module.exports = { setting };
+function localScanner() {
+  const vRoot = path.resolve(__dirname, '../../node_modules');
+  const vPath = path.join(vRoot, '@axe-core/playwright');
+  if (!fs.existsSync(vPath)) return null;
+  const vFile = fs.realpathSync(require.resolve(vPath));
+  if (!vFile.startsWith(vRoot + path.sep)) throw new Error('Scanner must be local');
+  const vBuilder = require(vFile).default;
+  if (typeof vBuilder !== 'function') throw new Error(`Invalid scanner: ${vFile}`);
+  console.log(`Accessibility scanner: ${vFile}`);
+  return vBuilder;
+}
+
+module.exports = { setting, localScanner };

@@ -103,10 +103,16 @@ test.describe('REQ-UI-020 â€” TfLens post-2.1.0 consumer-feedback fixes (TR-028â
       const ths = [...t.querySelectorAll('thead th')];
       const read = (i: number) => {
         const th = ths[i];
-        const box = th.querySelector('div');
-        const cell = t.querySelector(`tbody tr td:nth-child(${i + 1})`);
+        const box = th.querySelector('div')!;
+        const cell = t.querySelector(`tbody tr td:nth-child(${i + 1})`)!;
+        const range = document.createRange();
+        range.selectNodeContents(box);
+        const label = range.getBoundingClientRect();
+        range.selectNodeContents(cell);
+        const figure = range.getBoundingClientRect();
         return {
-          justify: box ? getComputedStyle(box).justifyContent : null,
+          rightError: Math.abs(label.right - figure.right),
+          leftError: Math.abs(label.left - figure.left),
           cellAlign: cell ? getComputedStyle(cell).textAlign : null,
           cellColor: cell ? getComputedStyle(cell).color : null,
         };
@@ -114,16 +120,16 @@ test.describe('REQ-UI-020 â€” TfLens post-2.1.0 consumer-feedback fixes (TR-028â
       return { model: read(0), input: read(1), output: read(2), cached: read(3) };
     });
 
-    // Align reaches the label's own flex box - text-align on the th never could.
-    expect(columns.input.justify).toBe('flex-end');
+    // Compare the drawn edges, independent of how the browser serializes flex alignment.
+    expect(columns.input.rightError).toBeLessThanOrEqual(1);
     expect(columns.input.cellAlign).toBe('right');
     // HeaderClass="text-right" with no Align is still honoured.
-    expect(columns.output.justify).toBe('flex-end');
+    expect(columns.output.rightError).toBeLessThanOrEqual(1);
     // Alignment and a cell colour survive together.
     expect(columns.cached.cellAlign).toBe('right');
     expect(columns.cached.cellColor).not.toBe(columns.model.cellColor);
     // An unaligned column is untouched.
-    expect(columns.model.justify).toBe('flex-start');
+    expect(columns.model.leftError).toBeLessThanOrEqual(1);
   });
 
   test('REQ-UI-020 TR-032 a NativeSelect paints its own chevron', async ({ page }) => {

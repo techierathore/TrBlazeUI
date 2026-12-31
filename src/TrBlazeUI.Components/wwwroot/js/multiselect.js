@@ -5,6 +5,8 @@
 // - Enter toggles checkbox and closes
 // - Preserves selection state on items
 
+import { onClickOutsideByIds } from '../../TrBlazeUI.Primitives/js/primitives/click-outside.js';
+
 let multiSelectStates = new Map();
 
 /**
@@ -13,8 +15,10 @@ let multiSelectStates = new Map();
  * @param {DotNetObject} dotNetRef - Reference to the Blazor component
  * @param {string} inputId - Unique identifier for the input element
  * @param {string} contentId - ID of the listbox content element
+ * @param {string} triggerId - ID of the button controlling this list
+ * @param {boolean} autoClose - Whether outside clicks dismiss the list
  */
-export function setupMultiSelectInput(inputElement, dotNetRef, inputId, contentId) {
+export function setupMultiSelectInput(inputElement, dotNetRef, inputId, contentId, triggerId, autoClose) {
     if (!inputElement || !dotNetRef) {
         console.error('setupMultiSelectInput: missing required parameters');
         return;
@@ -163,13 +167,30 @@ export function setupMultiSelectInput(inputElement, dotNetRef, inputId, contentI
 
     // Store state and handlers for cleanup
     multiSelectStates.set(inputId, {
+        outside: autoClose ? onClickOutsideByIds(`${triggerId}-content`, dotNetRef, 'HandleEscape', triggerId) : null,
         state,
         keyHandler,
         inputHandler,
         inputElement
     });
 
-    // Note: Focus is handled by Blazor's OnContentReady event, not here
+    // WebKit leaves focus on body when a button is clicked. A later click or focus
+    // change wins even if Blazor has not yet removed the dismissed popup.
+    const trigger = document.getElementById(triggerId);
+    const pending = new AbortController();
+    const cancel = () => pending.abort();
+    for (const event of ['pointerdown', 'focusin', 'keydown']) {
+        document.addEventListener(event, cancel, { capture: true, signal: pending.signal });
+    }
+    state.cancelFocus = cancel;
+    requestAnimationFrame(() => {
+        if (pending.signal.aborted) return;
+        cancel();
+        if (inputElement.isConnected && trigger?.getAttribute('aria-expanded') === 'true' &&
+            (document.activeElement === trigger || document.activeElement === document.body)) {
+            inputElement.focus({ preventScroll: true });
+        }
+    });
 }
 
 /**
@@ -179,6 +200,8 @@ export function setupMultiSelectInput(inputElement, dotNetRef, inputId, contentI
 export function removeMultiSelectInput(inputId) {
     const stored = multiSelectStates.get(inputId);
     if (stored) {
+        stored.state.cancelFocus();
+        stored.outside?.dispose();
         stored.inputElement.removeEventListener('keydown', stored.keyHandler, true);
         stored.inputElement.removeEventListener('input', stored.inputHandler);
         multiSelectStates.delete(inputId);
@@ -190,6 +213,7 @@ export function removeMultiSelectInput(inputId) {
  */
 export function disposeAll() {
     multiSelectStates.forEach((stored, inputId) => {
+        stored.state.cancelFocus();
         stored.inputElement.removeEventListener('keydown', stored.keyHandler, true);
         stored.inputElement.removeEventListener('input', stored.inputHandler);
     });

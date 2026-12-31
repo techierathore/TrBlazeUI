@@ -73,6 +73,11 @@ public partial class DataTableColumn<TData, TValue> : ComponentBase where TData 
     [Parameter]
     public bool Filterable { get; set; }
 
+    /// <summary>Shows a search field below the header that filters only this column.</summary>
+    /// <remarks>Independent of <see cref="Filterable"/>, which controls global search.</remarks>
+    [Parameter]
+    public bool FilterInHeader { get; set; }
+
     /// <summary>
     /// Gets or sets whether this column is currently visible.
     /// Default is true.

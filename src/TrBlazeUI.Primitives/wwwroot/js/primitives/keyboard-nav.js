@@ -3,6 +3,37 @@
  * Prevents default scroll behavior for navigation keys
  */
 
+// Both the observer and listener belong to the group node, not the document.
+export function setupRadioGroup(aGroup) {
+    if (!aGroup) return;
+    const vItems = () => Array.from(aGroup.querySelectorAll('button[role="radio"]'))
+        .filter(aItem => aItem.closest('[role="radiogroup"]') === aGroup);
+    const vSyncTabStop = () => {
+        const vRadios = vItems();
+        const vStop = vRadios.find(aItem => aItem.matches(':enabled[aria-checked="true"]'))
+            ?? vRadios.find(aItem => aItem.matches(':enabled'));
+        for (const vItem of vRadios) vItem.tabIndex = vItem === vStop ? 0 : -1;
+    };
+    vSyncTabStop();
+    new MutationObserver(vSyncTabStop).observe(aGroup, {
+        subtree: true, childList: true, attributeFilter: ['disabled', 'aria-checked']
+    });
+
+    aGroup.addEventListener('keydown', aEvent => {
+        // Native button activation already supplies one click for Enter and Space.
+        if (aEvent.defaultPrevented || aEvent.altKey || aEvent.ctrlKey || aEvent.metaKey) return;
+        const vStep = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[aEvent.key];
+        if (!vStep) return;
+        const vEnabled = vItems().filter(aItem => aItem.matches(':enabled'));
+        const vIndex = vEnabled.indexOf(aEvent.target);
+        if (vIndex < 0) return;
+        aEvent.preventDefault();
+        const vNext = vEnabled[(vIndex + vStep + vEnabled.length) % vEnabled.length];
+        vNext.focus();
+        vNext.click();
+    });
+}
+
 export function setupKeyboardNav(element, dotNetRef) {
     if (!element) return { dispose: () => {} };
 

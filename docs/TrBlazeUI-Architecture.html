@@ -106,7 +106,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <div class="layout">
   <nav class="side">
     <h1>TrBlazeUI — Architecture</h1>
-    <div class="sub">Last rendered: 2026-12-16</div>
+    <div class="sub">Last rendered: 2026-12-31</div>
     <div class="group">Contents</div>
     <ol>
         <li><a href="#table-of-contents">Table of Contents</a></li>
@@ -125,7 +125,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
   </nav>
   <main>
     <h1>TrBlazeUI — Architecture</h1>
-    <div class="subtitle">Rendered 2026-12-16 &middot; source <code>TrBlazeUI-Architecture.md</code></div>
+    <div class="subtitle">Rendered 2026-12-31 &middot; source <code>TrBlazeUI-Architecture.md</code></div>
 
     <div class="toc-inline">
       <div>Contents</div>
@@ -144,7 +144,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
         <li><a href="#sources-harvested">10. Sources harvested</a></li>
       </ol>
     </div>
-<p><strong>Last updated:</strong> 2026-09-13 (handoff — as-built at 2.0.6, live on nuget.org)
+<p><strong>Last updated:</strong> 2026-12-31 (Kal and Chatur component behavior)
 <strong>Status:</strong> Current (post-implementation). No structural change since the 2026-06-30 brownfield capture; the deltas are additive — 9 new component families (79 total), the full Tailwind utility scale in the shipped bundle, and two new verification tools (<code>tools/splat-audit</code>, <code>tools/token-contrast.py</code>) that turn previously-asserted invariants into measured ones.</p>
 <h2 id="table-of-contents">Table of Contents<a class="anchor-link" href="#table-of-contents">#</a></h2>
 <ol>
@@ -323,6 +323,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </li>
 </ul>
 <h2 id="deployment-architecture"><a id="6-deployment-architecture"></a>6. Deployment architecture<a class="anchor-link" href="#deployment-architecture">#</a></h2>
+<p>Local verification uses <code>tests/verify/start.py</code> and shared host settings. A run owns its Release log, restored graph and two package consumers. External release and advisory checks require explicit consent. A clean offline compile is not evidence of an audit.</p>
 <p>There is no server deployment. "Deployment" means <strong>publishing NuGet packages</strong> through GitHub Actions: public releases to nuget.org via <code>publish-nuget.yml</code> (live at 2.0.0, 2.0.3 and 2.0.6), CI builds to GitHub Packages, plus running the demo apps locally.</p>
 <div class="diagram">
   <div class="dt">
@@ -353,6 +354,12 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </li>
 </ul>
 <h2 id="architectural-decisions-adr-style-log"><a id="7-architectural-decisions-adr-style-log"></a>7. Architectural decisions (ADR-style log)<a class="anchor-link" href="#architectural-decisions-adr-style-log">#</a></h2>
+<p><strong>31 December 2026 — Kal and Chatur (BRD-54 to BRD-57).</strong> Keep browser timing, selection and focus in Components, next to each control. Blazor owns the bound values and callbacks. Masking changes display only. A host supplies Quill; the library continues to sanitize returned HTML. A debugger supplies marker data, not markup or executable code. No new package or service is required.</p>
+<ul>
+<li><strong>Local popup placement (BRD-21, 26 December 2026).</strong> Primitives owns the static ES modules for Floating UI DOM, core and utilities, their locked dependency source and notices. Prefer a compatible preload, otherwise import relative to positioning.js. No network fallback. FloatingPortal passes exact and minimum widths separately to both placement paths.
+</li>
+</ul>
+<p><strong>26 December 2026 · BRD-35, BRD-7 and BRD-8.</strong> The host reads the saved theme synchronously before loading CSS. The interactive selector then handles user choices and device changes. A component cannot control the first paint of a host that omits this step. The positioning primitive takes an explicit overlap option so the DatePicker can keep its actions reachable without changing every popup. MultiSelect keeps fixed width unless the caller selects another sizing mode.</p>
 <ul>
 <li><strong>ADR-001 — Current stack as-is (reverse-doc baseline).</strong> .NET 10 / Blazor / Tailwind v4 / shadcn-compatible CSS-variable theming, distributed as NuGet packages. Established by the original fork and the modernization pass.
 </li>
@@ -408,7 +415,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </li>
 </ul>
 <hr>
-<p>Last updated: 2026-09-13</p>
+<p>Last updated: 2026-12-31</p>
   </main>
 </div>
 

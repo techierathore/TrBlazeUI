@@ -1,7 +1,8 @@
 // Positioning service using Floating UI
-// CDN: https://cdn.jsdelivr.net/npm/@floating-ui/dom@1.5.3/+esm
+import { triggerAutofocus } from './portal.js';
 
 let floatingUI = null;
+let placementEngine = 'local';
 let stylesInjected = false;
 
 /**
@@ -35,33 +36,34 @@ const cleanupRegistry = new Map();
 let cleanupIdCounter = 0;
 
 /**
- * Lazy loads Floating UI from preloaded global or CDN with fallback
+ * Prefer a complete host preload. An absent or partial global needs no host configuration.
  */
 async function loadFloatingUI() {
     if (floatingUI) return floatingUI;
 
-    // Check for preloaded global first (from App.razor script)
-    if (window.FloatingUIDOM) {
-        floatingUI = window.FloatingUIDOM;
-        return floatingUI;
+    const preload = window.FloatingUIDOM;
+    const required = ['computePosition', 'autoUpdate', 'offset', 'flip', 'shift', 'arrow', 'size'];
+    if (required.every(name => typeof preload?.[name] === 'function')) {
+        floatingUI = preload;
+        placementEngine = 'preload';
+    } else {
+        floatingUI = await import('./floating-ui/dom.js');
     }
+    return floatingUI;
+}
 
-    try {
-        // Try CDN first
-        floatingUI = await import('https://cdn.jsdelivr.net/npm/@floating-ui/dom@1.5.3/+esm');
-        return floatingUI;
-    } catch (cdnError) {
-        console.warn('Failed to load Floating UI from CDN, trying local fallback:', cdnError);
-
-        try {
-            // Try unpkg as alternative CDN
-            floatingUI = await import('https://unpkg.com/@floating-ui/dom@1.5.3/+esm');
-            return floatingUI;
-        } catch (fallbackError) {
-            console.error('Failed to load Floating UI from all sources:', fallbackError);
-            throw new Error('Floating UI library could not be loaded. Please check network connection or bundle the library locally.');
-        }
-    }
+// Size before measuring on either path. An auto width would shrink again when left
+// moves from -9999px to the right edge. Keep max-content independent of that move.
+export function sizeToAnchor(floating, width, zoom, padding, exact, minimum) {
+    if (!exact && !minimum) return {};
+    const maxWidth = exact ? width : Math.max(0, window.innerWidth / zoom - 2 * padding);
+    const minWidth = Math.min(width, maxWidth);
+    Object.assign(floating.style, {
+        width: exact ? `${width}px` : 'max-content',
+        minWidth: `${minWidth}px`,
+        maxWidth: `${maxWidth}px`
+    });
+    return { minWidth, maxWidth };
 }
 
 /**
@@ -183,6 +185,7 @@ export async function computePosition(reference, floating, options = {}) {
         offset: offsetValue = 8,
         flip = true,
         shift = true,
+        allowAnchorOverlap = false,
         padding = 8,
         strategy = 'absolute',
         matchReferenceWidth = false,
@@ -201,7 +204,8 @@ export async function computePosition(reference, floating, options = {}) {
     }
 
     if (shift) {
-        middleware.push(lib.shift({ padding: gap }));
+        // Only opted-in panels may cover the anchor after flipping fails to find room.
+        middleware.push(lib.shift({ padding: gap, crossAxis: allowAnchorOverlap }));
     }
 
     // Add arrow middleware if arrow element provided
@@ -209,33 +213,8 @@ export async function computePosition(reference, floating, options = {}) {
         middleware.push(lib.arrow({ element: options.arrow }));
     }
 
-    // Add size middleware to match floating element width to reference element
-    if (matchReferenceWidth) {
-        middleware.push(lib.size({
-            apply({ rects, elements }) {
-                Object.assign(elements.floating.style, {
-                    width: `${rects.reference.width / zoom}px`,
-                    minWidth: `${rects.reference.width / zoom}px`,
-                    maxWidth: `${rects.reference.width / zoom}px`
-                });
-            }
-        }));
-    } else if (minReferenceWidth) {
-        // At least as wide as the reference, wider when the content needs it, never wider than the
-        // window (Chatur TR-026: a Select's long options wrapped inside a list held to its button).
-        middleware.push(lib.size({
-            padding: gap,
-            apply({ rects, elements }) {
-                Object.assign(elements.floating.style, {
-                    width: '',
-                    minWidth: `${rects.reference.width / zoom}px`,
-                    maxWidth: zoom === 1
-                        ? `calc(100vw - ${2 * padding}px)`
-                        : `${window.innerWidth / zoom - 2 * padding}px`
-                });
-            }
-        }));
-    }
+    const bounds = sizeToAnchor(floating, reference.getBoundingClientRect().width / zoom,
+        zoom, padding, matchReferenceWidth, minReferenceWidth);
 
     const result = await lib.computePosition(reference, floating, {
         placement,
@@ -244,7 +223,9 @@ export async function computePosition(reference, floating, options = {}) {
         ...(zoom === 1 ? {} : { platform: zoomedPlatform(lib, zoom) })
     });
 
+        floating.dataset.placementEngine = placementEngine;
         return {
+            ...bounds,
             x: result.x / zoom,
             y: result.y / zoom,
             placement: result.placement,
@@ -291,7 +272,7 @@ export function applyPosition(floating, position, makeVisible = false) {
             floating.style.setProperty('left', floating.style.left, 'important');
 
             // Dispatch event to signal element is now visible and positioned
-            floating.dispatchEvent(new CustomEvent('trblazeui:visible', { bubbles: true }));
+            triggerAutofocus(floating);
         });
     }
 }

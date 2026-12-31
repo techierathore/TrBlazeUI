@@ -8,8 +8,8 @@ namespace TrBlazeUI.Components.Chart;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Every call is passed straight to the wrapped reference; only <see cref="DisposeAsync"/> differs, by
-/// ignoring <see cref="JSDisconnectedException"/>. A circuit ending is the ordinary way a Blazor Server
+/// The chart library schedules destruction and release independently. A late destroy call can
+/// reach a module already released by the browser. A circuit ending is the ordinary way a Blazor Server
 /// page ends, and the browser has already released the module by then, so there is nothing left to do.
 /// </para>
 /// <para>
@@ -34,12 +34,34 @@ internal sealed class DisconnectSafeJSObjectReference : IJSObjectReference
     /// <inheritdoc />
     public ValueTask<TValue> InvokeAsync<[DynamicallyAccessedMembers(JsonSerialized)] TValue>(
         string aIdentifier, object?[]? aArgs) =>
-        objInner.InvokeAsync<TValue>(aIdentifier, aArgs);
+        ObserveTeardownAsync(objInner.InvokeAsync<TValue>(aIdentifier, aArgs));
 
     /// <inheritdoc />
     public ValueTask<TValue> InvokeAsync<[DynamicallyAccessedMembers(JsonSerialized)] TValue>(
         string aIdentifier, CancellationToken aCancellationToken, object?[]? aArgs) =>
-        objInner.InvokeAsync<TValue>(aIdentifier, aCancellationToken, aArgs);
+        ObserveTeardownAsync(objInner.InvokeAsync<TValue>(aIdentifier, aCancellationToken, aArgs));
+
+    private static async ValueTask<TValue> ObserveTeardownAsync<TValue>(ValueTask<TValue> aCall)
+    {
+        try
+        {
+            return await aCall.ConfigureAwait(false);
+        }
+        catch (JSException vError) when (vError.Message.StartsWith("JS object instance with ID ", StringComparison.Ordinal)
+            && vError.Message.Contains("does not exist", StringComparison.Ordinal))
+        {
+            // This reference is installed only during Dispose. The module has already gone.
+            return default!;
+        }
+        catch (JSDisconnectedException)
+        {
+            return default!;
+        }
+        catch (TaskCanceledException)
+        {
+            return default!;
+        }
+    }
 
     /// <summary>
     /// Releases the wrapped reference, ignoring a circuit that has already closed.

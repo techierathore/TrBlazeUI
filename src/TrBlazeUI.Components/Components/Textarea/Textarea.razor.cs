@@ -36,6 +36,14 @@ namespace TrBlazeUI.Components.Textarea;
 /// </example>
 public partial class Textarea : ComponentBase, IDisposable
 {
+    private ElementReference objElement;
+
+    /// <summary>Moves keyboard focus to the textarea.</summary>
+    /// <remarks>Call after interactive rendering. Uses the current element, including after a reset.</remarks>
+    /// <returns>The browser focus operation.</returns>
+    /// <exception cref="InvalidOperationException">The element has not been rendered.</exception>
+    public ValueTask FocusAsync() => objElement.FocusAsync();
+
     /// <summary>
     /// Gets or sets the current value of the textarea.
     /// </summary>

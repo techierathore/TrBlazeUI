@@ -18,15 +18,18 @@ test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async () => {
   test.setTimeout(480000);
+  const vResults = path.join(OUT, 'results.json');
+  fs.rmSync(vResults, { force: true });
   try {
     execFileSync('node', [path.join('tests', 'verify', 'ui-chatur.spec.js'), `--OUT_DIR=${OUT}`, `--SMOKE_URL=${setting('BASE_URL') || 'http://localhost:5213'}`], {
       stdio: 'pipe',
       timeout: 470000,
     });
-  } catch {
+  } catch (aError) {
+    if (!fs.existsSync(vResults)) throw aError;
     // A failing check exits 1; the results file still says which, and the tests below report it.
   }
-  objChecks = JSON.parse(fs.readFileSync(path.join(OUT, 'results.json'), 'utf8'));
+  objChecks = JSON.parse(fs.readFileSync(vResults, 'utf8'));
 });
 
 function expectAll(aPrefix: RegExp) {
@@ -54,6 +57,6 @@ test.describe('REQ-UI-021 — Chatur consumer-feedback fixes (TR-001…TR-004)',
   });
 
   test('REQ-UI-021 the reference examples compile and render, side borders survive the class merge, no errors at 1280 and 390', () => {
-    expectAll(/^(reference|class-merge|console|app log) /);
+    expectAll(/^(reference|class-merge|console|app log:|.* ran$)/);
   });
 });

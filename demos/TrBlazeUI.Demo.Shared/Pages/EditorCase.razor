@@ -1,0 +1,77 @@
+@page "/verify-editor-case"
+@using TrBlazeUI.Components.CodeEditor
+
+<h1>Tabbed source editor</h1>
+<EditorTabs Items="objFiles" @bind-ActiveId="objActive" data-testid="files" />
+@if (objIsOpen)
+{
+    var vFile = objActive!;
+    <CodeEditor @ref="objEditor" Id="source" AriaLabel="Source" Rows="@objRows"
+                @bind-CaretLine="objCaretLine" Markers="@objMarkers" OnGutterClick="ToggleBreakpoint"
+                Class="@(objIsTall ? "tall-source" : null)"
+                Value="@objText[vFile]" ValueChanged="@(aText => Save(vFile, aText))"
+                DebounceMilliseconds="2500" />
+}
+<Button data-testid="jump" OnClick="JumpAsync">Line 300, column 4</Button>
+<Button data-testid="select-stop" OnClick="SelectStopAsync">Select stopped line</Button>
+<Button data-testid="rows" OnClick="() => objRows = 12">12 rows</Button>
+<Button data-testid="css-height" OnClick="() => objIsTall = !objIsTall">Toggle 600px height</Button>
+<Button data-testid="close-editor" OnClick="() => objIsOpen = false">Close editor</Button>
+<p>Click a line number to toggle a breakpoint. Use ↑ and ↓ in the gutter, then Enter.</p>
+<p>Caret: <span data-testid="caret-line">@objCaretLine</span> · Last gutter click: <span data-testid="gutter-line">@objGutterLine</span></p>
+<p data-testid="saved">@objSaved</p>
+<p data-testid="other">@objText["b"]</p>
+<EditorTabs Items="objFiles" data-testid="trailing" DirtyMarkPosition="DirtyMarkPosition.After" />
+@if (RendererInfo.IsInteractive)
+{
+    <span data-testid="ready">Ready</span>
+}
+
+<style>
+    .tall-source #source { height: 600px; }
+</style>
+
+@code {
+    private int objCaretLine = 1;
+    private int? objGutterLine;
+    private readonly List<EditorLineMarker> objMarkers =
+    [
+        new(2, EditorLineMarkerKind.Breakpoint),
+        new(3, EditorLineMarkerKind.Unbound, "Not bound"),
+        new(300, EditorLineMarkerKind.Breakpoint),
+        new(300, EditorLineMarkerKind.Stopped, "Stopped here")
+    ];
+
+    private void ToggleBreakpoint(int aLine)
+    {
+        objGutterLine = aLine;
+        if (objMarkers.RemoveAll(vMark => vMark.Line == aLine && vMark.Kind != EditorLineMarkerKind.Stopped) == 0)
+        {
+            objMarkers.Add(new(aLine, EditorLineMarkerKind.Breakpoint));
+        }
+    }
+
+    private Task SelectStopAsync() => objEditor?.SelectLineAsync(300) ?? Task.CompletedTask;
+
+    private int objRows = 6;
+    private bool objIsTall;
+    private readonly EditorTabItem[] objFiles = [new("a", "First.txt", true), new("b", "Second.txt")];
+    private readonly Dictionary<string, string?> objText = new()
+    {
+        ["a"] = string.Join("\n", Enumerable.Range(1, 320).Select(vNumber => $"Line {vNumber}")),
+        ["b"] = "Other file"
+    };
+    private CodeEditor? objEditor;
+    private string? objActive = "a";
+    private bool objIsOpen = true;
+    private string? objSaved;
+    private int objCount;
+
+    private void Save(string aFile, string? aText)
+    {
+        objText[aFile] = aText;
+        objSaved = $"{++objCount}:{aFile}:{aText}";
+    }
+
+    private Task JumpAsync() => objEditor?.GoToLineAsync(300, 4) ?? Task.CompletedTask;
+}

@@ -3,22 +3,33 @@
 set -euo pipefail
 
 vRepoRoot="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-vArtifactsRoot="${1:-$vRepoRoot/tests/.artifacts/package-codex-agent}"
+vRepoRoot="$(cd "$vRepoRoot" && pwd -P)"
+vParent="$vRepoRoot/tests/.artifacts"
+mkdir -p "$vParent"
+[[ "$(cd "$vParent" && pwd -P)" == "$vParent" ]] || exit 2
+if [[ $# -eq 0 ]]; then
+  vRun="$(mktemp -d "$vParent/package-codex-agent.XXXXXXXX")"
+  export RestoreFallbackFolders="${RestoreFallbackFolders:-${NUGET_PACKAGES:-$HOME/.nuget/packages}}"
+  export NUGET_PACKAGES="$vRun/packages"
+  mkdir "$NUGET_PACKAGES"
+else
+  vRun="$(cd "$(dirname "$1")" && pwd -P)"
+fi
+vArtifactsRoot="$vRun/fixture"
+[[ "$(dirname "$vRun")" == "$vParent" && "${1:-$vArtifactsRoot}" == "$vArtifactsRoot" ]] || exit 2
+[[ "${NUGET_PACKAGES:-}" == "$vRun/packages" && -d "$NUGET_PACKAGES" ]] || exit 2
+[[ "$(cd "$NUGET_PACKAGES" && pwd -P)" == "$vRun/packages" && -z "$(ls -A "$NUGET_PACKAGES")" ]] || exit 2
+echo "Fresh deployment fixture: $vArtifactsRoot"
 vPackageRoot="$vArtifactsRoot/packages"
 vConsumerRoot="$vArtifactsRoot/consumer"
 vPreserveRoot="$vArtifactsRoot/preserve-consumer"
 vVersion="9.9.910-smoke"
 
-rm -rf "$vArtifactsRoot"
+mkdir "$vArtifactsRoot"
 mkdir -p "$vPackageRoot" "$vConsumerRoot" "$vPreserveRoot"
 
-# Every run packs the same version, so NuGet's global cache keeps the first run's packages and serves
-# them to every later run: on 2026-11-19 a copy from 2026-08-25 broke the Components pack with
-# CS0234 (ISelectValueDisplay, added later). Remove this script's own smoke version, nothing else.
-vNugetCache="${NUGET_PACKAGES:-$HOME/.nuget/packages}"
-for vPackage in trblazeui.primitives trblazeui.icons.lucide trblazeui.components; do
-  rm -rf "${vNugetCache:?}/$vPackage/$vVersion"
-done
+# A unique prerelease prevents an older smoke package in the fallback from winning.
+vVersion="$vVersion.$(basename "$vRun" | tr -cd '[:alnum:]')"
 
 dotnet pack "$vRepoRoot/src/TrBlazeUI.Primitives/TrBlazeUI.Primitives.csproj" -c Release -o "$vPackageRoot" -p:Version="$vVersion" -p:CI=true
 dotnet pack "$vRepoRoot/src/TrBlazeUI.Icons.Lucide/TrBlazeUI.Icons.Lucide.csproj" -c Release -o "$vPackageRoot" -p:Version="$vVersion" -p:CI=true

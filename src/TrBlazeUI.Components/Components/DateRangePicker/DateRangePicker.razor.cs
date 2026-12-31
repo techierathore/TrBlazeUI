@@ -72,6 +72,10 @@ public partial class DateRangePicker : ComponentBase
     [Parameter]
     public bool ShowPresets { get; set; } = true;
 
+    /// <summary>Allows the panel to cover its trigger when neither side has room.</summary>
+    [Parameter]
+    public bool AllowAnchorOverlap { get; set; }
+
     /// <summary>
     /// The first day of the week.
     /// </summary>

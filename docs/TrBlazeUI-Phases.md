@@ -32,4 +32,4 @@ rule: phases-table
 
 | Phase | Name | Screens | BRD range | Status |
 |---|---|---|---|---|
-| 1 | The library as built to 2026-12-07 | — | BRD-1 to BRD-53 | kept-whole |
+| 1 | The library as built to 2026-12-07 | — | BRD-1 to BRD-53, BRD-54 to BRD-57 | kept-whole |

@@ -1,5 +1,7 @@
 # TrBlazeUI AI Component Reference
 
+Serve Primitives static assets for local popup placement. Do not add a CDN script. A compatible `window.FloatingUIDOM` still works. `SelectContent` matches the trigger by default; `MatchTriggerWidth="false"` makes that width a minimum within the viewport. Use a single trigger, never a button inside a button. Label icon-only triggers and native page-size selects. Radio groups use arrows within the group and Tab or Shift+Tab to leave.
+
 > Comprehensive reference for AI agents generating TrBlazeUI-based Blazor UIs.
 > TrBlazeUI is a .NET 10 Blazor component library with Tailwind CSS v4 and shadcn/ui design.
 
@@ -287,6 +289,7 @@ builder.Services.AddScoped<ToastService>();  // Required for Toast notifications
 @using TrBlazeUI.Components.Avatar
 @using TrBlazeUI.Components.Input
 @using TrBlazeUI.Components.Textarea
+@using TrBlazeUI.Components.ThemeModeSelect
 @using TrBlazeUI.Components.Label
 @using TrBlazeUI.Components.Field
 @using TrBlazeUI.Components.Combobox
@@ -539,6 +542,28 @@ every page (Sevak TR-002). The library needs no scoped bundle.
 
 ## 2. Theme Setup
 
+### Upgrade notes · 26 December 2026
+
+**Behaviour change — Popups.** Only DatePicker automatically rescues its actions by overlapping the button. Leave room above or below for the previous placement. Set `AllowAnchorOverlap="true"` on PopoverContent, FloatingPortal or DateRangePicker to request overlap elsewhere. The fallback always clamps horizontal position and matches the trigger width only on request, independently of vertical overlap.
+
+**Behaviour change — MultiSelect.** The default list is again 300 px. Use `PopoverWidth` for a fixed width class, `GrowToContent="true"` for the longest row or `MatchTriggerWidth="true"` for the trigger (takes precedence). `[role="combobox"]` still matches the button. Replace `[role="combobox"] span` with `[role="combobox"] + div > span` because tags and remove buttons are in the next sibling. `Id` targets the button for the label. Put the former outer id on a wrapper and choose a distinct button id.
+
+**Behaviour change — CodeEditor.** The gutter follows the visible text on scroll and resize. Remove CSS height overrides for `Rows` sizing.
+
+**Behaviour change — Badge.** Children have a 4 px gap. Set `Class="gap-0"` to retain only the app's margins.
+
+**Behaviour change — Pagination.** `State` alone draws controls. Omit the pager for the former empty view or pass custom children.
+
+**Behaviour change — FileUpload.** One message per refused file replaces a single summary. Group callbacks per selection for one notice. A missing image preview shows a file icon.
+
+**Behaviour change — AlertDialogCancel.** Text or an icon with text gets an outline button. For custom styling use `AsChild="true"` with a trigger-aware Button. `AsChild="false"` forces the built-in button.
+
+### ThemeModeSelect — new in the next release
+
+For the first styled paint put `<script src="_content/TrBlazeUI.Components/js/theme-mode-init.js"></script>` in the host head after `<base>` and before all stylesheets, without `async`, `defer` or module loading.
+
+Import `TrBlazeUI.Components.ThemeModeSelect` and keep `<ThemeModeSelect />` mounted in the interactive layout. It sets `dark` on `html`, stores Light, Dark or System in browser storage (`trblazeui.themeMode`) and follows device changes in System mode. With storage blocked, the choice lasts only while mounted. `Class` and extra attributes go to the selector.
+
 ### CSS Variables (OKLCH Color Space)
 
 TrBlazeUI uses OKLCH colors in CSS custom properties, compatible with shadcn themes from tweakcn.com.
@@ -619,6 +644,10 @@ Add `class="dark"` to the `<html>` element. All components automatically adapt.
 ### SidebarProvider
 
 Root wrapper that manages sidebar state, persistence, and responsive behavior.
+
+On phones the sidebar sheet is mounted only while open. At 390 px, press the trigger before looking for the menu or its links. A closed sheet is absent, not just off screen.
+
+New in the next release: `SidebarProvider` closes the mobile sheet when the location changes. Set `CloseOnNavigate="false"` to keep the sheet open. Desktop expansion is independent.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
@@ -1057,6 +1086,14 @@ Sub-components: `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink`, `Breadcrum
 
 ### Pagination
 
+New in the next release: omit custom children for automatic controls. Supply `State` (`PaginationState` from `TrBlazeUI.Primitives.Table`) with `TotalItems` and `PageSize`. The buttons and labelled selector share the same one-based page and `OnPageChanged`. Custom child content still takes precedence.
+
+```razor
+<Pagination State="@objState" OnPageChanged="LoadPageAsync"
+            ShowFirstLast ShowPageSelector
+            NavigationVariant="ButtonVariant.Outline" NumberVariant="ButtonVariant.Secondary" />
+```
+
 `Pagination` lives in the `TrBlazeUI.Components.Pagination` namespace, which is **not** in the
 global `_Imports` — add `@using TrBlazeUI.Components.Pagination`. It is a **composite** (there is
 no top-level `CurrentPage` / `TotalPages` / `OnPageChanged` API): compose `PaginationContent` +
@@ -1102,6 +1139,8 @@ tables get pagination for free through `<DataTable>`, which embeds this internal
 ```
 
 ### Menubar — including submenus (File ▸ Recent projects ▸) and disabled items
+
+New in the next release: Escape also closes a menu when navigation has left focus on its trigger. Keep the bar mounted; the next menu opens with one click.
 
 Parts: `Menubar`, `MenubarMenu`, `MenubarTrigger`, `MenubarContent`, `MenubarItem`,
 `MenubarCheckboxItem`, `MenubarLabel`, `MenubarSeparator`, `MenubarShortcut`, and (after 2.1.6)
@@ -1245,6 +1284,8 @@ Sub-components: `ButtonIcon`
 >   (`IconPosition.End`); it is the only one of the three that can place a trailing icon.
 
 ### Input
+
+Use `<Input @bind-Value="text" />` for each keystroke. Explicit `@bind-Value:event="oninput"` also works but is unnecessary. `DebounceMilliseconds` defaults to zero; increase it to delay updates. For a focus shortcut, keep a component reference with `@ref` and call `await field.FocusAsync()` after rendering. The same method is available on `Textarea`.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
@@ -1390,6 +1431,8 @@ also runs Tailwind v3, such as the Tailwind Play script, wrote `translate-x-*` a
 `ml-*` the same way, so the switch is right whichever stylesheet wins.
 
 ### Select (Generic)
+
+`Select` and `DropdownMenu` already account for CSS `zoom` on `html`. At 150%, use the normal portal and positioning service. Do not scale the coordinates or trigger width a second time.
 
 > **Testing note.** Playwright's `getByRole('option', { name: 'OpenAI (Cloud)' })` matches on a
 > substring, so it also finds "Azure OpenAI (Cloud)". Pass `exact: true` in every option locator
@@ -1619,6 +1662,8 @@ grid on the parent's next render (up to 2.2.5 the calendar skipped those renders
 
 ### DatePicker
 
+New in the next release: the calendar moves into the window when neither side of its trigger has enough room. A day is a draft until OK; Cancel discards it. No additional parameter is needed.
+
 ```razor
 <DatePicker @bind-Value="selectedDate" Placeholder="Pick a date" />
 
@@ -1642,6 +1687,8 @@ Unmatched attributes such as `data-testid`, `aria-*` and event handlers are forw
 visible trigger button. `TimePicker` follows the same rule.
 
 ### DateRangePicker
+
+Extra attributes such as `data-testid` go on the trigger. After opening, find the navigation buttons by the names “Previous month” and “Next month”.
 
 ```razor
 @* DateRange? range; range.Start, range.End, range.Days *@
@@ -1724,11 +1771,17 @@ TR-033, TR-034). Parameters: `Value`/`ValueChanged`, `Min`, `Max`, `Step`, `Deci
 
 ### InputOTP
 
+Use `<InputOTP Length="4" Mask="true" @bind-Value="pin" />` for a PIN. Masking hides digits on screen, not in the bound string. Leave it off for visible codes. Assign `string.Empty` to clear all boxes before retrying; no new `@key` is needed.
+
+The boxes become enabled once the focus handler is attached. Serve the packaged `js/input-otp.js` static asset. Wait for the first box to be enabled before starting automated typing.
+
 ```razor
 <InputOTP @bind-Value="otp" Length="6" />
 ```
 
 ### InputGroup
+
+`InputGroupInput.OnInputRef` receives the native `ElementReference` after the first render. Save it if you need to call `FocusAsync()` on the underlying element.
 
 ```razor
 <InputGroup>
@@ -1771,6 +1824,10 @@ keystroke). This is how to draw a filter box with a leading icon that re-filters
 
 ### FileUpload
 
+`<FileUpload Accept=".json,.zip" />` adds `application/json` and `application/zip` to the native picker's hints for Android. The displayed list and extension validation still use the original filter. Supply the MIME type yourself for an unknown extension. Always validate the file contents before import.
+
+New in the next release: `FilesChanged` includes accepted files even when the browser cannot decode an image. A file icon replaces the preview; count, size and type errors name the refused file. For HEIC, include `.heic,image/heic` in `Accept`. A preview is not file validation.
+
 The shipped API is `Files` (`IReadOnlyList<FileUploadItem>?`) + `FilesChanged`
 (`EventCallback<IReadOnlyList<FileUploadItem>>`). `OnFilesSelected` is a back-compat **alias** of
 `FilesChanged` (both fire together) — prefer `FilesChanged` / `Files` for new code.
@@ -1799,13 +1856,23 @@ Set `AriaLabel` too, since the input has no visible label of its own.
 
 ### MultiSelect
 
+Use `@bind-Values="objSelected"` or the explicit pair below, including inside `DialogContent`. The selection consists of string keys, not the item objects.
+
+New in the next release: pair `Id="topics"` with `<label for="topics">Topics</label>` or supply `AriaLabel`. Long tags wrap and remove buttons sit outside the trigger.
+
 ```razor
 <MultiSelect TItem="string"
-             Items="options"
-             @bind-SelectedValues="selectedItems"
-             DisplaySelector="@(x => x)"
-             ValueSelector="@(x => x)"
+             Items="objOptions"
+             Values="objSelected"
+             ValuesChanged="@(aValues => objSelected = aValues)"
+             DisplaySelector="@(aItem => aItem)"
+             ValueSelector="@(aItem => aItem)"
              Placeholder="Select items..." />
+
+@code {
+    private readonly string[] objOptions = ["One", "Two"];
+    private IEnumerable<string>? objSelected = [];
+}
 ```
 
 ### NativeSelect
@@ -1946,6 +2013,8 @@ Sub-components: `AvatarImage` (Source, Alt), `AvatarFallback`
 
 ### Badge
 
+New in the next release: the default `gap-1` separates a leading dot or icon from its label. Use `Class="gap-0"` for a flush layout.
+
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | Variant | BadgeVariant | Default | Default, Secondary, Destructive, Outline, **Success**, **Info**, **Warning**, **Danger** (2.1.3) |
@@ -2041,6 +2110,12 @@ Every part takes `Class` (merged) and unmatched attributes (`colspan`, `data-tes
 ```
 
 ### DataTable (Generic) — rows, sorting, paging, and letting the user choose rows
+
+New in the next release:
+
+- Add `FilterInHeader` to a `DataTableColumn` with a `Property`. The box filters that column without activating header sorting.
+- `TableAttributes` and `PaginationAttributes` take `IReadOnlyDictionary<string, object>` and target the inner table and pager bar respectively. Unmatched attributes still target the container.
+- Scope selectors to the pager, then use `data-slot="page-size"`, `page-first`, `page-prev`, `page-number`, `page-next` or `page-last` for the rendered controls.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
@@ -2475,6 +2550,8 @@ supply both an `Icon` fragment and action content, name **both** fragments expli
 
 ### Item
 
+Use `<Item Href="/goals"><ItemContent>Goals</ItemContent></Item>` for a keyboard link. `AsChild="a"` is not needed with `Href`.
+
 ```razor
 <ItemGroup>
     <Item>
@@ -2588,10 +2665,9 @@ Sub-components: `AlertDialogTrigger`, `AlertDialogContent`, `AlertDialogHeader`,
 </AlertDialog>
 ```
 
-**Put a `Button` inside `AlertDialogCancel` and `AlertDialogAction`.** Both default to
-`AsChild="true"`: the child is the element drawn, and it takes the close behaviour. Plain text
-there is drawn as plain text, unstyled and not a button (Chatur TR-028). `AsChild="false"` makes
-the part draw its own unstyled `<button>` instead.
+New in the next release: plain text in `AlertDialogCancel` renders an outline button.
+**Warning:** Use only a label (optionally with an icon) or one trigger-aware TrBlazeUI `Button` with `AsChild="true"`. A native `<button>`, link or arbitrary interactive child can nest controls or fail to close the dialog. With `AsChild="false"`, supply only a label.
+Keep the `Button` inside `AlertDialogAction`; its default has not changed.
 
 #### AlertDialogAction and AlertDialogCancel (after 2.1.4)
 
@@ -2599,7 +2675,7 @@ the part draw its own unstyled `<button>` instead.
 |---|---|---|---|
 | OnClick | EventCallback<MouseEventArgs> | - | Runs when the button is pressed; the dialog closes as well. Before 2.1.5 the parts had no `OnClick`, so a handler had to go on a `Button` inside them (Sevak TR-044) |
 | PreventClose | bool | false | Keep the dialog open and only run `OnClick` — for a confirm that can fail |
-| AsChild | bool | true | The child `Button` is the rendered element |
+| AsChild | bool | Action: true; Cancel: automatic | Pass true for a child `Button`, false for the built-in button |
 
 A controlled `<AlertDialog @bind-Open="objIsOpen">` opens from any button on the page, with no
 `AlertDialogTrigger` (Sevak TR-031, fixed before 2.1.4).
@@ -2642,6 +2718,8 @@ A controlled `<AlertDialog @bind-Open="objIsOpen">` opens from any button on the
 > `Dialog.Modal` is a master switch over every form of light dismissal (see §Dialog).
 
 ### Dialog
+
+The scrolling body reserves room for the first and last fields' focus rings. Check the result without additional negative margins.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
@@ -2812,6 +2890,8 @@ top-right close button stay pinned while long content moves under them.
 ```
 
 ### Toast
+
+`ToastService.Success("Saved")` uses `ToastVariant.Success`, as does `ToastService.Show("Saved", "", ToastVariant.Success)`. A custom check mark still belongs to the app.
 
 **Setup required:** Register `ToastService` in DI and add `<ToastProvider />` in layout.
 
@@ -3602,11 +3682,32 @@ A vertically centred single-panel page — sign-in, email verification, 404.
 
 ### MarkdownEditor
 
+New in the next release: `PreviewTemplate` (`RenderFragment<string>`) receives the current source. To give headings and single line breaks the same treatment in both views, use the same safe renderer and classes. Without a template the existing preview stays unchanged.
+
+```razor
+@using TrBlazeUI.Components.Prose
+<MarkdownEditor @bind-Value="objText">
+    <PreviewTemplate Context="vSource"><Markdown Text="@vSource" /></PreviewTemplate>
+</MarkdownEditor>
+<Markdown Text="@objText" />
+```
+
 ```razor
 <MarkdownEditor @bind-Value="markdownContent" />
 ```
 
 ### RichTextEditor
+
+Load Quill on each host page before Blazor starts. For offline use, copy Quill 2.0.3's two distribution files into `wwwroot/lib/quill/` in the host. Put the stylesheet in the head and the script before the Blazor script (also on the Hybrid host page):
+
+```html
+<link rel="stylesheet" href="lib/quill/quill.core.css">
+<script src="lib/quill/quill.js"></script>
+```
+
+The library supplies the editor integration, not Quill itself. If the console says “Quill is not loaded”, check the script URL and load order.
+
+With Quill 2.0.3, `Value` and `GetHtmlAsync()` return ordinary spaces between words and keep intentional non-breaking spaces. Do not replace every `&nbsp;` on save. This does not rewrite previously stored HTML.
 
 ```razor
 <RichTextEditor @bind-Value="htmlContent" />
@@ -4382,6 +4483,26 @@ Full parameter tables. The controls added in 2.0.8 — `TreeView`, `DiffView`,
 
 #### CodeEditor — edit a source file
 
+New in the next release: line numbers start at 1. Supply `OnGutterClick` to make the numbers interactive. Without it the numbers remain labels. Use `@bind-CaretLine` to track the current line. `await editor.SelectLineAsync(42)` selects and reveals the line; `GoToLineAsync` places the caret instead.
+
+```razor
+<CodeEditor @ref="editor" @bind-Value="source" ShowLineNumbers="true"
+            OnGutterClick="ToggleBreakpoint" Markers="markers" @bind-CaretLine="currentLine" />
+```
+
+`ToggleBreakpoint` receives an `int`. Supply `Markers` as an `IReadOnlyList<EditorLineMarker>`, for example `new EditorLineMarker(12, EditorLineMarkerKind.Unbound, "No symbols")`. The other kinds are `Breakpoint` and `Stopped`. Tooltips are plain text. The app updates marker data, not the highlighted HTML.
+
+New in the next release: after rendering, call `await objEditor.GoToLineAsync(300, 4)` through `@ref`. Line and column start at one; the column defaults to one.
+Pending edits flush on blur, external replacement or disposal. Capture the file in a render-local variable, not a mutable active-tab property. Supply `DocumentId` to distinguish files with identical contents.
+
+```razor
+@if (objActiveFile is { } vFile)
+{
+    <CodeEditor @ref="objEditor" DocumentId="@vFile.Id" Value="@vFile.Text"
+                ValueChanged="@(aText => vFile.Text = aText)" DebounceMilliseconds="300" />
+}
+```
+
 An editable code area. The Tab key inserts an indent instead of moving focus; press **Escape, then
 Tab** to move focus out (the control says so through `aria-describedby`, so it is not a keyboard
 trap). Lines do not wrap — the text scrolls sideways — because with soft wrap one logical line
@@ -4411,6 +4532,8 @@ large JavaScript dependency into every consumer. Pass your own highlighted marku
 | `LineCount` (read-only) | `int` | — | |
 
 #### EditorTabs — a strip of open files
+
+New in the next release: `DirtyMarkPosition="DirtyMarkPosition.After"` places the dot after the name. `Before` is the default.
 
 Not `Tabs`. Each tab has a close button of its own and a mark for unsaved work, and the strip is a
 plain list rather than a `role="tablist"`: a tablist's roving `tabindex` would put the close
@@ -4561,7 +4684,7 @@ row is several lines with no single label to match on.
 | Tabs | `@bind-Value="str"` | string? |
 | Collapsible | `@bind-Open="bln"` | bool |
 | DataTable | `@bind-SelectedItems="col"` | IReadOnlyCollection<TData> |
-| MultiSelect | `@bind-SelectedValues="list"` | List<string> |
+| MultiSelect | `@bind-Values="objSelected"` | `IEnumerable<string>?` |
 | TreeView | `@bind-SelectedValue="str"` | string? |
 | TreeItem | `@bind-Expanded="bln"` | bool |
 | SortableList | `@bind-Items="list"` | IList<TItem> |

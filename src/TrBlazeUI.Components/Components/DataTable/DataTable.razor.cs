@@ -74,6 +74,12 @@ public partial class DataTable<TData> : ComponentBase where TData : class
         /// </summary>
         public bool Filterable { get; set; }
 
+        /// <summary>Whether the column has its own search field.</summary>
+        public bool FilterInHeader { get; set; }
+
+        /// <summary>Current text of the column's search field.</summary>
+        public string? HeaderFilter { get; set; }
+
         /// <summary>
         /// Gets or sets a value indicating whether the column is currently visible.
         /// </summary>
@@ -396,6 +402,16 @@ public partial class DataTable<TData> : ComponentBase where TData : class
     [Parameter]
     public IReadOnlyDictionary<string, object>? HeaderRowAttributes { get; set; }
 
+    /// <summary>Attributes for the inner table rather than the grid container.</summary>
+    /// <remarks>Class names are combined with the table's built-in classes.</remarks>
+    [Parameter]
+    public IReadOnlyDictionary<string, object>? TableAttributes { get; set; }
+
+    /// <summary>Attributes for the built-in pagination navigation bar.</summary>
+    /// <remarks>Use the page-size, page-prev, page-number and page-next data slots within it.</remarks>
+    [Parameter]
+    public IReadOnlyDictionary<string, object>? PaginationAttributes { get; set; }
+
     /// <summary>
     /// Gets or sets the HTML attributes for the choose-all control that
     /// <see cref="DataTableSelectionMode.Multiple"/> draws in the header.
@@ -649,6 +665,7 @@ public partial class DataTable<TData> : ComponentBase where TData : class
             Format = column.Format,
             Sortable = column.Sortable,
             Filterable = column.Filterable,
+            FilterInHeader = column.FilterInHeader,
             Visible = column.Visible,
             Width = column.Width,
             MinWidth = column.MinWidth,
@@ -709,10 +726,20 @@ public partial class DataTable<TData> : ComponentBase where TData : class
     }
 
     /// <summary>
-    /// Applies global search filtering to the data.
+    /// Intersects column searches with the global search.
     /// </summary>
     private IEnumerable<TData> ApplyFiltering(IEnumerable<TData> data)
     {
+        foreach (var vColumn in objColumns)
+        {
+            var vText = vColumn.HeaderFilter;
+            if (!string.IsNullOrWhiteSpace(vText))
+            {
+                List<ColumnData> vTarget = [vColumn];
+                data = data.Where(aItem => MatchesSearch(aItem, vText, vTarget));
+            }
+        }
+
         if (string.IsNullOrWhiteSpace(objGlobalSearchValue))
         {
             return data;
@@ -760,6 +787,14 @@ public partial class DataTable<TData> : ComponentBase where TData : class
             }
         }
         return false;
+    }
+
+    private async Task FilterColumnAsync(ColumnData aColumn, string? aText)
+    {
+        aColumn.HeaderFilter = aText;
+        objTableState.Pagination.Reset();
+        await ProcessDataAsync();
+        objColumnsVersion++;
     }
 
     /// <summary>

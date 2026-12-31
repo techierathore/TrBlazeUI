@@ -72,7 +72,7 @@ This document captures, for the product owner, what TrBlazeUI delivers today (th
 
 Written by the status gate after every build, verify and handoff; not by hand.
 
-**Snapshot as of 2026-12-16.** Live per-requirement status: `PROJECT-STATUS.md` and the Requirements Status table in `docs/TrBlazeUI-Checklist.md`.
+**Snapshot as of 2026-12-31.** Live per-requirement status: `PROJECT-STATUS.md` and the Requirements Status table in `docs/TrBlazeUI-Checklist.md`.
 
 | Screen | Requirements | Verified | Open | Status |
 |---|---|---|---|---|
@@ -109,6 +109,7 @@ Written by the status gate after every build, verify and handoff; not by hand.
 | verify-markdown | 1 | 1 | 0 | Done |
 | TimePicker | 1 | 1 | 0 | Done |
 | DateRangePicker | 1 | 1 | 0 | Done |
+| Consumer demo checks | 15 | 15 | 0 | Done |
 
 ## 5. Stakeholders / users
 
@@ -369,27 +370,42 @@ Claude Code (`/trblazeui`) and OpenCode agent skills (distributable copies in `d
 - **BRD-5** — A developer can two-way bind text inputs (Input, Textarea) and pass arbitrary HTML attributes/events to them. *(F-FORM)*
 - **BRD-6** — A developer can use selection controls: Checkbox, Switch, RadioGroup, Toggle, ToggleGroup. *(F-FORM)*
 - **BRD-7** — A developer can use dropdown selection: Select, NativeSelect, Combobox, MultiSelect. *(F-FORM)*
+  - [REQ-UI-002] AstroLyfe TR-038, TR-041: MultiSelect opens a usable list above a modal dialog. The trigger can be labelled, long tags wrap inside the field and removal buttons sit outside the trigger.
+    The list defaults to 300 px. Matching the trigger or growing to the longest option is optional.
 - **BRD-8** — A developer can pick dates/times via Calendar, DatePicker, DateRangePicker, TimePicker. *(F-FORM)* **Amended 2026-12-16 (owner decision).** The TimePicker and DatePicker pop-ups carry OK and Cancel. Nothing picked inside reaches the form until OK is pressed; OK takes the value and closes. Cancel, Escape and a click outside close the pop-up and keep the value that was there before. Now and Clear change only what the pop-up shows until OK. Choosing a day does not close the calendar. The DateRangePicker follows the same closing rule, with its Apply button in the place of OK. *Acceptance:* When a person changes the time or the day on /components/time-picker or /components/date-picker, then the form's value changes only after OK, and Cancel, Escape or a click outside leaves it as it was.
+  - [REQ-UI-108] Sevak TR-051: In a short window the DatePicker calendar opens above the button or shifts into view so the last week and both actions remain reachable.
+    Only DatePicker requests vertical overlap automatically. Other popups require an explicit request for vertical overlap. The fallback always clamps horizontal position and matches the trigger width only on request.
 - **BRD-9** — A developer can capture numeric/currency/masked/OTP input via NumericInput, CurrencyInput, MaskedInput, InputOTP, InputGroup. *(F-FORM)*
 - **BRD-10** — A developer can use Slider, RangeSlider, and Rating controls. *(F-FORM)*
 - **BRD-11** — A developer can pick colors via ColorPicker and upload files via drag-and-drop FileUpload. *(F-FORM)*
+  - [REQ-UI-002] AstroLyfe TR-037: FileUpload delivers accepted HEIC photos even without a preview, shows a file icon instead and explains actual refusals.
 - **BRD-12** — A developer can compose accessible forms with Field (label, control, help text, validation message). *(F-FORM)*
 - **BRD-13** — A developer can build an app shell with a responsive, collapsible Sidebar (variants + mobile sheet + Ctrl/Cmd+B toggle). *(F-LAYOUT)*
 - **BRD-14** — The Sidebar persists its collapsed state across sessions. *(F-LAYOUT)*
 - **BRD-15** — A developer can build navigation with Breadcrumb, NavigationMenu, Menubar, Pagination, ResponsiveNav, Tabs. *(F-LAYOUT)*
+  - [REQ-UI-003] AstroLyfe TR-040, TR-036: Pagination offers optional First, Last and an accessible all-pages selector with separate styles for navigation and numbers. After menu navigation and Escape in the next menu, one click opens another.
+  - [REQ-UI-022] Chatur TR-031, TR-032, TR-034: In the existing tabbed editor, an app can reveal a line and place the caret there, keep pending edits with the original file on focus loss, replacement or close, and put the unsaved mark before or after the name.
+    Line numbers track the visible text after scrolling or resizing, including a CSS height override.
 - **BRD-16** — A developer can lay out content with Card, Resizable, ScrollArea, AspectRatio, Separator, Item. *(F-LAYOUT)*
 - **BRD-17** — A developer can group collapsible content with Accordion and Collapsible. *(F-LAYOUT)*
 - **BRD-18** — Horizontal navigation dropdowns render without overflow clipping (FloatingPortal). *(F-LAYOUT)*
 - **BRD-19** — A developer can show modal overlays (Dialog, AlertDialog) with focus trap and ARIA. *(F-OVERLAY)*
+  - [REQ-UI-034] TrStudio TR-017: Plain or icon-labelled Cancel content produces a spaced outline button. A supplied button is not wrapped. Keyboard activation calls the handler once and respects PreventClose.
 - **BRD-20** — A developer can show side panels (Sheet on any edge, Drawer). *(F-OVERLAY)*
 - **BRD-21** — A developer can show floating panels and menus (Popover, HoverCard, Tooltip, DropdownMenu, ContextMenu, Menubar). *(F-OVERLAY)*
+  - [REQ-UI-105] When a clean consumer opens a popup without internet or global scripts, Primitives loads Floating UI and its dependencies from the package. A compatible preload still works. If the module fails, the popup remains usable.
+  - [REQ-UI-105] TrStudio TR-018: At 150% root CSS zoom, Select and DropdownMenu stay aligned with their triggers and inside the window without scaling position or matched width twice.
 - **BRD-22** — A developer can show a command palette (Command) with keyboard navigation and filtering. *(F-OVERLAY)*
 - **BRD-23** — Internal state changes inside an overlay re-render correctly through the reactive portal. *(F-OVERLAY)* <!-- from: TrBlazeUI-Issues-Report-1.md -->
 - **BRD-24** — A developer can show inline Alerts and transient Toasts via ToastService (success/error/warning/info). *(F-OVERLAY)*
 - **BRD-25** — A developer can render a DataTable with sorting, filtering, pagination, selection, and a toolbar. *(F-DATA)*
+  - [REQ-UI-071] AstroLyfe TR-024: A header search filters only its column without changing sort order.
+  - [REQ-UI-026] AstroLyfe TR-028 and Chatur TR-033: Apps can identify the built-in pager and its controls independently and set attributes directly on the table element.
 - **BRD-26** — A developer can edit markdown with a toolbar and live preview (MarkdownEditor). *(F-DATA)*
+  - [REQ-UI-106] AstroLyfe TR-039: The editor preview can use the same rendering as the read-only Markdown view, including headings and single line breaks.
 - **BRD-27** — A developer can edit rich text (RichTextEditor) with sanitized HTML output. *(F-DATA)*
 - **BRD-28** — A developer can display Avatar, Badge, Empty, Item, Kbd, Progress, Skeleton, Spinner. *(F-DISPLAY)*
+  - [REQ-UI-070] TrStudio TR-019: Badge leaves a visible gap between a status dot and its label by default.
 - **BRD-29** — A developer can apply consistent text styling via Typography variants (H1–H4, P, Lead, Large, Small, Muted). *(F-DISPLAY)*
 - **BRD-30** — A developer can build a desktop-style Toolbar (Default/Compact/Dense, horizontal/vertical) with groups and separators. *(F-TOOLBAR)* <!-- from: toolbarplan.md -->
 - **BRD-31** — A developer can use ToolbarButton and toggle-able ToolbarToggleButton (`@bind-IsPressed`). *(F-TOOLBAR)*
@@ -398,6 +414,8 @@ Claude Code (`/trblazeui`) and OpenCode agent skills (distributable copies in `d
 - **BRD-34** — Icon packages are installable independently and versioned separately. *(F-ICONS)*
 - **BRD-35** — A developer can theme the whole app with shadcn/ui or tweakcn CSS variables in `theme.css`. *(F-THEME)*
 - **BRD-36** — A developer can toggle dark mode by adding/removing `.dark` on `<html>`. *(F-THEME)*
+  - [REQ-UI-010] AstroLyfe TR-025: A library control remembers Light, Dark or System between visits. Only System follows live changes to the operating system theme.
+    Added 26 December 2026 (BRD-35): when the demo starts with a saved choice, the first styled page reflects that choice even while interactivity is delayed.
 - **BRD-37** — Components require no Tailwind/Node setup (pre-built CSS shipped). *(F-THEME)*
 - **BRD-38** — Every interactive component meets WCAG 2.1 AA keyboard + ARIA expectations. *(F-A11Y)*
 - **BRD-39** — Overlays trap and restore focus correctly. *(F-A11Y)*
@@ -408,7 +426,13 @@ Claude Code (`/trblazeui`) and OpenCode agent skills (distributable copies in `d
 - **BRD-44** — A consumer can install packages from the `techierathore` GitHub Packages source with a PAT. *(F-DIST)*
 - **BRD-45** — An AI agent can be activated as `/trblazeui` (Claude Code) or the OpenCode equivalent. *(F-AI)*
 - **BRD-46** — The AI agent can integrate TrBlazeUI into an app and generate pages/forms/dashboards/components/services/themes. *(F-AI)*
+  - Package acceptance uses two fresh local consumers: one receives the agent and one retains its own files.
 - **BRD-47** — The AI agent draws on `TrBlazeUI-AI-Reference.md` for component parameters and patterns. *(F-AI)*
+
+- **BRD-54** — When a person enters a PIN on the InputOTP demo with masking enabled, then dots hide the digits, the keyboard stays numeric and the bound code is unchanged.
+- **BRD-55** — When a developer calls FocusAsync on a rendered Input or Textarea in the forms demo, then that field receives keyboard focus.
+- **BRD-56** — When a developer sets up RichTextEditor from the reference, then the example identifies both local Quill assets and their load order for offline use.
+- **BRD-57** — When a person clicks a line number on the CodeEditor demo, then the app receives that line. It can show breakpoints, unbound breakpoints and the stopped line with tooltips, track the caret and select a line in view.
 
 ## 11. Non-functional requirements
 
@@ -466,8 +490,8 @@ Claude Code (`/trblazeui`) and OpenCode agent skills (distributable copies in `d
 - **REQ-UI-* / REQ-FN-* / REQ-NFR-*** — requirement prefixes used in `docs/TrBlazeUI-Checklist.md`.
 
 ---
-Last updated: 2026-06-30
-Highest BRD ID: BRD-53
+Last updated: 2026-12-31
+Highest BRD ID: BRD-57
 Sources harvested: docs/TrBlazeUI-Doc.md, docs/TrBlazeUI-Update-plan.md, docs/toolbarplan.md, docs/OldDocs/TrBlazeUI-Issues-Report-1.md, docs/OldDocs/trblazeui-issues-report-2.md, README.md, THEMING.md
 Custom instructions applied: none
 Drafted from reverse-doc — review and edit. New BRDs may be added (append-only); do not renumber.

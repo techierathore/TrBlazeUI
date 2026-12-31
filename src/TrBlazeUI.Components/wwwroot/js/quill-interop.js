@@ -52,16 +52,11 @@ export function initializeEditor(element, dotNetRef, editorId, options) {
                 return;
             }
 
-            // Use getSemanticHTML for normalized output (Quill 2.0+)
-            const html = typeof quill.getSemanticHTML === 'function'
-                ? quill.getSemanticHTML()
-                : quill.root.innerHTML;
-
             dotNetRef.invokeMethodAsync('OnTextChangeCallback', {
                 delta: JSON.stringify(delta),
                 oldDelta: JSON.stringify(oldDelta),
                 source: source,
-                html: html,
+                html: getHtml(editorId),
                 text: quill.getText(),
                 length: quill.getLength()
             }).catch(err => console.error('Error in text-change:', err));
@@ -155,7 +150,12 @@ export function getHtml(editorId) {
         // Use getSemanticHTML for normalized output (Quill 2.0+)
         // Falls back to innerHTML if not available
         if (typeof stored.quill.getSemanticHTML === 'function') {
-            return stored.quill.getSemanticHTML();
+            // Quill 2.0.3 escapes ordinary spaces in text as &nbsp; but leaves
+            // intentional U+00A0 literal. Skip tags: a link attribute can also
+            // contain &nbsp; from the browser's own attribute serialization.
+            return stored.quill.getSemanticHTML().replace(
+                /<(?:[^"'>]|"[^"]*"|'[^']*')*>|&nbsp;/g,
+                aToken => aToken === '&nbsp;' ? ' ' : aToken);
         }
         return stored.quill.root.innerHTML;
     }

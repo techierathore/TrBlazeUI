@@ -1,0 +1,40 @@
+@page "/verify-multi"
+@using TrBlazeUI.Components.Dialog
+@using TrBlazeUI.Components.MultiSelect
+
+<div style="width: 190px" data-testid="narrow">
+    <label for="topics">Topics</label>
+    <MultiSelect TItem="string" Id="topics" Items="Choices" @bind-Values="objTopics"
+                 DisplaySelector="aItem => aItem" ValueSelector="aItem => aItem" />
+</div>
+
+<div style="width:190px" class="space-y-2">
+    <MultiSelect TItem="string" Id="explicit" Placeholder="Explicit 300px" Items="Choices"
+                 PopoverWidth="w-[300px]" DisplaySelector="aItem => aItem" ValueSelector="aItem => aItem" />
+    <MultiSelect TItem="string" Id="custom" Placeholder="Custom 256px" Items="Choices"
+                 PopoverWidth="w-64" DisplaySelector="aItem => aItem" ValueSelector="aItem => aItem" />
+    <MultiSelect TItem="string" Id="growing" Placeholder="Grow to content" Items="Choices"
+                 GrowToContent="true" DisplaySelector="aItem => aItem" ValueSelector="aItem => aItem" />
+    <MultiSelect TItem="string" Id="matched" Placeholder="Match trigger" Items="Choices"
+                 MatchTriggerWidth="true" DisplaySelector="aItem => aItem" ValueSelector="aItem => aItem" />
+    <MultiSelect TItem="string" Id="both" Placeholder="Match wins" Items="Choices"
+                 MatchTriggerWidth="true" GrowToContent="true"
+                 DisplaySelector="aItem => aItem" ValueSelector="aItem => aItem" />
+</div>
+
+<Dialog Modal="true">
+    <DialogTrigger>Choose colours</DialogTrigger>
+    <DialogContent>
+        <DialogTitle>Colours</DialogTitle>
+        <MultiSelect TItem="string" AriaLabel="Pick colours" Items="Choices"
+                     Values="objColours" ValuesChanged="@(aValues => objColours = aValues)"
+                     DisplaySelector="aItem => aItem" ValueSelector="aItem => aItem" />
+        <output data-testid="selection">@string.Join(", ", objColours ?? [])</output>
+    </DialogContent>
+</Dialog>
+
+@code {
+    private static readonly string[] Choices = ["Blue", "Green", "A very long topic with an UninterruptedStringOfManyLetters"];
+    private IEnumerable<string>? objTopics = [Choices[2], Choices[0]];
+    private IEnumerable<string>? objColours;
+}

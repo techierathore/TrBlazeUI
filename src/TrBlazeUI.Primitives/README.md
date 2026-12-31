@@ -1,5 +1,7 @@
 # TrBlazeUI.Primitives
 
+Serve the package's static web assets. Floating UI and its dependencies ship with Primitives; popups need neither an outside script nor a global. A compatible `window.FloatingUIDOM` takes precedence. If the local module fails, basic placement remains available. Use one interactive trigger per action, label icon-only buttons and give plain Select triggers an accessible name.
+
 Headless, unstyled Blazor primitive components with full accessibility support. Build your own component library using these composable primitives.
 
 ## Features

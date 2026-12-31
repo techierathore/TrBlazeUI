@@ -7,7 +7,7 @@
 import { setting } from './_settings';
 import { test, expect } from '@playwright/test';
 
-const BASE = setting('BASE_URL') || 'http://localhost:5213';
+const BASE = setting('AUTO_URL');
 
 test.describe('Demo hosts', () => {
   test('REQ-FN-013 the host serves blazor.web.js and a menu opens on click', async ({ page, request }) => {

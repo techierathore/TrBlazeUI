@@ -14,7 +14,7 @@ namespace TrBlazeUI.Components.MultiSelect;
 public partial class MultiSelect<TItem> : ComponentBase, IAsyncDisposable
 {
     /// <summary>
-    /// Gets or sets additional HTML attributes (id, style, data-*, aria-*, event handlers)
+    /// Gets or sets additional HTML attributes (style, data-*, aria-*, event handlers)
     /// forwarded to the rendered root element.
     /// </summary>
     [Parameter(CaptureUnmatchedValues = true)]
@@ -29,7 +29,8 @@ public partial class MultiSelect<TItem> : ComponentBase, IAsyncDisposable
     private DotNetObjectReference<MultiSelect<TItem>>? objDotNetRef;
     private ElementReference objSearchInputRef;
     private bool objJsSetupDone;
-    private bool objFocusDone;
+    private ElementReference objTrigger;
+    private readonly string objGeneratedId = $"multiselect-{Guid.NewGuid():N}";
 
     // ShouldRender tracking fields
     private IEnumerable<TItem>? objLastItems;
@@ -144,11 +145,20 @@ public partial class MultiSelect<TItem> : ComponentBase, IAsyncDisposable
     public int MaxDisplayTags { get; set; } = 3;
 
     /// <summary>
-    /// Gets or sets the width of the popover content.
-    /// Ignored when MatchTriggerWidth is true.
+    /// Gets or sets the width class for the trigger and fixed-width list. Defaults to 300px.
+    /// The list ignores this class when matching the trigger or growing to its content.
     /// </summary>
     [Parameter]
     public string PopoverWidth { get; set; } = "w-[300px]";
+
+    /// <summary>Whether the list grows to fit long choices instead of using a fixed width.</summary>
+    /// <remarks>Starts at 300px, capped by the viewport. MatchTriggerWidth takes precedence.</remarks>
+    [Parameter]
+    public bool GrowToContent { get; set; }
+
+    private string? ListWidthStyle => MatchTriggerWidth ? null : GrowToContent
+        ? "width:max-content;min-width:min(300px,100vw - 16px);max-width:calc(100vw - 16px)"
+        : "max-width:calc(100vw - 16px)";
 
     /// <summary>
     /// Gets or sets whether to match the dropdown width to the trigger element width.
@@ -183,9 +193,18 @@ public partial class MultiSelect<TItem> : ComponentBase, IAsyncDisposable
     private string objSearchQuery = string.Empty;
 
     /// <summary>
-    /// Gets a unique identifier for this multiselect instance.
+    /// Gets or sets the trigger button id for a label's for attribute.
     /// </summary>
-    private string Id { get; set; } = $"multiselect-{Guid.NewGuid():N}";
+    /// <remarks>When omitted, the component generates a unique id.</remarks>
+    [Parameter]
+    public string? Id { get; set; }
+
+    /// <summary>Gets or sets an accessible trigger name when there is no visible label.</summary>
+    /// <remarks>Prefer a visible label associated through <see cref="Id"/>.</remarks>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    private string TriggerId => string.IsNullOrWhiteSpace(Id) ? objGeneratedId : Id;
 
     /// <summary>
     /// Gets the list of currently selected values.
@@ -278,39 +297,13 @@ public partial class MultiSelect<TItem> : ComponentBase, IAsyncDisposable
     }
 
     /// <summary>
-    /// Wires up or tears down the multiselect JavaScript interop in response to the popover's
-    /// open state, importing the module and registering the search input when opened and cleaning up when closed.
+    /// Releases input and outside-click listeners when the list closes.
     /// </summary>
     /// <param name="firstRender">True on the first render of the component; otherwise false.</param>
     /// <returns>A task that represents the asynchronous post-render operation.</returns>
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        // Setup JS when popover opens
-        if (objIsOpen && !objJsSetupDone)
-        {
-            objJsSetupDone = true;
-
-            try
-            {
-                objMultiSelectModule = await JSRuntime.InvokeAsync<IJSObjectReference>(
-                    "import", "./_content/TrBlazeUI.Components/js/multiselect.js");
-
-                objDotNetRef = DotNetObjectReference.Create(this);
-
-                await objMultiSelectModule.InvokeVoidAsync(
-                    "setupMultiSelectInput",
-                    objSearchInputRef,
-                    objDotNetRef,
-                    $"{Id}-search",
-                    $"{Id}-listbox");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"MultiSelect JS setup failed: {ex.Message}");
-            }
-        }
-        // Cleanup JS when popover closes
-        else if (!objIsOpen && objJsSetupDone)
+        if (!objIsOpen && objJsSetupDone)
         {
             await CleanupJsAsync();
         }
@@ -322,7 +315,7 @@ public partial class MultiSelect<TItem> : ComponentBase, IAsyncDisposable
         {
             try
             {
-                await objMultiSelectModule.InvokeVoidAsync("removeMultiSelectInput", $"{Id}-search");
+                await objMultiSelectModule.InvokeVoidAsync("removeMultiSelectInput", $"{TriggerId}-search");
             }
             catch
             {
@@ -330,34 +323,19 @@ public partial class MultiSelect<TItem> : ComponentBase, IAsyncDisposable
             }
         }
         objJsSetupDone = false;
-        objFocusDone = false;
     }
 
     /// <summary>
-    /// Handles the open state change of the popover.
-    /// Resets focus tracking when the popover closes.
+    /// Toggles the list from the native trigger.
     /// </summary>
-    /// <param name="isOpen">Whether the popover is now open.</param>
-    private void HandleOpenChanged(bool isOpen)
+    private void Toggle()
     {
-        objIsOpen = isOpen;
-        if (!isOpen)
+        if (objIsOpen)
         {
-            objFocusDone = false; // Reset for next open
-        }
-    }
-
-    /// <summary>
-    /// Opens the dropdown.
-    /// </summary>
-    private void Open()
-    {
-        if (Disabled)
-        {
+            Close();
             return;
         }
-
-        objIsOpen = true;
+        objIsOpen = !Disabled;
     }
 
     /// <summary>
@@ -370,45 +348,27 @@ public partial class MultiSelect<TItem> : ComponentBase, IAsyncDisposable
     }
 
     /// <summary>
-    /// Gets the click-outside event handler based on AutoClose setting.
-    /// Returns an empty EventCallback when AutoClose is false.
-    /// </summary>
-    private EventCallback GetClickOutsideHandler()
-    {
-        return AutoClose
-            ? EventCallback.Factory.Create(this, HandleClickOutside)
-            : default;
-    }
-
-    /// <summary>
-    /// Handles click-outside events when AutoClose is enabled.
-    /// </summary>
-    private void HandleClickOutside() => Close();
-
-    /// <summary>
     /// Handles the popover content ready event to focus the search input.
     /// This is called when the popover is fully positioned and visible.
     /// </summary>
-    private async Task HandleContentReady()
+    private async Task HandleContentReadyAsync()
     {
         // Guard against multiple calls per open
-        if (objFocusDone)
+        if (objJsSetupDone || !objIsOpen)
         {
             return;
         }
 
-        objFocusDone = true;
-
-        try
+        objMultiSelectModule ??= await JSRuntime.InvokeAsync<IJSObjectReference>(
+            "import", "./_content/TrBlazeUI.Components/js/multiselect.js");
+        if (!objIsOpen)
         {
-            // Small delay to let browser finish processing DOM changes
-            await Task.Delay(50);
-            await objSearchInputRef.FocusAsync();
+            return;
         }
-        catch
-        {
-            // Ignore focus errors
-        }
+        objJsSetupDone = true;
+        objDotNetRef ??= DotNetObjectReference.Create(this);
+        await objMultiSelectModule.InvokeVoidAsync("setupMultiSelectInput", objSearchInputRef,
+            objDotNetRef, $"{TriggerId}-search", $"{TriggerId}-listbox", TriggerId, AutoClose);
     }
 
     /// <summary>
@@ -686,10 +646,7 @@ public partial class MultiSelect<TItem> : ComponentBase, IAsyncDisposable
             var builder = new StringBuilder();
 
             // Base button styles
-            builder.Append("inline-flex items-center justify-between rounded-md text-sm font-medium ");
-            builder.Append("transition-colors focus-visible:outline-none focus-visible:ring-2 ");
-            builder.Append("focus-visible:ring-ring focus-visible:ring-offset-2 ");
-            builder.Append("disabled:opacity-50 disabled:pointer-events-none ");
+            builder.Append("relative inline-flex max-w-full items-center justify-between rounded-md text-sm font-medium transition-colors ");
 
             // Outline variant styles
             builder.Append("border border-input bg-background hover:bg-accent hover:text-accent-foreground ");
@@ -720,7 +677,7 @@ public partial class MultiSelect<TItem> : ComponentBase, IAsyncDisposable
     /// Gets the CSS class for the tag remove button.
     /// </summary>
     private static string TagRemoveButtonCssClass =>
-        "ml-0.5 rounded-full outline-none hover:bg-secondary-foreground/20 focus:ring-1 focus:ring-ring";
+        "pointer-events-auto ml-0.5 rounded-full outline-none hover:bg-secondary-foreground/20 focus:ring-1 focus:ring-ring";
 
     /// <summary>
     /// Gets the CSS class for the dropdown item.

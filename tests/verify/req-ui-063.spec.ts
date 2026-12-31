@@ -47,6 +47,7 @@ test.describe('Chatur TR-023 — the arrow keys reach a submenu row in its place
   test('REQ-UI-063 ArrowDown walks the File menu in document order, submenu rows in their place', async ({ page }) => {
     await open(page, '/components/menubar');
     await byId(page, 'menubar-sub-file').click();
+    await expect(page.getByRole('menuitem', { name: 'Close project' })).toBeVisible();
 
     // The File menu draws: New project, Recent projects ▸, Save (disabled), Recent folders ▸, Close project.
     const vRows = await walkDown(page, 4);

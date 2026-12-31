@@ -19,7 +19,7 @@
 
         <InputFile @ref="objInputFile"
                    OnChange="HandleFileSelected"
-                   accept="@Accept"
+                   accept="@objPickerAccept"
                    multiple="@Multiple"
                    disabled="@Disabled"
                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
@@ -114,7 +114,7 @@
     @* Validation Errors *@
     @if (objErrors.Count > 0)
     {
-        <div class="mt-2 space-y-1">
+        <div class="mt-2 space-y-1" role="alert">
             @foreach (var error in objErrors)
             {
                 <p class="text-sm text-destructive flex items-center gap-1">
@@ -128,6 +128,7 @@
 
 @code {
     private InputFile? objInputFile;
+    private string? objPickerAccept;
     private ElementReference objDropzoneRef;
     private string objInputId = $"file-upload-{Guid.NewGuid():N}";
     private bool objIsDragging;
@@ -170,6 +171,8 @@
     /// <summary>
     /// Accepted file types (MIME types or extensions).
     /// </summary>
+    /// <remarks>Known extensions also supply MIME hints to native pickers.
+    /// Validation and the displayed filter use only the original tokens.</remarks>
     [Parameter]
     public string? Accept { get; set; }
 
@@ -233,6 +236,7 @@
 
     protected override void OnParametersSet()
     {
+        objPickerAccept = FilePickerFilter.Expand(Accept);
         if (Files != null && !ReferenceEquals(Files, objFiles))
         {
             objFiles = Files.ToList();
@@ -274,66 +278,64 @@
         await JSTeardown.ReleaseAsync(objJsModule);
     }
 
-    private async Task HandleFileSelected(InputFileChangeEventArgs e)
+    private async Task HandleFileSelected(InputFileChangeEventArgs aEvent)
     {
         objErrors.Clear();
-        var filesToAdd = new List<FileUploadItem>();
-
-        foreach (var file in e.GetMultipleFiles(MaxFileCount + objFiles.Count))
+        // Enforce our own limit per file; GetMultipleFiles throws before validation otherwise.
+        var vFiles = aEvent.GetMultipleFiles(aEvent.FileCount);
+        var vAccepted = new List<FileUploadItem>();
+        var vLimit = Multiple ? MaxFileCount - objFiles.Count : Math.Min(1, MaxFileCount);
+        for (var vIndex = 0; vIndex < vFiles.Count; vIndex++)
         {
-            var validationError = ValidateFile(file);
-            if (validationError != null)
-            {
-                objErrors.Add(validationError);
-                await OnValidationError.InvokeAsync(validationError);
-                continue;
-            }
-
-            if (objFiles.Count + filesToAdd.Count >= MaxFileCount)
-            {
-                var error = new FileValidationError
-                {
-                    FileName = file.Name,
-                    ErrorType = FileValidationErrorType.TooManyFiles,
-                    Message = $"Maximum {MaxFileCount} files allowed"
-                };
-                objErrors.Add(error);
-                await OnValidationError.InvokeAsync(error);
-                break;
-            }
-
-            var item = new FileUploadItem { File = file };
-
-            // Generate preview for images
-            if (ShowPreview && item.IsImage && file.Size < 5 * 1024 * 1024) // Only preview images < 5MB
-            {
-                try
-                {
-                    var format = file.ContentType;
-                    var resizedImage = await file.RequestImageFileAsync(format, 200, 200);
-                    using var stream = resizedImage.OpenReadStream(5 * 1024 * 1024);
-                    using var ms = new MemoryStream();
-                    await stream.CopyToAsync(ms);
-                    var base64 = Convert.ToBase64String(ms.ToArray());
-                    item.PreviewUrl = $"data:{format};base64,{base64}";
-                }
-                catch
-                {
-                    // Preview generation failed, continue without preview
-                }
-            }
-
-            filesToAdd.Add(item);
+            var vFile = vFiles[vIndex];
+            if (await IsRefusedAsync(vFile, vAccepted.Count >= vLimit)) continue;
+            var vItem = new FileUploadItem { File = vFile };
+            vItem.PreviewUrl = await PreviewAsync(vItem, vIndex);
+            vAccepted.Add(vItem);
         }
 
-        if (filesToAdd.Count > 0)
+        if (vAccepted.Count == 0) return;
+        if (!Multiple) objFiles.Clear();
+        objFiles.AddRange(vAccepted);
+        await NotifyFilesChangedAsync();
+    }
+
+    private async Task<bool> IsRefusedAsync(IBrowserFile aFile, bool aIsFull)
+    {
+        var vError = ValidateFile(aFile);
+        if (vError == null && aIsFull)
         {
-            if (!Multiple)
+            vError = new FileValidationError
             {
-                objFiles.Clear();
-            }
-            objFiles.AddRange(filesToAdd);
-            await NotifyFilesChangedAsync();
+                FileName = aFile.Name,
+                ErrorType = FileValidationErrorType.TooManyFiles,
+                Message = $"{aFile.Name}: Maximum {(Multiple ? MaxFileCount : 1)} files allowed"
+            };
+        }
+        if (vError == null) return false;
+        objErrors.Add(vError);
+        await OnValidationError.InvokeAsync(vError);
+        return true;
+    }
+
+    private async Task<string?> PreviewAsync(FileUploadItem aItem, int aIndex)
+    {
+        if (!ShowPreview || !aItem.IsImage || aItem.Size >= 5 * 1024 * 1024 || objJsModule == null)
+            return null;
+
+        try
+        {
+            await using var vPreview = await objJsModule.InvokeAsync<IJSStreamReference?>(
+                "preview", objInputFile?.Element, aIndex, aItem.Name);
+            if (vPreview == null) return null;
+            await using var vStream = await vPreview.OpenReadStreamAsync();
+            using var vBuffer = new MemoryStream();
+            await vStream.CopyToAsync(vBuffer);
+            return $"data:image/png;base64,{Convert.ToBase64String(vBuffer.ToArray())}";
+        }
+        catch (Exception vError) when (vError is JSException or OperationCanceledException or ObjectDisposedException or IOException)
+        {
+            return null;
         }
     }
 
@@ -434,7 +436,7 @@
     {
         var contentType = file.ContentType.ToLowerInvariant();
 
-        if (contentType.StartsWith("image/")) return "image";
+        if (contentType.StartsWith("image/")) return ShowPreview && file.PreviewUrl == null ? "file" : "image";
         if (contentType.StartsWith("video/")) return "video";
         if (contentType.StartsWith("audio/")) return "music";
         if (contentType.Contains("pdf")) return "file-text";

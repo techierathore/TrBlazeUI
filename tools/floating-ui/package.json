@@ -1,0 +1,10 @@
+{
+  "name": "trblazeui-floating-ui",
+  "private": true,
+  "scripts": {
+    "vendor": "node vendor.mjs"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "1.8.1"
+  }
+}

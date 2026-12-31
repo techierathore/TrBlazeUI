@@ -24,9 +24,17 @@
             </p>
         </div>
 
-        <div class="space-y-4">
-            <RichTextEditor @bind-Value="basicValue" Placeholder="Start typing here..." />
-            @RenderHtmlOutput(basicValue)
+        <div class="space-y-4" data-testid="rich-basic">
+            <RichTextEditor @ref="objBasicEditor" @bind-Value="basicValue" Placeholder="Start typing here..." />
+            <div data-testid="rich-bound">@RenderHtmlOutput(basicValue)</div>
+            <Button OnClick="ReadHtmlAsync" data-testid="rich-read">Read HTML</Button>
+            @if (objSnapshot is not null)
+            {
+                <div class="space-y-2">
+                    <p class="text-sm text-muted-foreground">GetHtmlAsync snapshot</p>
+                    <pre class="whitespace-pre-wrap break-all rounded-md bg-muted p-3 text-xs" data-testid="rich-snapshot">@objSnapshot</pre>
+                </div>
+            }
         </div>
     </section>
 
@@ -294,6 +302,17 @@
 </div>
 
 @code {
+    private RichTextEditor? objBasicEditor;
+    private string? objSnapshot;
+
+    private async Task ReadHtmlAsync()
+    {
+        if (objBasicEditor is not null)
+        {
+            objSnapshot = await objBasicEditor.GetHtmlAsync();
+        }
+    }
+
     private string? basicValue;
     private string? labeledValue;
     private string? simpleValue;

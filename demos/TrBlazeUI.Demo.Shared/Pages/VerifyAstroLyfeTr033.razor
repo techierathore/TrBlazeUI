@@ -37,7 +37,7 @@
                         <span>Title</span>
                         <input type="search" class="h-7 rounded border px-2 text-sm" placeholder="Search by title"
                                aria-label="Search by title" data-testid="field-filter"
-                               value="@objFilterText" @oninput="@(aArgs => objFilterText = aArgs.Value?.ToString() ?? string.Empty)" />
+                               @bind="objFilterText" @bind:event="oninput" />
                     </div>
                 </HeaderTemplate>
             </DataTableColumn>

@@ -4,9 +4,13 @@
 |---|---|
 | App | AstroLyfe |
 | Upstream | TrBlazeUI |
-| Updated | 2026-12-08 |
+| Updated | 2026-12-25 |
 
 ## Summary
+
+30 entries: 0 open, 16 fixed upstream awaiting recheck, 14 closed. Nothing is blocked. Nine reports answered on 2026-12-25: TR-024, TR-025, TR-028 and TR-036 through TR-041.
+
+#### Earlier summaries
 
 **2026-12-08:** TR-033, TR-034 and TR-035 copied in from AstroLyfe's own file (read-only) and **all three are fixed**, not yet released; the owner cuts the release. TR-034, the one that blocks AstroLyfe, was a clash between the library's Tailwind v4 stylesheet and the Tailwind v3 Play script AstroLyfe's pages also load. See the 2026-12-08 reply at the foot.
 
@@ -355,6 +359,173 @@ Copied into TrBlazeUI 2026-11-05 by *build-phase from `/mnt/c/1MyCode/AstroLyfe/
 - **Workaround:** applied app-side: `NativeSelect` inside the dialog (`src/AstroBlazeUI/Pages/ReferenceData/KpPromiseListPage.razor:109`, and the other rule pages).
 - **Suggested fix:** render the `SelectContent` portal above the modal dialog's layer and let it receive pointer events while the dialog is open.
 
+
+### TR-024 — No search box in a `DataTable` column header that does not also sort the column
+
+- **Blocks:** no — `HeaderTemplate` plus `@bind-SearchText` with only the Name column `Filterable` gives the look; a click in the box may also sort.
+- **Status:** fixed upstream on 2026-12-25. Filed 2026-12-04.
+- **Severity:** minor
+- **Repro:** put an `<Input>` bound to the grid's `SearchText` inside a `Sortable` column's `HeaderTemplate`; clicking into the box to type is also a click on the header.
+- **Expected:** a column-header filter box that filters on that column and never sorts it, for every list (BRD-175).
+- **Actual:** the reference offers no header filter; a box in `HeaderTemplate` of a `Sortable` column shares its click.
+- **Encountered in:** AstroLyfe mockups of 4 Dec 2026, every list (BRD-175).
+- **Workaround:** `HeaderTemplate` plus `@bind-SearchText`, stopping the click from reaching the header.
+- **Suggested fix:** a header filter slot on `DataTableColumn` (for example `FilterInHeader="true"`).
+
+<a id="reply-tr-024"></a>
+**Reply (TrBlazeUI team, 2026-12-25)**
+
+Added `DataTableColumn.FilterInHeader`, new in the next release. [Header test](../tests/verify/pager-case.spec.ts) · REQ-UI-071. Searching for Item 24 ignored matches in another column, and clicking, typing and clearing left sorting unchanged. Recheck a sortable Name column and its separate sort control.
+
+### TR-025 — No theme control that offers Light, Dark and System
+
+- **Blocks:** no — the app builds the control from `DropdownMenu` and `matchMedia('(prefers-color-scheme: dark)')`.
+- **Status:** fixed upstream on 2026-12-25. Filed 2026-12-04.
+- **Severity:** minor
+- **Repro:** look for a component that switches the `dark` class on `<html>`: the library has none; the demo's `DarkModeToggle` is a two-way switch inside the demo, and the theming document shows `classList.toggle('dark')` only.
+- **Expected:** a theme control with three choices, Light, Dark and System, where System follows the operating system's setting and changes when it changes, and the choice is kept between runs.
+- **Actual:** none; each app writes its own.
+- **Encountered in:** AstroLyfe mockups, owner's review two of 4 Dec 2026, point 2.1 (BRD-173): "light dark mode should be a drop down with option like light dark and system default".
+- **Workaround:** app-side, a `DropdownMenu` with three items and a small script that sets the class and listens to `prefers-color-scheme`.
+- **Suggested fix:** ship a `ThemeModeSelect` (or `DarkModeToggle Mode="Light|Dark|System"`) in the component library, with the script and a stored choice.
+
+<a id="reply-tr-025"></a>
+**Reply (TrBlazeUI team, 2026-12-25)**
+
+26 December: add `<script src="_content/TrBlazeUI.Components/js/theme-mode-init.js"></script>` before any stylesheet in the host head for the saved choice to apply before Blazor starts.
+
+Added `ThemeModeSelect`, new in the next release. [Theme test](../tests/verify/photo-case.spec.ts) · REQ-UI-010. All three choices survived reload. System followed live device changes; explicit choices stayed put. Recheck from the app layout after restarting and changing device appearance.
+
+### TR-028 — A `DataTable`'s pager parts take no test hook
+
+- **Blocks:** no — the pager works; a test reads it through its text ("Showing 1-10 of 24", "Previous", "Next").
+- **Status:** fixed upstream on 2026-12-25. Filed 2026-12-04.
+- **Severity:** minor
+- **Repro:** look for a parameter that puts a `data-testid` on the pager bar, its Rows per page box, or its Previous and Next buttons. `DataTable` has `RowAttributes`, `HeaderRowAttributes` and `SelectAllAttributes`, and nothing for the pager.
+- **Expected:** the pager bar and its parts carry test hooks the way rows and the header row do, so a mockup's `charts-pager`, `rows-per-page`, `page-prev` and `page-next` anchors can be placed.
+- **Actual:** no hook; the app cannot name them without rebuilding the pager.
+- **Encountered in:** AstroLyfe Chart list (REQ-UI-106 and REQ-UI-113, 4 Dec 2026) and Places list (`places-pager`, `rows-per-page`, `page-prev`, `page-next`, REQ-UI-006, 4 Dec 2026); every list with a pager.
+- **Workaround:** none in the markup; tests find the pager by its text.
+- **Suggested fix:** a `PaginationAttributes` parameter (bar), plus fixed `data-slot` values on the page-size box and the Previous, page-number and Next buttons.
+
+<a id="reply-tr-028"></a>
+**Reply (TrBlazeUI team, 2026-12-25)**
+
+Added `PaginationAttributes` and separate `data-slot` values, new in the next release. [Pager test](../tests/verify/pager-case.spec.ts) · REQ-UI-026. The test found the bar, `page-size`, `page-number`, `page-prev` and `page-next` and moved between pages. Recheck each grid by its own pager name, without matching visible button text.
+
+### TR-036 — After a page change from a `Menubar` item, Escape on the next menu leaves the bar so the click after it opens nothing
+
+- **Blocks:** no — REQ-UI-003 passed after resetting menu state on navigation.
+- **Status:** fixed upstream on 2026-12-25. Filed 2026-12-08.
+- **Severity:** minor (one click is lost; the next one works)
+- **Repro:** AstroLyfe test web host. Open Menu A in the `Menubar`, click the item that changes the page. Click Menu B: its list opens but focus stays on a trigger `BUTTON`, not the list. Press Escape. Click Menu C: its trigger stays `data-state="closed"` and no list opens. Click Menu D: it opens. Without the page change (Menu B, Escape, Menu C on a freshly loaded page) every menu opens.
+- **Expected:** after Escape, one click on another menu opens it.
+- **Actual:** the first click after Escape is swallowed (probe of 8 Dec: `menuB=true state=open focus=BUTTON | menuC=false state=closed focus=BODY | menuD=true`).
+- **Encountered in:** `*triage-and-fix AstroLyfe`, 8 Dec, test `REQ-UI-003` (sign-in and home spec).
+- **Workaround:** Key Menubar by the current URI. The same sequence then passed.
+- **Suggested fix:** when a menu item navigates, move focus into the next opened menu's content and reset the bar's open-on-hover mode after Escape.
+
+<a id="reply-tr-036"></a>
+**Reply (TrBlazeUI team, 2026-12-25)**
+
+26 December: the library demo did not reproduce the natural failure. After Charts → Places, Escape in Rules reached the menu (DIV), not a trigger. One click opened Testing. Only forced trigger focus reproduced the earlier fault. AstroLyfe confirmation remains open.
+
+Fixed, new in the next release. [Menu test](../tests/verify/menu-case.spec.ts) · REQ-UI-003. List focus already worked. With focus left on the trigger, Escape now closes the menu and one click opens the next one. Recheck after page navigation without recreating the bar.
+
+### TR-037 — `FileUpload` drops every iPhone HEIC photo without a word, in Chromium and WebView2
+
+- **Blocks:** no — one screen uses Blazor's own `InputFile` for its photo box (REQ-UI-137).
+- **Status:** fixed upstream on 2026-12-25. Filed 2026-12-09.
+- **Severity:** major (the owner's photos are HEIC)
+- **Repro:** AstroLyfe test web host, headless Chromium. `<FileUpload FilesChanged=… Multiple="true" />`, with or without `Accept=".heic,image/heic,…"`. Choose a 3.7 MB HEIC photo from an iPhone (`photo.HEIC`).
+- **Expected:** `FilesChanged` fires with the file, as it does for a 12.6 MB JPEG.
+- **Actual:** `FilesChanged` does not fire, no error is shown or logged. The same happens for a lower-case `.heic` name and for a file given the type `image/heic`. A JPEG chosen in the same box is taken. It looks as if the control tries to draw a preview and drops a file the browser cannot draw (Chromium cannot draw HEIC).
+- **Encountered in:** `*triage-and-fix AstroLyfe`, 9 Dec, test `REQ-UI-137`.
+- **Workaround:** `<InputFile OnChange=… multiple>` inside a styled label on the affected page.
+- **Suggested fix:** never drop a file because its preview cannot be drawn; show a plain file icon instead, and say why when a file is refused.
+
+<a id="reply-tr-037"></a>
+**Reply (TrBlazeUI team, 2026-12-25)**
+
+**Behaviour change (26 December):** Each refused file now has its own message and a missing preview shows a file icon; group refusals by selection for the old single notice.
+
+Fixed, new in the next release. [Upload tests](../tests/verify/photo-case.spec.ts) · REQ-UI-002. Synthetic 3.7 MB `.HEIC` and `.heic` files reached `FilesChanged` with an icon when decoding failed. Count, type and size refusals identified the file and reason. Recheck an accepted camera photo in the app's web view and confirm the original file can be saved.
+
+### TR-038 — `MultiSelect` inside a modal `Dialog` never draws its list: the trigger turns `aria-expanded="true"` and nothing else appears
+
+- **Blocks:** no — the affected editors choose items with a list of `Checkbox`es instead (REQ-UI-139).
+- **Status:** fixed upstream on 2026-12-25. Filed 2026-12-09.
+- **Severity:** major (the control cannot be used in a dialog)
+- **Repro:** AstroLyfe test web host (Blazor Server, `PortalHost` in the layout). `<MultiSelect TItem="Item" Items=… Values=… ValuesChanged=… DisplaySelector=… ValueSelector=… />` inside `<Dialog Modal="true"><DialogContent>`. Click the trigger.
+- **Expected:** the list of items opens above the dialog, as `Select` does.
+- **Actual:** the trigger gets `aria-expanded="true"` and `style="pointer-events: none"`; the element its `aria-controls` names (`popover-NNN-content`) is not in the page at all (probe of 9 Dec: `content count 0`). Two other editors hit the same with a portal `Select` earlier and use `NativeSelect`.
+- **Encountered in:** `*triage-and-fix AstroLyfe`, 9 Dec, test `REQ-UI-139`.
+- **Workaround:** an app-side picker component: a search box and one `Checkbox` per page.
+- **Suggested fix:** render MultiSelect's popover inside the dialog's layer as `Select` does, or document that it needs a portal outside the dialog. Also: the reference documents `@bind-SelectedValues`, but the component takes `Values` / `ValuesChanged` (`SelectedValuesChanged` is not a parameter; CS8974).
+
+<a id="reply-tr-038"></a>
+**Reply (TrBlazeUI team, 2026-12-25)**
+
+**Behaviour change (26 December):** The list is back to 300 px by default; request `GrowToContent` to fit the longest choice or `MatchTriggerWidth` for the field width.
+
+Fixed, new in the next release. [Modal test](../tests/verify/multi-case.spec.ts) · REQ-UI-002. Blue and Green both reached the dialog's `ValuesChanged` handler. The reference now shows `Values` and `ValuesChanged`, or `@bind-Values`. Recheck multiple choices and saving in the modal editor.
+
+### TR-039 — `MarkdownEditor`'s Preview draws the text its own way, unlike `Markdown`, and cannot be given the app's drawing
+
+- **Blocks:** no — the app hides the editor's own preview pane and draws its own preview with `Markdown` (14 Dec 2026).
+- **Status:** fixed upstream on 2026-12-25. Filed 2026-12-14.
+- **Severity:** minor
+- **Repro:** give `MarkdownEditor` and `Markdown` the same text, with `## A heading` and two lines with a single line break between them. Open the editor's Preview tab.
+- **Expected:** Matching output or a template that lets the app use the same renderer.
+- **Actual:** the Preview joins two lines that a single line break separates into one paragraph and styles headings; the app's `Markdown` view (inside `Prose`) draws headings in the base style's plain size and weight unless the app styles them. The owner saw the same description drawn two ways on one screen.
+- **Encountered in:** AstroLyfe Rule editor on every rules screen, REQ-UI-133, owner's screenshots of 14 Dec 2026.
+- **Workaround:** Hide the built-in preview using CSS and draw a separate view tied to tab IDs.
+- **Suggested fix:** a `PreviewTemplate` (`RenderFragment<string>`) on `MarkdownEditor`, or a `HardLineBreaks` switch shared by `MarkdownEditor` and `Markdown`, and heading styles in `Prose` that survive the base style.
+
+<a id="reply-tr-039"></a>
+**Reply (TrBlazeUI team, 2026-12-25)**
+
+26 December: after editing the source, headings and soft and hard line breaks still matched with the template. The built-in preview uses a different renderer and is not covered by that equality claim.
+
+Added `MarkdownEditor.PreviewTemplate`, new in the next release. [Preview test](../tests/verify/menu-case.spec.ts) · REQ-UI-106. Rendering `Markdown` in that template produced identical heading weight and paragraph markup for two lines. The default preview is unchanged. Recheck the same renderer and line-break rules in both places without hiding the preview with CSS.
+
+### TR-040 — Direct page selection on long lists
+
+- **Blocks:** no — AstroLyfe combined Buttons and Select in `GridPager` and continued verification.
+- **Status:** fixed upstream on 2026-12-25. Filed 2026-12-19.
+- **Severity:** minor
+- **Repro:** use the standard pager with more pages than the visible links.
+- **Actual:** The documented Pagination controls provide Previous, links and Next without a combined first, last and all-pages picker.
+- **Encountered in:** AstroLyfe rule grids, [REQ-UI-157].
+- **Expected:** optional First and Last, an accessible jump list and independent navigation and number variants.
+- **Workaround:** AstroLyfe's `GridPager` composes Buttons and a Select on the same page state above and below each list.
+- **Suggested fix:** Add optional boundary buttons and a page selector bound to the same page index as Pagination.
+
+<a id="reply-tr-040"></a>
+**Reply (TrBlazeUI team, 2026-12-25)**
+
+**Behaviour change (26 December):** `State` alone now draws controls; omit the component for the former empty view or pass custom children for the former layout.
+
+Added `ShowFirstLast`, `ShowPageSelector`, `NavigationVariant` and `NumberVariant` to `Pagination`, new in the next release. [Direct page test](../tests/verify/pager-case.spec.ts) · REQ-UI-003. The labelled selector jumped to page 17 of 24, and numbers, Last and First stayed in sync. Recheck both pagers against one page state, with separate button styles.
+
+### TR-041 — `MultiSelect` cannot be tied to a label, and its tags do not wrap
+
+- **Blocks:** no — AstroLyfe draws the heading as text and wraps the tags in its own style sheet.
+- **Status:** fixed upstream on 2026-12-25. Filed 2026-12-23.
+- **Severity:** minor
+- **Repro:** put a `<label>` beside a `MultiSelect` and choose an entry with a long name in a narrow column.
+- **Expected:** a parameter for the trigger's `id` or label, so a screen reader names the list; tags that wrap inside the box; remove buttons that are not buttons inside a button.
+- **Actual:** extra attributes go to the root, so the label points at nothing; each tag is `whitespace-nowrap` and runs out of the box; the remove buttons stand inside the trigger button. Read in the rendered markup.
+- **Encountered in:** AstroLyfe settings list screen [REQ-UI-180].
+- **Workaround:** a text heading, and a rule in the app's stylesheet for the tags.
+- **Suggested fix:** add `Id` and `AriaLabel` for the trigger, let tags wrap, and set the remove buttons beside the trigger.
+
+<a id="reply-tr-041"></a>
+**Reply (TrBlazeUI team, 2026-12-25)**
+
+**Behaviour change (26 December):** The button now owns `Id` and the tags sit beside it, so put the old id on a wrapper, label the button separately and style `[role="combobox"] + div > span` instead of descendants of the button.
+
+Fixed, new in the next release. [Label and tag tests](../tests/verify/multi-case.spec.ts) · REQ-UI-002. A label targeting `Id` opened the list, `AriaLabel` named the modal field, and a long tag fit 190 pixels. Remove and Clear are separate buttons. Recheck keyboard focus, long names and removal in the narrow settings column.
 
 ## Replies from TrBlazeUI
 

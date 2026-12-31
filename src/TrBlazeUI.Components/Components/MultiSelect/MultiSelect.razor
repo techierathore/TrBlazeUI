@@ -1,6 +1,6 @@
 @namespace TrBlazeUI.Components.MultiSelect
 @typeparam TItem
-@using TrBlazeUI.Components.Popover
+@using TrBlazeUI.Primitives.Floating
 @using TrBlazeUI.Components.Badge
 @using TrBlazeUI.Components.Separator
 @using TrBlazeUI.Primitives.Services
@@ -8,25 +8,25 @@
 @using TrBlazeUI.Icons.Lucide.Components
 
 <div class="@ContainerClass" @attributes="AdditionalAttributes">
-    <Popover Open="objIsOpen" OpenChanged="HandleOpenChanged">
-        <PopoverTrigger role="combobox"
-                        aria-expanded="@objIsOpen.ToString().ToLower()"
-                        aria-controls="@($"{Id}-listbox")"
-                        aria-haspopup="listbox"
-                        aria-multiselectable="true"
-                        disabled="@Disabled"
-                        class="@TriggerCssClass">
-            <div class="flex flex-wrap items-center gap-1 flex-1 min-w-0">
+    <div class="@TriggerCssClass @(Disabled ? "opacity-50" : null)">
+        <button @ref="objTrigger" type="button" role="combobox" id="@TriggerId"
+                aria-label="@(AriaLabel ?? (string.IsNullOrWhiteSpace(Id) ? Placeholder : null))" aria-expanded="@objIsOpen.ToString().ToLowerInvariant()"
+                aria-describedby="@($"{TriggerId}-values")"
+                aria-controls="@($"{TriggerId}-listbox")" aria-haspopup="listbox"
+                disabled="@Disabled" @onclick="Toggle"
+                class="absolute inset-0 h-full w-full rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        </button>
+            <div id="@($"{TriggerId}-values")" class="pointer-events-none relative flex flex-wrap items-center gap-1 flex-1 min-w-0">
                 @if (HasSelectedItems)
                 {
-                    @foreach (var value in SelectedValues.Take(MaxDisplayTags))
+                    @foreach (var vValue in SelectedValues.Take(MaxDisplayTags))
                     {
-                        <Badge @key="value" Variant="BadgeVariant.Secondary" Class="gap-1">
-                            @GetDisplayText(value)
-                            <button type="button"
+                        <Badge @key="vValue" Variant="BadgeVariant.Secondary" Class="gap-1 max-w-full" style="white-space: normal">
+                            <span style="overflow-wrap: anywhere">@GetDisplayText(vValue)</span>
+                            <button type="button" disabled="@Disabled"
                                     class="@TagRemoveButtonCssClass"
-                                    aria-label="@($"Remove {GetDisplayText(value)}")"
-                                    @onclick="GetRemoveHandler(value)"
+                                    aria-label="@($"Remove {GetDisplayText(vValue)}")"
+                                    @onclick="GetRemoveHandler(vValue)"
                                     @onclick:stopPropagation="true">
                                 <LucideIcon Name="x" Size="12" Class="h-3 w-3" />
                             </button>
@@ -39,14 +39,14 @@
                 }
                 else
                 {
-                    <span class="text-muted-foreground">@Placeholder</span>
+                    <span class="text-muted-foreground" style="overflow-wrap: anywhere">@Placeholder</span>
                 }
             </div>
-            <div class="flex items-center gap-1 ml-2">
+            <div class="pointer-events-none relative flex items-center gap-1 ml-2">
                 @if (HasSelectedItems)
                 {
-                    <button type="button"
-                            class="rounded-sm opacity-70 hover:opacity-100 focus:outline-none focus:ring-1 focus:ring-ring"
+                    <button type="button" disabled="@Disabled"
+                            class="pointer-events-auto rounded-sm opacity-70 hover:opacity-100 focus:outline-none focus:ring-1 focus:ring-ring"
                             aria-label="Clear all"
                             @onclick="ClearAllAsync"
                             @onclick:stopPropagation="true">
@@ -55,16 +55,16 @@
                 }
                 <LucideIcon Name="chevron-down" Size="16" Class="h-4 w-4 shrink-0 opacity-50" />
             </div>
-        </PopoverTrigger>
+    </div>
 
-        <PopoverContent Side="@PopoverSide.Bottom"
-                        Align="@PopoverAlign.Start"
-                        CloseOnClickOutside="@AutoClose"
-                        CloseOnEscape="false"
-                        OnClickOutside="@GetClickOutsideHandler()"
-                        OnContentReady="@HandleContentReady"
-                        MatchTriggerWidth="@MatchTriggerWidth"
-                        Class="@(MatchTriggerWidth ? "!p-0" : $"{PopoverWidth} !p-0")">
+    @if (objIsOpen)
+    {
+        @* A nested list must stay in the dialog's portal and focus trap, like Select. *@
+        <FloatingPortal IsOpen="true" AnchorElement="@objTrigger" PortalId="@($"{TriggerId}-portal")"
+                        Align="@PopoverAlign.Start" Strategy="fixed" ZIndex="9999" InlineWhenNested="true"
+                        MatchAnchorWidth="@MatchTriggerWidth" OnReady="HandleContentReadyAsync">
+          <div id="@($"{TriggerId}-content")" style="@ListWidthStyle"
+               class="rounded-md border bg-popover text-popover-foreground shadow-md @(MatchTriggerWidth ? "w-full" : PopoverWidth)">
             @* Search input section - matches CommandInput styling *@
             <div class="flex items-center border-b border-border px-3">
                 <svg xmlns="http://www.w3.org/2000/svg"
@@ -81,17 +81,17 @@
                     <path d="m21 21-4.35-4.35"></path>
                 </svg>
                 <input @ref="objSearchInputRef"
-                       id="@($"{Id}-search")"
+                       id="@($"{TriggerId}-search")"
                        type="text"
                        placeholder="@SearchPlaceholder"
                        value="@objSearchQuery"
                        @oninput="HandleSearchInput"
                        @onkeydown="HandleSearchKeyDown"
-                       class="flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 ml-2" />
+                       class="flex h-11 min-w-0 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 ml-2" />
             </div>
 
             @* Items list section *@
-            <div id="@($"{Id}-listbox")" role="listbox" aria-multiselectable="true" class="max-h-[300px] overflow-y-auto p-1">
+            <div id="@($"{TriggerId}-listbox")" role="listbox" aria-labelledby="@TriggerId" aria-multiselectable="true" class="max-h-[300px] overflow-y-auto p-1">
                 @if (!HasFilteredItems)
                 {
                     <div class="py-6 text-center text-sm text-muted-foreground">@EmptyMessage</div>
@@ -120,7 +120,7 @@
                                     <LucideIcon Name="minus" Size="14" Class="h-3.5 w-3.5 stroke-current" />
                                 }
                             </Checkbox>
-                            <span class="font-medium">@SelectAllLabel</span>
+                            <span class="font-medium" style="overflow-wrap:anywhere">@SelectAllLabel</span>
                         </div>
                         <Separator Decorative="false" Class="my-1" />
                     }
@@ -146,7 +146,7 @@
                                     <LucideIcon Name="check" Size="14" Class="h-3.5 w-3.5 stroke-current" />
                                 }
                             </Checkbox>
-                            <span>@displayText</span>
+                            <span style="overflow-wrap:anywhere">@displayText</span>
                         </div>
                     }
                 }
@@ -167,6 +167,7 @@
                     @CloseLabel
                 </button>
             </div>
-        </PopoverContent>
-    </Popover>
+          </div>
+        </FloatingPortal>
+    }
 </div>
