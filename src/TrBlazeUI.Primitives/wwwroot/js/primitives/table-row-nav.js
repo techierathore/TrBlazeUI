@@ -13,6 +13,8 @@ export function preventSpaceKeyScroll(element) {
     if (!element) return { dispose: () => {} };
 
     const handleKeyDown = (e) => {
+        // Nested buttons need the native Space click; only the row owns row navigation.
+        if (e.target !== element) return;
         // Prevent Space, ArrowUp, and ArrowDown from scrolling
         if (e.key === ' ' || e.keyCode === 32 ||
             e.key === 'ArrowUp' || e.keyCode === 38 ||

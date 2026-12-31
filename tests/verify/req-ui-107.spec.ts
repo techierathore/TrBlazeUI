@@ -18,6 +18,9 @@ type View = (typeof VIEWS)[number];
 const DESKTOP = VIEWS[0];
 
 async function openPage(aPage: Page, aRoute: string, aView: View): Promise<void> {
+  aPage.on('console', aMessage => {
+    if (aMessage.text().startsWith('Dismissal')) console.log(aMessage.text());
+  });
   await aPage.setViewportSize({ width: aView.width, height: aView.height });
   await aPage.goto(`${BASE}/components/${aRoute}`, { waitUntil: 'networkidle' });
   await aPage.waitForTimeout(1500);
@@ -46,7 +49,19 @@ const button = (aPopup: Locator, aName: string) => aPopup.getByRole('button', { 
 const WAYS_OUT: Record<string, (aPage: Page, aPopup: Locator) => Promise<void>> = {
   Cancel: (_aPage, aPopup) => button(aPopup, 'Cancel').click(),
   Escape: (aPage) => aPage.keyboard.press('Escape'),
-  'a click outside': (aPage) => aPage.mouse.click(3, aPage.viewportSize()!.height - 3),
+  'a click outside': async (aPage, aPopup) => {
+    await test.info().attach('before-dismissal', { body: await aPage.screenshot(), contentType: 'image/png' });
+    const vPoint = await aPopup.evaluate(aPanel => {
+      const vRoot = aPanel.closest('[data-portal-content]') || aPanel;
+      for (const [x,y] of [[3,innerHeight-3],[3,3],[innerWidth-3,3],[innerWidth-3,innerHeight-3]]) {
+        const vTarget = document.elementFromPoint(x,y);
+        console.log('Dismissal', x,y,vTarget?.outerHTML.slice(0,180),vRoot.contains(vTarget));
+        if (vTarget && !vRoot.contains(vTarget) && !vTarget.closest('button,a,input,[data-portal-content]')) return {x,y};
+      }
+      throw Error('No outside point');
+    });
+    await aPage.mouse.click(vPoint.x, vPoint.y);
+  },
 };
 
 async function expectInsideWindow(aPage: Page, aPopup: Locator, aNames: string[]): Promise<void> {

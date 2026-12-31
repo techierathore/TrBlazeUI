@@ -67,6 +67,10 @@ public class PositioningOptions
     /// </summary>
     public bool Shift { get; set; } = true;
 
+    /// <summary>Whether shifting may cover the anchor to keep the panel in view.</summary>
+    /// <remarks>Off by default. When enabled, flipping still takes precedence.</remarks>
+    public bool AllowAnchorOverlap { get; set; }
+
     /// <summary>
     /// Padding from viewport edges in pixels.
     /// </summary>
@@ -95,6 +99,10 @@ public class PositioningOptions
 /// </summary>
 public class PositionResult
 {
+    // CSS pixels, retained by FloatingPortal when a render replaces its inline style.
+    internal double? MinWidth { get; init; }
+    internal double? MaxWidth { get; init; }
+
     /// <summary>
     /// X coordinate for the floating element.
     /// </summary>

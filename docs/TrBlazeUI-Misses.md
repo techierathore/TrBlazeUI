@@ -3,31 +3,63 @@
 | | |
 |---|---|
 | App | TrBlazeUI |
-| Count | 122 logged: 10 open, 105 fixed, 0 will not fix, 7 withdrawn |
+| Count | 162 logged: 2 open, 152 fixed, 0 will not fix, 8 withdrawn |
 | Source | `docs/metrics/misses.jsonl`, one row per miss record. Rewritten by `tf-misses-md.sh` on every new record. Never edit it: a wrong row is corrected by a new record. |
-| Updated | 2026-12-16 |
+| Updated | 2026-12-31 |
 
 **Whose gap** answers the four questions of the miss protocol: **the app's spec** did not say it, so the checklist line is fixed; **the framework never said it**, so one requirement line and a check are added; **the check was too weak** (a review, or a script that did not fire), so the check is fixed; **said and ignored**, so the rule becomes a hook or is deleted. **not sorted** means the record predates the sort or nobody has answered yet; `bash .tfcore/utils/tf-emit.sh --amend <miss> sort <spec|unsaid|weak-check|ignored>` completes it.
 
-## Open (10)
+## Open (2)
 
 | Miss | Found | Whose gap | What went wrong |
 |---|---|---|---|
-| MISS-TrBlazeUI-20261105-03 (REQ-UI-050) | 2026-11-05 by gate | not sorted | no sentence recorded (regression, src) |
-| MISS-TrBlazeUI-20260914-04 (REQ-UI-020) | 2026-09-14 by owner | the check was too weak | TfLens TR-038: Badge Variant=Outline Truncate=true loses text-foreground, because text-ellipsis falls into the bare text-colour merge group (reproduced on /verify-tflens-2 tr029-truncate) |
-| MISS-TrBlazeUI-20260914-03 (REQ-UI-020) | 2026-09-14 by owner | the check was too weak | TfLens TR-037: BarChart Items/XValue/YValue shorthand with ShowDataLabels=true draws no data labels; the built-in series never passes the flag and ApexCharts takes it from the series (reproduced: 0 labels at 1280 and 390 on /verify-tflens-2) |
 | MISS-TrBlazeUI-20260914-02 (REQ-UI-001) | 2026-09-14 by owner | the check was too weak | TfLens TR-036: leaving a page that holds a Select logs 'Unhandled exception in circuit' because SelectContent.DisposeAsync awaits two JS module disposals without catching JSDisconnectedException (reproduced: 1 on /components/select) |
-| MISS-TrBlazeUI-20260914-01 (REQ-UI-020) | 2026-09-14 by owner | the app's spec | TfLens post-2.1.0 consumer-feedback fixes (TR-028…TR-035) |
-| MISS-TrBlazeUI-20260913-02 (REQ-UI-020) | 2026-09-13 by owner | the check was too weak | TfLens TR-037: BarChart Items/XValue/YValue shorthand with ShowDataLabels=true draws no data labels; the built-in series never passes the flag and ApexCharts takes it from the series (reproduced: 0 labels at 1280 and 390 on /verify-tflens-2) |
-| MISS-TrBlazeUI-20260912-13 (REQ-UI-003) | 2026-09-12 by owner | the check was too weak | TfLens TR-035 (Low, reproduced live at 390px) — the phone sidebar ignores the mobile width the library itself defines. Sidebar.razor.cs:112 GetMobileClasses() sizes the sheet with w-[var(--sidebar-width)]; --sidebar-width-mobile is declared as 18rem in trblazeui-input.css:11 and emitted in trblazeui |
 | MISS-TrBlazeUI-20260912-10 (REQ-UI-006) | 2026-09-12 by owner | the check was too weak | TfLens TR-029 + TR-034 (Medium/Low, both reproduced live on /components/badge). TR-034: every Badge renders a <div> — measured 36 badges on the page, tag set = [DIV], never a span — so a pill cannot sit inside a <p> without invalid HTML and can never match a mockup that draws it as <span class=badge |
-| MISS-TrBlazeUI-20260912-09 (REQ-UI-008) | 2026-09-12 by owner | the check was too weak | TfLens TR-028 (High, reproduced live on /charts/bar @1280): BarChart exposes no axis, grid or data-label control and no route to ApexChartOptions, so a chart cannot be made to match an approved design. Measured: 32 .apexcharts-gridline and 30 .apexcharts-yaxis-label rendered with no parameter to tur |
-| MISS-TrBlazeUI-20260912-08 (REQ-UI-020) | 2026-09-12 by owner | the app's spec | TfLens post-2.1.0 consumer-feedback fixes (TR-028…TR-035) |
 
-## Fixed (105)
+## Fixed (152)
 
 | Miss | Found | Closed | Whose gap | What went wrong |
 |---|---|---|---|---|
+| MISS-TrBlazeUI-20261231-11 (REQ-UI-123) | 2026-12-31 by library-feedback | 2026-12-31 by triage-and-fix | the check was too weak | Kal TR-UI-014: FileUpload with only file endings in Accept greys out every file on Android. |
+| MISS-TrBlazeUI-20261231-10 (REQ-UI-122) | 2026-12-31 by library-feedback | 2026-12-31 by triage-and-fix | the check was too weak | Kal TR-UI-013: ToastService.Success() does not give the green success look. |
+| MISS-TrBlazeUI-20261231-09 (REQ-UI-121) | 2026-12-31 by library-feedback | 2026-12-31 by triage-and-fix | the check was too weak | Kal TR-UI-012: The Dialog body cuts off the focus ring of its first and last field. |
+| MISS-TrBlazeUI-20261231-08 (REQ-UI-120) | 2026-12-31 by library-feedback | 2026-12-31 by triage-and-fix | the check was too weak | Kal TR-UI-011: On a phone the Sidebar sheet stays open after a link in it is chosen. |
+| MISS-TrBlazeUI-20261231-07 (REQ-UI-119) | 2026-12-31 by library-feedback | 2026-12-31 by triage-and-fix | the check was too weak | Kal TR-UI-010: InputOTP loses digits typed faster than the server round trip. |
+| MISS-TrBlazeUI-20261231-06 (REQ-UI-116) | 2026-12-31 by library-feedback | 2026-12-31 by triage-and-fix | the check was too weak | Kal TR-UI-007: DateRangePicker drops extra attributes and its month buttons have no accessible name. |
+| MISS-TrBlazeUI-20261231-05 (REQ-UI-114) | 2026-12-31 by library-feedback | 2026-12-31 by triage-and-fix | the check was too weak | Kal TR-UI-005: RichTextEditor HTML writes every space as &nbsp;. |
+| MISS-TrBlazeUI-20261231-04 (REQ-UI-112) | 2026-12-31 by library-feedback | 2026-12-31 by triage-and-fix | the framework never said it | Kal TR-UI-003: In phone mode the Sidebar leaves the page entirely while closed. |
+| MISS-TrBlazeUI-20261231-03 (REQ-UI-111) | 2026-12-31 by library-feedback | 2026-12-31 by triage-and-fix | the check was too weak | Kal TR-UI-002: @bind-Value:event="oninput" on Input compiles and silently never updates the value. |
+| MISS-TrBlazeUI-20261231-02 (REQ-UI-110) | 2026-12-31 by library-feedback | 2026-12-31 by triage-and-fix | the check was too weak | Kal TR-UI-001: Item ignores Href unless AsChild="a" is also set. |
+| MISS-TrBlazeUI-20261231-01 (REQ-UI-117) | 2026-12-31 by library-feedback | 2026-12-31 by triage-and-fix | the check was too weak | Kal TR-UI-008: InputOTP keeps its digits when Value is set back to empty. |
+| MISS-TrBlazeUI-20261226-03 (REQ-UI-005) | 2026-12-26 by gate | 2026-12-26 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
+| MISS-TrBlazeUI-20261226-02 (REQ-UI-074) | 2026-12-26 by owner | 2026-12-26 by triage-and-fix | the check was too weak | Short Select fallback is 38.09px below a 240px trigger |
+| MISS-TrBlazeUI-20261226-01 (REQ-NFR-001) | 2026-12-26 by gate | 2026-12-26 by triage-and-fix | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-TrBlazeUI-20261225-26 (REQ-UI-021) | 2026-12-25 by gate | 2026-12-25 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
+| MISS-TrBlazeUI-20261225-25 (REQ-UI-092) | 2026-12-25 by gate | 2026-12-25 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
+| MISS-TrBlazeUI-20261225-24 (REQ-NFR-001) | 2026-12-25 by owner | 2026-12-26 by triage-and-fix | the check was too weak | The scan could use a scanner outside this project. |
+| MISS-TrBlazeUI-20261225-23 (REQ-FN-009) | 2026-12-25 by owner | 2026-12-26 by triage-and-fix | the check was too weak | An audit-off build could pass the dependency audit check. |
+| MISS-TrBlazeUI-20261225-22 (REQ-UI-105) | 2026-12-25 by owner | 2026-12-25 by triage-and-fix | the check was too weak | Old WebKit output and mere menu dismissal were accepted as a fresh selection. |
+| MISS-TrBlazeUI-20261225-21 (REQ-UI-002) | 2026-12-25 by owner | 2026-12-25 by triage-and-fix | the check was too weak | WebKit opens the list but leaves the search unfocused after a pointer click. |
+| MISS-TrBlazeUI-20261225-20 (REQ-UI-079) | 2026-12-25 by gate | 2026-12-25 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
+| MISS-TrBlazeUI-20261225-19 (REQ-FN-012) | 2026-12-25 by gate | 2026-12-25 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
+| MISS-TrBlazeUI-20261225-18 (REQ-UI-028) | 2026-12-25 by gate | 2026-12-25 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
+| MISS-TrBlazeUI-20261225-17 (REQ-UI-021) | 2026-12-25 by gate | 2026-12-25 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
+| MISS-TrBlazeUI-20261225-16 (REQ-UI-008) | 2026-12-25 by gate | 2026-12-25 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
+| MISS-TrBlazeUI-20261225-15 (REQ-UI-007) | 2026-12-25 by owner | 2026-12-25 by triage-and-fix | the check was too weak | Toolbar dropdown nested a button inside its trigger. |
+| MISS-TrBlazeUI-20261225-14 (REQ-UI-092) | 2026-12-25 by owner | 2026-12-25 by triage-and-fix | the check was too weak | Icon tests used the wrong output path for the framework build. |
+| MISS-TrBlazeUI-20261225-13 (REQ-UI-063) | 2026-12-25 by owner | 2026-12-25 by triage-and-fix | the check was too weak | Menu test sent arrows before the menu finished opening. |
+| MISS-TrBlazeUI-20261225-12 (REQ-UI-108) | 2026-12-25 by owner | 2026-12-25 by triage-and-fix | the check was too weak | Short-window rescue changed placement for unrelated popups. |
+| MISS-TrBlazeUI-20261225-11 (REQ-UI-002) | 2026-12-25 by owner | 2026-12-25 by triage-and-fix | the check was too weak | MultiSelect grew to its longest option without a request. |
+| MISS-TrBlazeUI-20261225-10 (REQ-UI-034) | 2026-12-25 by owner | 2026-12-25 by triage-and-fix | the check was too weak | An icon with Cancel text was mistaken for a button. |
+| MISS-TrBlazeUI-20261225-09 (REQ-UI-022) | 2026-12-25 by owner | 2026-12-25 by triage-and-fix | the check was too weak | Numbers stopped at Rows when CSS made the editor taller. |
+| MISS-TrBlazeUI-20261225-08 (REQ-FN-006) | 2026-12-25 by owner | 2026-12-25 by triage-and-fix | the check was too weak | ThemeModeSelect missing from the shared AI reference imports. |
+| MISS-TrBlazeUI-20261225-07 (REQ-UI-003) | 2026-12-25 by owner | 2026-12-25 by triage-and-fix | the check was too weak | AstroLyfe TR-036: Escape with focus on the menu button left the next menu requiring an extra click after navigation. |
+| MISS-TrBlazeUI-20261225-06 (REQ-UI-010) | 2026-12-25 by gate | 2026-12-25 by triage-and-fix | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-TrBlazeUI-20261225-05 (REQ-UI-002) | 2026-12-25 by owner | 2026-12-25 by triage-and-fix | the check was too weak | AstroLyfe TR-037: preview failure hides an accepted photo; refusals need an explanation |
+| MISS-TrBlazeUI-20261225-04 (REQ-UI-022) | 2026-12-25 by owner | 2026-12-25 by triage-and-fix | the check was too weak | Chatur TR-032: an edit during the delay can be lost or sent to the next file |
+| MISS-TrBlazeUI-20261225-03 (REQ-UI-106) | 2026-12-25 by owner | 2026-12-25 by triage-and-fix | the check was too weak | AstroLyfe TR-039: heading and break presentation diverges between preview and Markdown |
+| MISS-TrBlazeUI-20261225-02 (REQ-UI-034) | 2026-12-25 by owner | 2026-12-25 by triage-and-fix | the check was too weak | TrStudio TR-017: default Cancel has no button role and does not close |
+| MISS-TrBlazeUI-20261225-01 (REQ-UI-108) | 2026-12-25 by owner | 2026-12-25 by triage-and-fix | the check was too weak | Sevak TR-051: short date filter clips 30 November and both actions |
 | MISS-TrBlazeUI-20261216-05 (REQ-NFR-005) | 2026-12-16 by owner | 2026-12-16 by triage-and-fix | the check was too weak | every build stops: NU1903, Microsoft.Extensions.Validation has a published high-severity advisory (GHSA-rqwp-67g9-2w53); needs a package upgrade, which the owner did not allow in this run |
 | MISS-TrBlazeUI-20261216-04 (REQ-UI-102) | 2026-12-16 by gate | 2026-12-16 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
 | MISS-TrBlazeUI-20261216-03 (REQ-UI-109) | 2026-12-16 by owner | 2026-12-16 by triage-and-fix | the app's spec | DateRangePicker has Cancel beside Apply, and Clear waits for Apply |
@@ -62,6 +94,7 @@
 | MISS-TrBlazeUI-20261119-01 (REQ-UI-069) | 2026-11-19 by owner | 2026-11-19 by triage-and-fix | the app's spec | DatePicker closes on Escape and on a second click (Sevak TR-050) |
 | MISS-TrBlazeUI-20261113-01 (REQ-UI-068) | 2026-11-13 by production | 2026-11-13 by triage-and-fix | the app's spec | A component torn down after its page released its JavaScript objects keeps the session (Sevak TR-049) |
 | MISS-TrBlazeUI-20261105-04 (REQ-UI-015) | 2026-11-05 by gate | 2026-11-05 by build-phase | not sorted | no sentence recorded (partial-implementation, src) |
+| MISS-TrBlazeUI-20261105-03 (REQ-UI-050) | 2026-11-05 by gate | 2026-12-26 by triage-and-fix | not sorted | no sentence recorded (regression, src) |
 | MISS-TrBlazeUI-20261105-02 (REQ-UI-064) | 2026-11-05 by owner | 2026-11-05 by fix-issues | the check was too weak | A Menubar submenu with no room on either side stays inside the window (Chatur TR-024) |
 | MISS-TrBlazeUI-20261105-01 (REQ-UI-063) | 2026-11-05 by owner | 2026-11-05 by fix-issues | the check was too weak | Menubar arrow keys reach a submenu row in its on-screen place (Chatur TR-023) |
 | MISS-TrBlazeUI-20261102-02 (REQ-UI-062) | 2026-11-02 by production | 2026-11-02 by fix-issues | the app's spec | A focused Input or SelectTrigger draws its ring on the border, a Label before a field keeps its own gap, and menu items are 10px across (Chatur TR-022) |
@@ -110,11 +143,17 @@
 | MISS-TrBlazeUI-20260919-06 (REQ-UI-021) | 2026-09-19 by owner | 2026-09-19 by fix-issues | the app's spec | Chatur consumer-feedback fixes (TR-001…TR-004): ScrollArea StickToEnd, TreeView, DiffView, ToggleGroup |
 | MISS-TrBlazeUI-20260914-06 (REQ-UI-002) | 2026-09-14 by owner | 2026-09-14 by fix-issues | the check was too weak | TfLens TR-040: InputGroupInput has no DebounceMilliseconds, so a filter box drawn with a leading icon re-filters on every keystroke. Reproduced: the built XML documentation lists exactly the 15 members TfLens names and no debounce, while Input.DebounceMilliseconds exists. |
 | MISS-TrBlazeUI-20260914-05 (REQ-UI-008) | 2026-09-14 by owner | 2026-09-14 by fix-issues | the check was too weak | TfLens TR-039: leaving a page that holds a chart logs an unobserved JSDisconnectedException from ApexChart.Dispose (fire-and-forget JSObjectReference.DisposeAsync). Reproduced on the unchanged library: /charts/bar 5 charts -> 5 unobserved exceptions, /charts/pie 4 -> 4, /verify-tflens-3 5 -> 5, /com |
+| MISS-TrBlazeUI-20260914-04 (REQ-UI-020) | 2026-09-14 by owner | 2026-12-25 by triage-and-fix | the check was too weak | TfLens TR-038: Badge Variant=Outline Truncate=true loses text-foreground, because text-ellipsis falls into the bare text-colour merge group (reproduced on /verify-tflens-2 tr029-truncate) |
+| MISS-TrBlazeUI-20260914-03 (REQ-UI-020) | 2026-09-14 by owner | 2026-12-25 by triage-and-fix | the check was too weak | TfLens TR-037: BarChart Items/XValue/YValue shorthand with ShowDataLabels=true draws no data labels; the built-in series never passes the flag and ApexCharts takes it from the series (reproduced: 0 labels at 1280 and 390 on /verify-tflens-2) |
+| MISS-TrBlazeUI-20260914-01 (REQ-UI-020) | 2026-09-14 by owner | 2026-12-25 by triage-and-fix | the app's spec | TfLens post-2.1.0 consumer-feedback fixes (TR-028…TR-035) |
 | MISS-TrBlazeUI-20260913-03 (REQ-UI-020) | 2026-09-13 by owner | 2026-09-13 by fix-issues | the check was too weak | TfLens TR-038: Badge Variant=Outline Truncate=true loses text-foreground, because text-ellipsis falls into the bare text-colour merge group (reproduced on /verify-tflens-2 tr029-truncate) |
+| MISS-TrBlazeUI-20260913-02 (REQ-UI-020) | 2026-09-13 by owner | 2026-12-25 by triage-and-fix | the check was too weak | TfLens TR-037: BarChart Items/XValue/YValue shorthand with ShowDataLabels=true draws no data labels; the built-in series never passes the flag and ApexCharts takes it from the series (reproduced: 0 labels at 1280 and 390 on /verify-tflens-2) |
 | MISS-TrBlazeUI-20260913-01 (REQ-UI-001) | 2026-09-13 by owner | 2026-09-13 by fix-issues | the check was too weak | TfLens TR-036: leaving a page that holds a Select logs 'Unhandled exception in circuit' because SelectContent.DisposeAsync awaits two JS module disposals without catching JSDisconnectedException (reproduced: 1 on /components/select) |
 | MISS-TrBlazeUI-20260912-14 (REQ-FN-005) | 2026-09-12 by owner | 2026-09-12 by fix-issues | the check was too weak | A release tag with any prefix other than 'v' killed the publish: tag 'c2.0.5' threw "Invalid semver version 'c2.0.5'" after the GitHub Release was already published. |
 | MISS-TrBlazeUI-20260912-12 (REQ-UI-002) | 2026-09-12 by owner | 2026-12-08 by triage-and-fix | the check was too weak | TfLens TR-032 (Low, reproduced live on /components/native-select @1280) — ROOT CAUSE FOUND, and it is not NativeSelect. The rendered <select> carries appearance-none bg-no-repeat bg-[length:1rem] bg-[right_0.5rem_center] pr-8 but NOT the bg-[url('data:image/svg+xml;...')] chevron class its own CssCl |
 | MISS-TrBlazeUI-20260912-11 (REQ-UI-005) | 2026-09-12 by owner | 2026-09-22 by fix-issues | the check was too weak | TfLens TR-031 + TR-033 (both Low, reproduced live on /components/datatable @1280). TR-031: DataTableColumn HeaderClass='text-right' sets text-align on the th, but DataTable.razor:118 wraps the label in <div class='flex items-center gap-2'>, where text-align moves nothing — measured innerDisplay=flex |
+| MISS-TrBlazeUI-20260912-09 (REQ-UI-008) | 2026-09-12 by owner | 2026-12-25 by triage-and-fix | the check was too weak | TfLens TR-028 (High, reproduced live on /charts/bar @1280): BarChart exposes no axis, grid or data-label control and no route to ApexChartOptions, so a chart cannot be made to match an approved design. Measured: 32 .apexcharts-gridline and 30 .apexcharts-yaxis-label rendered with no parameter to tur |
+| MISS-TrBlazeUI-20260912-08 (REQ-UI-020) | 2026-09-12 by owner | 2026-12-25 by triage-and-fix | the app's spec | TfLens post-2.1.0 consumer-feedback fixes (TR-028…TR-035) |
 | MISS-TrBlazeUI-20260912-07 (REQ-NFR-001) | 2026-09-12 by gate | 2026-09-12 by fix-issues | the app's spec | no sentence recorded (partial-implementation, src) |
 | MISS-TrBlazeUI-20260912-06 (REQ-UI-003) | 2026-09-12 by owner | 2026-09-12 by fix-issues | the check was too weak | TfLens TR-035 (Low, reproduced live at 390px) — the phone sidebar ignores the mobile width the library itself defines. Sidebar.razor.cs:112 GetMobileClasses() sizes the sheet with w-[var(--sidebar-width)]; --sidebar-width-mobile is declared as 18rem in trblazeui-input.css:11 and emitted in trblazeui |
 | MISS-TrBlazeUI-20260912-05 (REQ-UI-002) | 2026-09-12 by owner | 2026-09-12 by fix-issues | the check was too weak | TfLens TR-032 (Low, reproduced live on /components/native-select @1280) — ROOT CAUSE FOUND, and it is not NativeSelect. The rendered <select> carries appearance-none bg-no-repeat bg-[length:1rem] bg-[right_0.5rem_center] pr-8 but NOT the bg-[url('data:image/svg+xml;...')] chevron class its own CssCl |
@@ -134,7 +173,7 @@
 | MISS-TrBlazeUI-20260831-02 (REQ-UI-004) | 2026-08-31 by library-feedback | 2026-08-31 by fix-issues | not sorted | no sentence recorded (partial-implementation, src, why: insufficient-verify-method) |
 | MISS-TrBlazeUI-20260831-01 (REQ-UI-001) | 2026-08-31 by library-feedback | 2026-08-31 by fix-issues | not sorted | no sentence recorded (wrong-behaviour, src, why: insufficient-verify-method) |
 
-## Withdrawn — logged in error (7)
+## Withdrawn — logged in error (8)
 
 | Miss | Found | Closed | Whose gap | What went wrong |
 |---|---|---|---|---|
@@ -145,3 +184,4 @@
 | MISS-TrBlazeUI-20260919-03 (REQ-UI-020) | 2026-09-19 by owner | 2026-09-22: logged again by triage close from an earlier run's leftover actions; the bug was already fixed (TF-001) | the check was too weak | TfLens TR-038: Badge Variant=Outline Truncate=true loses text-foreground, because text-ellipsis falls into the bare text-colour merge group (reproduced on /verify-tflens-2 tr029-truncate) |
 | MISS-TrBlazeUI-20260919-02 (REQ-UI-020) | 2026-09-19 by owner | 2026-09-22: logged again by triage close from an earlier run's leftover actions; the bug was already fixed (TF-001) | the check was too weak | TfLens TR-037: BarChart Items/XValue/YValue shorthand with ShowDataLabels=true draws no data labels; the built-in series never passes the flag and ApexCharts takes it from the series (reproduced: 0 labels at 1280 and 390 on /verify-tflens-2) |
 | MISS-TrBlazeUI-20260919-01 (REQ-UI-020) | 2026-09-19 by owner | 2026-09-22: logged again by triage close from an earlier run's leftover actions; the bug was already fixed (TF-001) | the app's spec | TfLens post-2.1.0 consumer-feedback fixes (TR-028…TR-035) |
+| MISS-TrBlazeUI-20260912-13 (REQ-UI-003) | 2026-09-12 by owner | 2026-12-25: Duplicate phone sidebar width report of MISS-TrBlazeUI-20260912-06; unrelated to the December menu repair. | the check was too weak | TfLens TR-035 (Low, reproduced live at 390px) — the phone sidebar ignores the mobile width the library itself defines. Sidebar.razor.cs:112 GetMobileClasses() sizes the sheet with w-[var(--sidebar-width)]; --sidebar-width-mobile is declared as 18rem in trblazeui-input.css:11 and emitted in trblazeui |

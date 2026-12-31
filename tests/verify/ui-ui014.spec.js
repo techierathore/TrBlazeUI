@@ -17,9 +17,7 @@ function check(id, cond, detail) {
   console.log(`${cond ? 'PASS' : 'FAIL'}  ${id}  ${detail || ''}`);
 }
 
-// Optional: axe-core is installed in a sibling consumer repo, not here. Resolve it if we can.
-let AxeBuilder = null;
-try { AxeBuilder = require('/mnt/c/1MyCode/AstroLyfe/node_modules/@axe-core/playwright').default; } catch { /* run without axe */ }
+const AxeBuilder = require('./_settings').localScanner();
 
 (async () => {
   const browser = await chromium.launch();

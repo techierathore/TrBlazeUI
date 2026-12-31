@@ -257,7 +257,9 @@ async function classMerge(page, w) {
     const page = await browser.newPage({ viewport: { width: w, height: 900 } });
     const errors = [];
     page.on('pageerror', e => errors.push(String(e).slice(0, 200)));
-    page.on('console', m => { if (m.type() === 'error') errors.push(m.text().slice(0, 200)); });
+    page.on('console', m => {
+      if (m.type() === 'error') errors.push(`${m.location().url} ${m.text()}`.slice(0, 200));
+    });
     for (const [name, fn] of [['scroll-area', scrollArea], ['toggle-group', toggleGroup], ['tree-view', treeView], ['diff-view', diffView], ['class-merge', classMerge]]) {
       try { await fn(page, w); } catch (e) { check(`${name} ${w} ran`, false, String(e).split('\n')[0]); }
     }

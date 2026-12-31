@@ -1,16 +1,16 @@
 ---
 project: TrBlazeUI
-last_updated: 2026-12-16
-current_phase: Phase 1 of 1 (The library as built to 2026-12-07) · Release — handoff done, 112 of 112 verified
+last_updated: 2026-12-31
+current_phase: Phase 1 of 1 (The library as built to 2026-12-07) · Release — handoff done, 127 of 127 verified
 last_verified_build: PASS
-last_verified_date: 2026-12-16
+last_verified_date: 2026-12-31
 ---
 
 # TrBlazeUI — Status
 
 ## Where I am
 
-Phase 1 of 1: 112 of 112 rows Verified. The Microsoft.AspNetCore.Components packages are at 10.0.16, so an ordinary Release build passes with 0 warnings and the security check on (REQ-NFR-005). The time, date and range pickers take a value only on OK or Apply (REQ-UI-107 to REQ-UI-109). Next release prepared, not cut; the owner names its number.
+All 15 Kal and Chatur requirements passed on 31 December. The other 112 keep their earlier results. The broader run passed 307 tests and skipped three external checks. After the upload and PIN startup fixes, all 39 focused tests passed. The verifier repeated eight PIN tests successfully. App rechecks remain open. Nothing was published. [Results and pictures](run-output/2026-12-31/index.html).
 
 ## Next command to run
 
@@ -38,9 +38,12 @@ Why: every row in this phase's scope is terminal and the shipped documents were 
 
 ## Known blockers
 
-- Consuming apps: one that names an older `Microsoft.AspNetCore.Components.*` version stops at restore (NU1605) until it is raised to 10.0.16. In the release notes.
-- Mac suite, unchanged: REQ-FN-004 (no Python `yaml`), REQ-FN-010 (script first), REQ-NFR-001 (no axe scanner), REQ-UI-010 (dark Destructive 2.77:1), REQ-UI-020 (TR-031 header).
-- Full suite of 2026-12-16, before the package upgrade and not re-run after it: REQ-UI-021 (`Virtualize` on dispose), REQ-UI-063 (test presses before the menu is ready), REQ-UI-092 (needs a Release `bin`).
+- Native Mac window checks need a visible window. Android used a test WebView, not Kal.
+- Older `Microsoft.AspNetCore.Components.*` pins can stop restore (NU1605). See release notes.
+- REQ-FN-004: earlier HTTP 401 responses did not prove package availability.
+- The demos request external Quill assets. [Earlier offline results](run-output/2026-12-26-accessibility-placement/pairs.tsv). The new test used local Quill.
+- No .NET test project exists in the solution. TechieFlow TF-012 tracks the misleading restore-only pass.
+- AstroLyfe width and TR-036 need checks in that app. Mac app integration remains unmeasured in AstroLyfe, Sevak and TrStudio. TF-011 remains open.
 - DateRangePicker: on a phone the months are wider than the window; its buttons are in reach.
 - Submenu placement still mixes units under CSS `zoom`.
 - `tests/mac-aot/run.sh`: 51 demo pages not run.
@@ -51,19 +54,21 @@ Last five passes; older passes live in `docs/metrics/gates.jsonl`.
 
 | Date | Phase | Result | Status table |
 |---|---|---|---|
-| 2026-12-07 | triage-and-fix + handoff | 109/109 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
-| 2026-12-07 | status | 109/109 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
-| 2026-12-08 | triage-and-fix + handoff | 109/109 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
-| 2026-12-16 | triage-and-fix + handoff | 111/112 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
-| 2026-12-16 | triage-and-fix + handoff | 112/112 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
+| 2026-12-26 | owner-findings | 110/112 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
+| 2026-12-26 | owner-findings | 108/112 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
+| 2026-12-26 | verify-phase | 111/112 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
+| 2026-12-26 | owner-findings + handoff | 112/112 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
+| 2026-12-31 | owner-findings + handoff | 127/127 Verified | docs/TrBlazeUI-Checklist.md#requirements-status |
 
 ## Library feedback summary
 
-- TechieFlow: 4 open · 1 fixed upstream, not yet re-checked (TF-006) · 5 closed — docs/TrBlazeUI-TechieFlow-Feedback.md
+- Blazor-ApexCharts: 1 open · 0 closed — docs/TrBlazeUI-Blazor-ApexCharts-Feedback.md
+- Blazor: 1 open · 0 closed — docs/TrBlazeUI-Blazor-Feedback.md
+- TechieFlow: 6 open · 1 fixed upstream, not yet re-checked (TF-006) · 5 closed — docs/TrBlazeUI-TechieFlow-Feedback.md
 
 ## Standards compliance
 
-- Last check 2026-12-16: 0 code warnings; the test-settings scan passes on 85 test files.
+- Last check 2026-12-31: 0 warnings, 0 errors. Release build on macOS via dotnet (rung 1). The run used isolated settings and kept the owner's verification history intact.
 
 ## Deferred / future
 

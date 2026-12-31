@@ -1,0 +1,41 @@
+@page "/menu-case/{Destination}"
+@using TrBlazeUI.Components.Menubar
+@using TrBlazeUI.Components.MarkdownEditor
+@using TrBlazeUI.Components.Prose
+@inject NavigationManager Navigation
+
+<h1>@Destination</h1>
+<Menubar data-testid="case-bar">
+    <MenubarMenu>
+        <MenubarTrigger>Charts</MenubarTrigger>
+        <MenubarContent>
+            <MenubarItem OnClick="ShowPlaces">Places</MenubarItem>
+        </MenubarContent>
+    </MenubarMenu>
+    @foreach (var vName in Names)
+    {
+        <MenubarMenu @key="vName">
+            <MenubarTrigger>@vName</MenubarTrigger>
+            <MenubarContent>
+                <MenubarItem>@vName overview</MenubarItem>
+            </MenubarContent>
+        </MenubarMenu>
+    }
+</Menubar>
+<MarkdownEditor @bind-Value="objText">
+    <PreviewTemplate Context="vSource">
+        <Markdown Text="@vSource" />
+    </PreviewTemplate>
+</MarkdownEditor>
+<Markdown Text="@objText" data-testid="reference" />
+
+@code {
+    /// <summary>Current destination on the persistent menu route.</summary>
+    [Parameter]
+    public string Destination { get; set; } = string.Empty;
+
+    private static readonly string[] Names = ["Rules", "Testing", "Reading"];
+    private string? objText = "## A heading\n\nFirst line\nSecond line";
+
+    private void ShowPlaces() => Navigation.NavigateTo("/menu-case/places");
+}

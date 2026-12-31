@@ -69,6 +69,10 @@
 
         switch (e.Key)
         {
+            case "Escape":
+                // Navigation can leave focus on a trigger, outside the content's key handler.
+                objMenus.Find(aMenu => aMenu.IsOpen)?.Close();
+                break;
             case "ArrowRight":
                 NavigateToNextMenu();
                 break;

@@ -3,6 +3,29 @@
  * Handles drag-and-drop file transfers to Blazor's InputFile component.
  */
 
+// Blazor's resize request can stay pending on an unsupported codec. Decode explicitly
+// so an image error rejects, and never send the original file over the circuit.
+export async function preview(input, index, name) {
+    const file = input?.files[index];
+    if (!file || file.name !== name) return null;
+    try {
+        const bitmap = await createImageBitmap(file);
+        try {
+            const scale = Math.min(1, 200 / Math.max(bitmap.width, bitmap.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+            canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+            canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+            // Stream the thumbnail so even detailed PNGs fit through a Server circuit.
+            return await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+        } finally {
+            bitmap.close();
+        }
+    } catch {
+        return null;
+    }
+}
+
 /**
  * Initializes the drop zone for file uploads.
  * @param {HTMLElement} dropZoneElement - The drop zone container element.

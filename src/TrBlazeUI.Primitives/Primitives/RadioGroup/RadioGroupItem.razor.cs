@@ -46,7 +46,6 @@ namespace TrBlazeUI.Primitives.RadioGroup;
 public partial class RadioGroupItem<TValue> : ComponentBase, IDisposable
 {
     private ElementReference buttonElement;
-    private bool shouldPreventDefault;
 
     /// <summary>
     /// Gets or sets the parent RadioGroup context.
@@ -139,28 +138,6 @@ public partial class RadioGroupItem<TValue> : ComponentBase, IDisposable
         if (!IsDisabled && Context?.SelectValue != null && Value != null)
         {
             await Context.SelectValue(Value);
-        }
-    }
-
-    /// <summary>
-    /// Handles keyboard events for accessibility.
-    /// </summary>
-    /// <param name="args">The keyboard event arguments.</param>
-    /// <remarks>
-    /// Supports Space and Enter keys to select the radio item.
-    /// Prevents default behavior to avoid page scrolling.
-    /// </remarks>
-    private async Task HandleKeyDown(KeyboardEventArgs args)
-    {
-        if (!IsDisabled && Context?.SelectValue != null && Value != null &&
-            (args.Key == " " || args.Key == "Enter"))
-        {
-            shouldPreventDefault = true;
-            await Context.SelectValue(Value);
-        }
-        else
-        {
-            shouldPreventDefault = false;
         }
     }
 

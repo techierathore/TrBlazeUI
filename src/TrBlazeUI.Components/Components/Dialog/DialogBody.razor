@@ -43,7 +43,8 @@
     private string GetClassNames() => ClassNames.cn(
         // min-h-0 removes the automatic minimum size a column flex item gets, which is what
         // otherwise forces the whole panel to grow and scroll instead of this region.
-        "min-h-0 overflow-y-auto",
+        // Give outside focus rings room inside the scrollport without moving the fields.
+        "min-h-0 overflow-y-auto p-1 -mx-1 -my-1",
         Class
     );
 }

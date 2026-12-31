@@ -1,21 +1,20 @@
 @namespace TrBlazeUI.Components.InputOTP
 @inject IJSRuntime JSRuntime
 
-<div class="@ContainerClass" @onpaste="HandlePaste" @attributes="AdditionalAttributes">
-    @for (int i = 0; i < Length; i++)
+<div @ref="objGroup" class="@ContainerClass" @attributes="AdditionalAttributes">
+    @for (var vPosition = 0; vPosition < Length; vPosition++)
     {
-        var index = i;
-        <input @ref="objInputRefs[index]"
-               type="text"
+        var vIndex = vPosition;
+        <input type="@(Mask ? "password" : "text")"
                inputmode="numeric"
                maxlength="1"
+               aria-label="@($"Digit {vIndex + 1} of {Length}")"
                class="@InputClass"
-               value="@GetValueAt(index)"
-               disabled="@Disabled"
-               @oninput="@(e => HandleInput(index, e))"
-               @onkeydown="@(e => HandleKeyDown(index, e))"
-               @onfocus="@(() => HandleFocus(index))" />
-        @if (ShowSeparator && index < Length - 1 && (index + 1) % GroupSize == 0)
+               disabled="@(Disabled || !objIsReady)"
+               @bind:event="oninput"
+               @bind:get="objValues[vIndex]"
+               @bind:set="aDigit => SetDigitAsync(vIndex, aDigit)" />
+        @if (ShowSeparator && vIndex < Length - 1 && (vIndex + 1) % GroupSize == 0)
         {
             <div class="@SeparatorClass">
                 @if (Separator != null)
@@ -62,6 +61,11 @@
     [Parameter]
     public bool Disabled { get; set; }
 
+    /// <summary>Hide each digit using a native password field. Defaults to false.</summary>
+    /// <remarks>Masking changes only the display; binding and completion receive the original digits.</remarks>
+    [Parameter]
+    public bool Mask { get; set; }
+
     /// <summary>
     /// Whether to show separators between groups.
     /// </summary>
@@ -92,116 +96,70 @@
     [Parameter]
     public InputOTPSize Size { get; set; } = InputOTPSize.Default;
 
-    private ElementReference[] objInputRefs = Array.Empty<ElementReference>();
-    private string[] objValues = Array.Empty<string>();
+    private ElementReference objGroup;
+    private bool objIsReady;
+    private string?[] objValues = [];
+    private string? objLastValue;
 
-    protected override void OnInitialized()
-    {
-        objInputRefs = new ElementReference[Length];
-        objValues = new string[Length];
-
-        if (!string.IsNullOrEmpty(Value))
-        {
-            for (int i = 0; i < Math.Min(Value.Length, Length); i++)
-            {
-                objValues[i] = Value[i].ToString();
-            }
-        }
-    }
-
+    /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        if (objValues.Length != Length)
-        {
-            objInputRefs = new ElementReference[Length];
-            objValues = new string[Length];
-        }
-
-        if (!string.IsNullOrEmpty(Value))
-        {
-            for (int i = 0; i < Length; i++)
-            {
-                objValues[i] = i < Value.Length ? Value[i].ToString() : "";
-            }
-        }
-    }
-
-    private string GetValueAt(int index)
-    {
-        return index < objValues.Length ? objValues[index] ?? "" : "";
-    }
-
-    private async Task HandleInput(int index, ChangeEventArgs e)
-    {
-        var inputValue = e.Value?.ToString() ?? "";
-
-        // Only accept digits
-        if (!string.IsNullOrEmpty(inputValue) && !char.IsDigit(inputValue[0]))
+        var vHasResized = objValues.Length != Length;
+        if (!vHasResized && Value == objLastValue)
         {
             return;
         }
 
-        objValues[index] = inputValue.Length > 0 ? inputValue[0].ToString() : "";
-
-        var newValue = string.Join("", objValues);
-        await ValueChanged.InvokeAsync(newValue);
-
-        // Move to next input if value entered
-        if (!string.IsNullOrEmpty(objValues[index]) && index < Length - 1)
+        objLastValue = Value;
+        // A binding echo after a middle deletion must not shift the remaining boxes left.
+        if (!vHasResized && (Value ?? string.Empty) == string.Concat(objValues))
         {
-            await FocusInput(index + 1);
+            return;
         }
 
-        // Check if complete
-        if (newValue.Length == Length && !newValue.Contains(""))
+        objValues = new string?[Length];
+        for (var vIndex = 0; vIndex < Math.Min(Length, Value?.Length ?? 0); vIndex++)
         {
-            var completeValue = string.Join("", objValues.Where(v => !string.IsNullOrEmpty(v)));
-            if (completeValue.Length == Length)
-            {
-                await OnComplete.InvokeAsync(completeValue);
-            }
+            objValues[vIndex] = Value![vIndex].ToString();
         }
     }
 
-    private async Task HandleKeyDown(int index, KeyboardEventArgs e)
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool aFirstRender)
     {
-        if (e.Key == "Backspace" && string.IsNullOrEmpty(objValues[index]) && index > 0)
+        if (!aFirstRender)
         {
-            // Move to previous input on backspace when current is empty
-            await FocusInput(index - 1);
+            return;
         }
-        else if (e.Key == "ArrowLeft" && index > 0)
+
+        try
         {
-            await FocusInput(index - 1);
+            await using var vModule = await JSRuntime.InvokeAsync<IJSObjectReference>(
+                "import", "./_content/TrBlazeUI.Components/js/input-otp.js");
+            await vModule.InvokeVoidAsync("attach", objGroup);
+            // A cold module fetch can outlast the first keystrokes on all three hosts.
+            objIsReady = true;
+            StateHasChanged();
         }
-        else if (e.Key == "ArrowRight" && index < Length - 1)
+        catch (JSDisconnectedException)
         {
-            await FocusInput(index + 1);
+            // The circuit ended while the module was loading.
         }
     }
 
-    private void HandlePaste(ClipboardEventArgs e)
+    private async Task SetDigitAsync(int aIndex, string? aDigit)
     {
-        // Handle paste - filled in via JS interop if needed
-    }
-
-    private void HandleFocus(int index)
-    {
-        // Select content on focus
-    }
-
-    private async Task FocusInput(int index)
-    {
-        if (index >= 0 && index < objInputRefs.Length)
+        if (Disabled || aIndex >= Length || (aDigit is { Length: > 0 } && (aDigit.Length != 1 || !char.IsDigit(aDigit[0]))))
         {
-            try
-            {
-                await objInputRefs[index].FocusAsync();
-            }
-            catch
-            {
-                // Ignore focus errors
-            }
+            return;
+        }
+
+        objValues[aIndex] = aDigit;
+        var vCode = string.Concat(objValues);
+        await ValueChanged.InvokeAsync(vCode);
+        if (vCode.Length == Length && vCode == string.Concat(objValues))
+        {
+            await OnComplete.InvokeAsync(vCode);
         }
     }
 

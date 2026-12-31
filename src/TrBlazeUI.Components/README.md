@@ -1,5 +1,7 @@
 # TrBlazeUI.Components
 
+Popup placement loads from the Primitives package. No CDN or global setup is required. `SelectContent` matches the trigger by default. Set `MatchTriggerWidth="false"` to keep the trigger as a minimum and allow wider options within the viewport, even during fallback.
+
 Pre-styled Blazor components with shadcn/ui design. Beautiful defaults with zero configuration - no Tailwind setup required!
 
 ## Features

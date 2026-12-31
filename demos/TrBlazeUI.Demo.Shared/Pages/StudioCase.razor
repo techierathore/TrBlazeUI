@@ -1,0 +1,91 @@
+@page "/examples/controls"
+@using TrBlazeUI.Components.AlertDialog
+@using TrBlazeUI.Components.Badge
+@using TrBlazeUI.Components.DropdownMenu
+@using TrBlazeUI.Components.Select
+
+<h1>Connection</h1>
+<label>
+    Cancel content
+    <select data-testid="cancel-mode" class="w-40" @bind="objMode">
+        <option value="text">Text</option>
+        <option value="icon">Icon and text</option>
+        <option value="button">Button</option>
+        <option value="wrapped">Explicit wrapper</option>
+        <option value="child">Explicit child</option>
+    </select>
+</label>
+<label><input type="checkbox" data-testid="prevent-close" @bind="objPreventClose" /> Keep open on cancel</label>
+<p>Cancel callbacks: <span data-testid="cancel-count">@objCancelCount</span></p>
+<div class="flex items-center gap-4">
+    <Badge Variant="BadgeVariant.Outline" data-testid="status">
+        <span class="h-2 w-2 rounded-full bg-current"></span> Connected
+    </Badge>
+    <Button OnClick="@(() => objOpen = true)">Disconnect</Button>
+    <AlertDialog Open="@objOpen" OpenChanged="@(aOpen => objOpen = aOpen)">
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Disconnect?</AlertDialogTitle>
+                <AlertDialogDescription>You can reconnect later.</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter data-testid="disconnect-footer">
+                @switch (objMode)
+                {
+                    case "icon":
+                        <AlertDialogCancel OnClick="Cancel" PreventClose="@objPreventClose">
+                            <LucideIcon Name="x" Size="16" /> Cancel
+                        </AlertDialogCancel>
+                        break;
+                    case "button":
+                        <AlertDialogCancel OnClick="Cancel" PreventClose="@objPreventClose">
+                            <Button data-testid="custom-cancel" Variant="ButtonVariant.Secondary">Cancel</Button>
+                        </AlertDialogCancel>
+                        break;
+                    case "wrapped":
+                        <AlertDialogCancel AsChild="false" OnClick="Cancel" PreventClose="@objPreventClose">
+                            <LucideIcon Name="x" Size="16" /> Cancel
+                        </AlertDialogCancel>
+                        break;
+                    case "child":
+                        <AlertDialogCancel AsChild="true" OnClick="Cancel" PreventClose="@objPreventClose">
+                            <Button data-testid="custom-cancel" Variant="ButtonVariant.Secondary">Cancel</Button>
+                        </AlertDialogCancel>
+                        break;
+                    default:
+                        <AlertDialogCancel OnClick="Cancel" PreventClose="@objPreventClose">Cancel</AlertDialogCancel>
+                        break;
+                }
+                <AlertDialogAction AsChild><Button>Confirm</Button></AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
+</div>
+<div style="position:fixed;left:35%;top:45%;width:160px">
+    <Select TValue="string" @bind-Value="objChoice">
+        <SelectTrigger data-testid="choice"><SelectValue Placeholder="Choose" /></SelectTrigger>
+        <SelectContent data-testid="choice-list">
+            <SelectItem Value="@("one")" Text="One" />
+            <SelectItem Value="@("two")" Text="Two" />
+        </SelectContent>
+    </Select>
+    <DropdownMenu>
+        <DropdownMenuTrigger data-testid="actions">Actions</DropdownMenuTrigger>
+        <DropdownMenuContent data-testid="actions-list">
+            <DropdownMenuItem OnClick="@(() => objAction = "Open")">Open</DropdownMenuItem>
+            <DropdownMenuItem OnClick="@(() => objAction = "Close")">Close</DropdownMenuItem>
+        </DropdownMenuContent>
+    </DropdownMenu>
+    <output>@objAction</output>
+</div>
+
+@code {
+    private string objMode = "text";
+    private string objAction = "";
+    private bool objPreventClose;
+    private int objCancelCount;
+
+    private void Cancel() => objCancelCount++;
+
+    private bool objOpen;
+    private string objChoice = "";
+}

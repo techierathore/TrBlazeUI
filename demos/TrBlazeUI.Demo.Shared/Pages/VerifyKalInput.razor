@@ -1,0 +1,58 @@
+@page "/verify-kal-input"
+@using TrBlazeUI.Components.Input
+@using TrBlazeUI.Components.Textarea
+@using TrBlazeUI.Components.Item
+@using TrBlazeUI.Components.DateRangePicker
+
+<PageTitle>Kal input checks</PageTitle>
+<div class="mx-auto max-w-xl space-y-4 p-6" data-testid="kal-input" data-ready="@RendererInfo.IsInteractive.ToString()">
+    <h1 class="text-xl font-bold">Goal notes</h1>
+    <Item Href="/verify-kal-input?year=2027&amp;quarter=1&amp;slot=1" Variant="ItemVariant.Outline" data-testid="goal">First goal</Item>
+    <div class="flex gap-2">
+        <Item data-testid="plain">Other goals</Item>
+        <Item AsChild="a" Href="#notes" data-testid="anchor">Notes</Item>
+        <Item AsChild="button" Href="#unused" data-testid="action">Action</Item>
+    </div>
+    <Input Id="line" Label="First line" @bind-Value="objLine" @bind-Value:event="oninput" @onkeydown="AdvanceAsync" />
+    <p>Live: <output data-testid="live">@objLine</output></p>
+    <Button data-testid="save" @onclick="() => objSaved = objLine">Save line</Button>
+    <span>Saved: <output data-testid="saved">@objSaved</output></span>
+    <Input @ref="objNext" Id="next" Label="Second line" @bind-Value="objSecond" @onkeydown="AdvanceNotesAsync" />
+    <p>Default binding: <output data-testid="second">@objSecond</output></p>
+    <Textarea @ref="objNotes" Id="notes" AriaLabel="Notes" Placeholder="Notes" />
+    <div class="flex flex-wrap gap-2">
+        @foreach (var vPresets in new[] { false, true })
+        {
+            @foreach (var vTwo in new[] { false, true })
+            {
+                var vName = $"{(vPresets ? "Quick" : "Manual")} {(vTwo ? "pair" : "single")}";
+                <DateRangePicker ShowPresets="@vPresets" ShowTwoMonths="@vTwo" Placeholder="@vName"
+                                 title="@vName" data-testid="@vName" />
+            }
+        }
+    </div>
+</div>
+
+@code {
+    private string? objLine;
+    private string? objSaved;
+    private string? objSecond;
+    private Input objNext = default!;
+    private Textarea objNotes = default!;
+
+    private async Task AdvanceAsync(KeyboardEventArgs aEvent)
+    {
+        if (aEvent.Key == "Enter")
+        {
+            await objNext.FocusAsync();
+        }
+    }
+
+    private async Task AdvanceNotesAsync(KeyboardEventArgs aEvent)
+    {
+        if (aEvent.Key == "Enter")
+        {
+            await objNotes.FocusAsync();
+        }
+    }
+}

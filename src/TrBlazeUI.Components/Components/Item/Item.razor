@@ -1,6 +1,6 @@
 @namespace TrBlazeUI.Components.Item
 
-@if (!string.IsNullOrEmpty(AsChild))
+@if (!string.IsNullOrEmpty(ElementName))
 {
     <DynamicComponent Type="@GetElementType()" Parameters="@GetElementAttributes()" />
 }

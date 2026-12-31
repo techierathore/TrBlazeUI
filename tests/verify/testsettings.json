@@ -1,5 +1,9 @@
 {
   "Verify": {
+    "BaseUrl": "http://localhost:5213",
+    "WasmUrl": "http://localhost:5184",
+    "AutoUrl": "http://localhost:5185",
+    "ExternalChecks": false,
     "Db": { "Engine": "sqlite" }
   }
 }

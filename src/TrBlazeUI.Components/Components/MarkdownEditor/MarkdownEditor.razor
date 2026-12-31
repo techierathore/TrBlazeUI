@@ -135,9 +135,16 @@
         </TabsContent>
 
         <TabsContent Value="preview" Class="mt-0">
-            <div class="@PreviewCssClass">
-                @((MarkupString)RenderedHtml)
-            </div>
+            @if (PreviewTemplate is { } vTemplate)
+            {
+                @vTemplate(Value ?? string.Empty)
+            }
+            else
+            {
+                <div class="@PreviewCssClass">
+                    @((MarkupString)RenderedHtml)
+                </div>
+            }
         </TabsContent>
     </Tabs>
 </div>

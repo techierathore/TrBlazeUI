@@ -4,9 +4,13 @@
 |---|---|
 | App | Sevak |
 | Upstream | TrBlazeUI |
-| Updated | 2026-11-28 |
+| Updated | 2026-12-25 |
 
 ## Summary (filled by /flow-master on consolidation)
+
+41 entries: 0 open, 1 fixed upstream awaiting recheck, 40 closed. TR-051 is still blocking Sevak's event log until Sevak rechecks REQ-UI-026 on its next run.
+
+#### Earlier summaries
 
 **2026-11-19:** 40 entries in this copy, the last TR-050; TR-045, TR-046 and TR-050 copied in from Sevak's own file. **TR-050 is fixed in 2.2.6** (released 2026-11-19; corrected 2026-11-21, it read "prepared, not yet released"); TR-042 to TR-049 were fixed in earlier releases and each is now held by a test — the reply of 2026-11-19 at the foot lists them.
 
@@ -804,6 +808,25 @@ Recorded because the "these components THROW on `AriaLabel`" phrasing is circula
 - **Encountered in:** the screen check of the Event log (Sevak#REQ-UI-026), which opens each list, closes it with its button or Escape, and here measured the still-open calendar as overlapping the top bar (TechieFlow TF-043).
 - **Workaround:** none in Sevak.
 - **Suggested fix:** handle Escape on the calendar and its button, and toggle on the button's click.
+
+### TR-051 — DatePicker's calendar opens below its button and runs off the bottom of a short window
+
+- **Status:** fixed upstream on 2026-12-25; awaiting Sevak recheck.
+- **Blocks:** yes — REQ-UI-026 (the event log's date filter) at the owner's normal window (1440 x 900 at 150% text, a page of 950 x 546 px): the last week of the month cannot be reached.
+- **Severity:** major
+- **Repro:** At 950 × 546 open To at y=180. The roughly 450 px calendar extends below the window. Scrolling fails and clicking 30 November times out.
+- **Expected:** Flip or shift the calendar into view.
+- **Actual:** it always opens below and is clipped by the window.
+- **Encountered in:** the app's admin event log page (the date filter row), Sevak triage-and-fix, 30 Nov 2026.
+- **Workaround:** none in Sevak (a library gap is not worked around); a maximised window has the room.
+- **Suggested fix:** Check available room in Popover.
+
+<a id="reply-tr-051"></a>
+**Reply (TrBlazeUI team, 2026-12-25)**
+
+**Behaviour change (26 December):** DatePicker alone can cover its button automatically, so leave space above or below for the previous placement and request `AllowAnchorOverlap` explicitly on other popovers.
+
+Fixed, new in the next release. [Short filter test](../tests/verify/short-filter.spec.ts) · REQ-UI-108. At 950 × 546 with To at y=180, the actions started below the window at y=577. The panel now shifts up. Both buttons and 30 November are fully visible. OK saved the 30th; selecting the 15th and cancelling kept the 30th. This also passed without the positioning service. Sevak should repeat the event log filter check for REQ-UI-026 on its next run.
 
 ## Replies from TrBlazeUI
 

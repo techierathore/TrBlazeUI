@@ -1,0 +1,26 @@
+@page "/pager-case"
+@using TrBlazeUI.Components.DataTable
+@using TrBlazeUI.Components.Pagination
+@using TrBlazeUI.Primitives.Table
+
+<h1>Filtering and paging</h1>
+<DataTable TData="string" Data="@Rows" ShowToolbar="false" data-testid="grid"
+           TableAttributes="@TableAttributes" PaginationAttributes="@PaginationAttributes">
+    <Columns>
+        <DataTableColumn TData="string" TValue="string" Header="Name" Property="@(aRow => aRow)" Sortable
+                         FilterInHeader />
+        <DataTableColumn TData="string" TValue="string" Header="Group" Property="@(aRow => GroupName)" Filterable />
+    </Columns>
+</DataTable>
+<Pagination State="@objState" OnPageChanged="@(aPage => objPage = aPage)" data-testid="standalone"
+            ShowFirstLast ShowPageSelector NavigationVariant="ButtonVariant.Outline" NumberVariant="ButtonVariant.Secondary" />
+<output data-testid="current-page">@objPage</output>
+
+@code {
+    private const string GroupName = "Item 24";
+    private static readonly string[] Rows = Enumerable.Range(1, 24).Select(aIndex => $"Item {aIndex:D2}").ToArray();
+    private static readonly Dictionary<string, object> TableAttributes = new() { ["data-testid"] = "records", ["aria-label"] = "Records", ["class"] = "records" };
+    private static readonly Dictionary<string, object> PaginationAttributes = new() { ["data-testid"] = "records-pager" };
+    private readonly PaginationState objState = new() { PageSize = 10, TotalItems = 240 };
+    private int objPage = 1;
+}

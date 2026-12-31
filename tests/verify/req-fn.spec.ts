@@ -2,7 +2,8 @@
 // Each title starts with the checklist row id, which is how tf-verify-tests.sh maps a test to a row.
 // Most of these rows are about the repository and the build rather than a screen, so the checks are
 // made against the files and the build log; the ones that are about behaviour drive the running app.
-import { setting } from './_settings';
+import { setting, localScanner } from './_settings';
+import { createHash } from 'node:crypto';
 import { test, expect, Page } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -50,12 +51,68 @@ function runTagVersionTests(): string | null {
   return null;
 }
 
-/** The most recent build log tf-build.sh wrote. */
-function latestBuildLog(): string | null {
-  const dir = path.join(REPO, 'tests/.artifacts/build');
-  if (!fs.existsSync(dir)) return null;
-  const logs = fs.readdirSync(dir).filter(f => f.endsWith('.log')).sort();
-  return logs.length ? fs.readFileSync(path.join(dir, logs[logs.length - 1]), 'utf8') : null;
+/**
+ * Finds an installed YAML parser for the workflow files: PyYAML under python3 when available,
+ * otherwise Ruby's bundled Psych. Returns null when neither parser is installed so the caller
+ * records the check as not measured instead of silently passing or failing on a missing tool.
+ */
+function yamlParser(): { cmd: string; args: (aFile: string) => string[]; label: string } | null {
+  const candidates = [
+    {
+      cmd: 'python3',
+      probe: ['-c', 'import yaml;print("ok")'],
+      args: (aFile: string) => ['-c', 'import sys,yaml;yaml.safe_load(open(sys.argv[1]));print("ok")', aFile],
+      label: 'PyYAML under python3',
+    },
+    {
+      cmd: 'ruby',
+      probe: ['-ryaml', '-e', 'print "ok"'],
+      args: (aFile: string) => ['-ryaml', '-e', 'YAML.safe_load(File.read(ARGV[0]));print("ok")', aFile],
+      label: 'Psych under ruby',
+    },
+  ];
+  for (const candidate of candidates) {
+    try {
+      const out = execFileSync(candidate.cmd, candidate.probe, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+      if (out.trim() === 'ok') return candidate;
+    } catch {
+      // Missing interpreter or module: try the next installed parser.
+    }
+  }
+  return null;
+}
+
+function currentRun() {
+  const vId = process.env.TF_VERIFY_RUN;
+  if (!vId || !/^verify-[\w-]+$/.test(vId)) return null;
+  const vFolder = `tests/.artifacts/${vId}`;
+  const vRun = JSON.parse(read(`${vFolder}/active.json`));
+  if (vRun.id !== vId || !/^verify-[\w-]+$/.test(vRun.build)) throw Error('Run mismatch');
+  const vBuild = JSON.parse(read(`tests/.artifacts/${vRun.build}/build.json`));
+  if (vBuild.id !== vRun.build) throw Error('Build mismatch');
+  function readFile(aFile: string) {
+    const vText = read(aFile);
+    if (createHash('sha256').update(vText).digest('hex') !== vBuild.files[aFile])
+      throw Error(`Changed since ${vBuild.id}: ${aFile}`);
+    return vText;
+  }
+  return { folder: vFolder, fixture: vRun.fixture, log: readFile(vBuild.log),
+    assets: JSON.parse(readFile('tests/.artifacts/build/obj/TrBlazeUI.Components/project.assets.json')) };
+}
+
+function currentBuildLog(): string {
+  const vRun = currentRun();
+  if (!vRun) throw Error('No active Release build. Use python3 tests/verify/start.py');
+  expect(vRun.log).toContain('Build succeeded.');
+  return vRun.log;
+}
+
+function audited(aLog: string, aRestore: any) {
+  return /\s--force\b/.test(aLog) && !aLog.includes('--no-restore') &&
+    !/NuGetAudit=false/i.test(aLog) &&
+    /Restored .*TrBlazeUI\.Components\.csproj/.test(aLog) &&
+    String(aRestore.restoreAuditProperties?.enableAudit) === 'true' &&
+    Object.keys(aRestore.sources || {}).some(aSource => aSource.startsWith('https://'));
 }
 
 test.describe('Functional requirements', () => {
@@ -85,7 +142,7 @@ test.describe('Functional requirements', () => {
     expect(wrongTarget, 'projects not on net10.0').toEqual([]);
     expect(wrongAspNet, 'Microsoft.AspNetCore.* not at 10.0.2').toEqual([]);
 
-    const log = latestBuildLog();
+    const log = currentBuildLog();
     expect(log, 'a build log exists').not.toBeNull();
     expect(log!, 'the build restored and compiled').not.toMatch(/\berror\s+[A-Z]{2}\d{4}/);
 
@@ -153,7 +210,7 @@ test.describe('Functional requirements', () => {
     expect(noWarn, 'CS1591 is no longer suppressed').not.toMatch(/CS1591/);
     expect(props, 'the documentation file is generated').toMatch(/<GenerateDocumentationFile>true<\/GenerateDocumentationFile>/i);
 
-    const log = latestBuildLog();
+    const log = currentBuildLog();
     expect(log!, 'no undocumented-member warnings in the build').not.toMatch(/CS1591/);
   });
 
@@ -178,12 +235,15 @@ test.describe('Functional requirements', () => {
     expect(publish, 'the tag parses through the shared rule').toMatch(/ConvertTo-PackageVersion/);
     expect(publish, 'no private v-only strip').not.toMatch(/-replace\s+'\^v'/);
 
-    // Both files must parse as YAML.
+    // Both files must parse as YAML with an installed parser (PyYAML or Ruby Psych).
+    const vYamlParser = yamlParser();
+    if (vYamlParser === null) {
+      test.skip(true, 'NOT MEASURED: no YAML parser is installed (need PyYAML under python3 or Ruby Psych)');
+      return;
+    }
     for (const f of ['.github/workflows/publish-nuget.yml', '.github/workflows/build.yml']) {
-      const out = execFileSync('python3', ['-c',
-        'import sys,yaml;yaml.safe_load(open(sys.argv[1]));print("ok")', path.join(REPO, f)],
-        { encoding: 'utf8' });
-      expect(out.trim(), `${f} parses`).toBe('ok');
+      const out = execFileSync(vYamlParser.cmd, vYamlParser.args(path.join(REPO, f)), { encoding: 'utf8' });
+      expect(out.trim(), `${f} parses (${vYamlParser.label})`).toBe('ok');
     }
 
     // The release workflow: GitHub Packages is the source every application of the owner's uses,
@@ -199,10 +259,9 @@ test.describe('Functional requirements', () => {
                         'TrBlazeUI.Icons.Heroicons', 'TrBlazeUI.Icons.Feather']) {
       expect(ghp, `${name} is packed`).toContain(`src/${name}/${name}.csproj`);
     }
-    const ghpYaml = execFileSync('python3', ['-c',
-      'import sys,yaml;yaml.safe_load(open(sys.argv[1]));print("ok")',
-      path.join(REPO, '.github/workflows/publish-github-packages.yml')], { encoding: 'utf8' });
-    expect(ghpYaml.trim(), 'publish-github-packages.yml parses').toBe('ok');
+    const ghpYaml = execFileSync(vYamlParser.cmd,
+      vYamlParser.args(path.join(REPO, '.github/workflows/publish-github-packages.yml')), { encoding: 'utf8' });
+    expect(ghpYaml.trim(), `publish-github-packages.yml parses (${vYamlParser.label})`).toBe('ok');
 
     // The closing condition, observable from outside without a sign-in: the newest published
     // release has a run of that workflow, started by the release, at the tag's own commit, that
@@ -212,8 +271,12 @@ test.describe('Functional requirements', () => {
     // nuget.org is deliberately NOT checked. It serves external users, and which versions go
     // there, and when, is the owner's decision (owner, 2026-09-22 and again 2026-10-02). This
     // test demanded the newest tag on nuget.org until 2026-10-02 and held the row open for it.
+    test.skip(setting('EXTERNAL_CHECKS') !== 'true', `Not measured: live release needs GitHub API; workflows parsed by ${vYamlParser.label}.`);
     const json = async (url: string) => {
-      const res = await fetch(url, { headers: { 'User-Agent': 'trblazeui-verify' } });
+      const res = await fetch(url, { headers: { 'User-Agent': 'trblazeui-verify' } }).catch((e: any) => {
+        test.skip(true, `NOT MEASURED: GitHub API unreachable (${e?.cause?.code || e?.message || e}) — this check needs the internet`);
+        throw e;
+      });
       expect(res.ok, `${url} answers`).toBe(true);
       return res.json();
     };
@@ -354,7 +417,7 @@ test.describe('Functional requirements', () => {
   });
 
   test('REQ-FN-009 the Release build carries no vulnerable-dependency audit error', () => {
-    const log = latestBuildLog();
+    const log = currentBuildLog();
     expect(log, 'a build log exists').not.toBeNull();
     expect(log!, 'no NU1902 audit error').not.toMatch(/NU1902/);
     expect(log!, 'no NU1903 audit error').not.toMatch(/NU1903/);
@@ -364,14 +427,24 @@ test.describe('Functional requirements', () => {
     expect(props, 'the audit is not suppressed').not.toMatch(/NuGetAuditSuppress/);
 
     // AngleSharp must resolve patched (>= 1.5.0), reached through HtmlSanitizer.
-    const assets = path.join(REPO, 'src/TrBlazeUI.Components/obj/project.assets.json');
-    if (fs.existsSync(assets)) {
-      const text = fs.readFileSync(assets, 'utf8');
+    const { assets } = currentRun()!;
+    {
+      const text = JSON.stringify(assets.libraries);
       const m = text.match(/"AngleSharp\/(\d+)\.(\d+)\.(\d+)/);
       expect(m, 'AngleSharp is in the resolved graph').not.toBeNull();
       const [major, minor] = [Number(m![1]), Number(m![2])];
       expect(major > 1 || (major === 1 && minor >= 5), `AngleSharp resolves patched, saw ${m![0]}`).toBe(true);
     }
+    expect(log).not.toMatch(/NU19\d\d/);
+    const vGraph = assets.project.restore;
+    const vControl = { ...vGraph, sources: { 'https://example.invalid': {} }, restoreAuditProperties: { enableAudit: 'true' } };
+    const vControlLog = 'build --force -p:NuGetAudit=true\nRestored TrBlazeUI.Components.csproj';
+    expect(audited(vControlLog, vControl)).toBe(true);
+    expect(audited(vControlLog, { ...vControl, restoreAuditProperties: { enableAudit: 'false' } })).toBe(false);
+    expect(audited(vControlLog.replace('true', 'false'), vControl)).toBe(false);
+    expect(audited(vControlLog.replace('--force', '--no-restore'), vControl)).toBe(false);
+    console.log('Audit-off control rejected. Restore:', vGraph.restoreAuditProperties);
+    test.skip(!audited(log, vGraph), 'Not measured: no enabled audit with advisory source on this restore.');
   });
 
   test('REQ-FN-011 HtmlSanitizer is a stable 9.1.x release, not a pre-release (Sevak TR-037)', () => {
@@ -381,9 +454,8 @@ test.describe('Functional requirements', () => {
     expect(m![1], `HtmlSanitizer ${m![1]} is a stable 9.1.x`).toMatch(/^9\.1\.\d+$/);
 
     // The resolved graph keeps the patched AngleSharp (the 9.0.x line pins 0.17.1).
-    const assets = path.join(REPO, 'src/TrBlazeUI.Components/obj/project.assets.json');
-    if (fs.existsSync(assets)) {
-      const text = fs.readFileSync(assets, 'utf8');
+    {
+      const text = JSON.stringify(currentRun()!.assets.libraries);
       const a = text.match(/"AngleSharp\/(\d+)\.(\d+)\.(\d+)/);
       expect(a, 'AngleSharp is in the resolved graph').not.toBeNull();
       expect(Number(a![1]) >= 1, `AngleSharp resolves to 1.x, saw ${a![0]}`).toBe(true);
@@ -404,10 +476,12 @@ test.describe('Functional requirements', () => {
     // consumer-owned files. This repo is the library; it has no .codex/agents of its own to check.
     expect(exists('tests/package/codex-agent-deployment.sh'), 'the deployment test ships').toBe(true);
 
-    const consumerAgent = 'tests/.artifacts/package-codex-agent/consumer/.codex/agents/trblazeui.toml';
-    expect(exists(consumerAgent),
-      `the clean consumer received the agent at ${consumerAgent} — run tests/package/codex-agent-deployment.sh`).toBe(true);
-    const deployed = read(consumerAgent);
+    const vRun = currentRun();
+    test.skip(vRun?.fixture == null, 'Not measured: isolated consumer run unavailable; use tests/verify/start.py.');
+    expect(vRun!.fixture, `Consumer build failed: ${vRun!.folder}/consumers.log`).toBe(0);
+    const vAgent = (aName: string) => read(`${vRun!.folder}/fixture/${aName}/.codex/agents/trblazeui.toml`);
+    expect(vAgent('preserve-consumer')).toContain('name = "consumer_trblazeui"');
+    const deployed = vAgent('consumer');
     expect(deployed, 'the deployed copy is the packed one').toMatch(/developer_instructions/);
     expect(deployed, 'it reads the AI reference from the consumer tree').toMatch(/TrBlazeUI-AI-Reference\.md/);
   });
@@ -419,12 +493,8 @@ test.describe('Non-functional requirements', () => {
     // so the 30-second default failed this test on load alone when the whole suite ran at once
     // (2026-09-13). The limit is about machine load, not about what the scan finds.
     test.setTimeout(180_000);
-    let AxeBuilder: any = null;
-    // axe-core is installed in sibling consumer repos, not here (same arrangement ui-ui014 uses).
-    for (const p of ['/mnt/c/1MyCode/AstroLyfe/node_modules/@axe-core/playwright',
-                     '/mnt/c/1MyCode/TechieBlog/node_modules/@axe-core/playwright']) {
-      try { AxeBuilder = require(p).default; break; } catch { /* try the next */ }
-    }
+    const AxeBuilder = localScanner();
+    test.skip(!AxeBuilder, 'Not measured: local node_modules/@axe-core/playwright is absent.');
 
     const routes = ['/components/select', '/components/datatable', '/components/dialog', '/components/collapsible'];
     const violations: string[] = [];
@@ -450,6 +520,7 @@ test.describe('Non-functional requirements', () => {
         for (const v of result.violations) {
           violations.push(`${route}: ${v.id} (${v.nodes.length} node(s), ${v.impact}) — ${v.help}`);
           detail.push({ route, id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length,
+                        targets: v.nodes.map((n: any) => n.target),
                         sample: v.nodes.slice(0, 2).map((n: any) => (n.html || '').slice(0, 200)) });
         }
       }
@@ -526,12 +597,12 @@ test.describe('Non-functional requirements', () => {
     const shared = walk(path.join(REPO, 'demos/TrBlazeUI.Demo.Shared'), ['.razor']);
     expect(shared.length, 'the shared project holds the screens').toBeGreaterThan(50);
 
-    const log = latestBuildLog();
+    const log = currentBuildLog();
     expect(log!, 'the whole solution built').not.toMatch(/\berror\s+[A-Z]{2}\d{4}/);
   });
 
   test('REQ-NFR-005 the Release build is clean under warnings-as-errors', () => {
-    const log = latestBuildLog();
+    const log = currentBuildLog();
     expect(log, 'a build log exists').not.toBeNull();
     expect(log!, 'no errors').not.toMatch(/\berror\s+[A-Z]{2}\d{4}/);
     expect(log!, 'no warnings').not.toMatch(/\bwarning\s+[A-Z]{2}\d{4}/);
@@ -541,7 +612,8 @@ test.describe('Non-functional requirements', () => {
     expect(props, 'code style is enforced in the build').toMatch(/<EnforceCodeStyleInBuild>true<\/EnforceCodeStyleInBuild>/i);
   });
 
-  test('REQ-NFR-005 no package in the solution has a known advisory, read fresh from the feed', () => {
+  test('REQ-NFR-005 no package in the solution has a known advisory, read fresh from the feed', async () => {
+    test.skip(setting('EXTERNAL_CHECKS') !== 'true', 'Not measured: fresh advisories require a NuGet feed download.');
     // A local build restores with the machine's cached advisory data, so it stayed green while CI's
     // empty cache failed NU1903 on WebAssembly.Server 10.0.3 (run 38773955449, advisories published
     // 2026-10-13). An empty HTTP cache makes this read today's advisories, as a fresh runner does.
@@ -550,13 +622,9 @@ test.describe('Non-functional requirements', () => {
     const vDotnet = fs.existsSync(path.join(vHome, '.dotnet/dotnet')) ? path.join(vHome, '.dotnet/dotnet') : 'dotnet';
     fs.mkdirSync(path.join(REPO, 'tests/.artifacts'), { recursive: true });
     const vCache = fs.mkdtempSync(path.join(REPO, 'tests/.artifacts/nuget-http-'));
-    let vOutput = '';
-    try {
-      vOutput = execFileSync(vDotnet, ['list', 'TrBlazeUI.sln', 'package', '--vulnerable', '--include-transitive'],
+    const vOutput = execFileSync(vDotnet, ['list', 'TrBlazeUI.sln', 'package', '--vulnerable', '--include-transitive'],
         { cwd: REPO, encoding: 'utf8', env: { ...process.env, NUGET_HTTP_CACHE_PATH: vCache } });
-    } finally {
-      fs.rmSync(vCache, { recursive: true, force: true });
-    }
+    await test.info().attach('fresh-advisories', { body: vOutput, contentType: 'text/plain' });
     expect(vOutput, 'every project was read').toMatch(/TrBlazeUI\.Components/);
     expect(vOutput, 'no project lists a vulnerable package').not.toMatch(/has the following vulnerable packages/);
   });

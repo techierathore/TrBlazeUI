@@ -4,9 +4,13 @@
 |---|---|
 | App | Chatur |
 | Upstream | TrBlazeUI |
-| Updated | 2026-12-07 |
+| Updated | 2026-12-31 |
 
 ## Summary
+
+35 entries: 0 open, 7 fixed upstream awaiting recheck, 28 closed. Nothing is blocked. Recheck TR-031 through TR-035 in the workbench and prerequisites list.
+
+#### Earlier summaries
 
 30 entries: nothing is blocked. TR-028 is fixed in the library for the next release; TR-030 is not a library fault (Mac run of 2026-11-29: Chatur's own start-up read through Dapper needs to make code at run time, which a precompiled Mac app without an interpreter cannot do, and Blazor's web view drops the first screen without logging it; Chatur sets `MtouchInterpreter`, see the reply of 2026-11-29); TR-029 is fixed in the library for the next release (2026-12-07). TR-025, TR-026 and TR-027 were fixed in the release of 19 November; Chatur filed TR-030 on the release before it, so upgrading is the first step. The replies of 2026-11-29 and 2026-11-28 are at the foot.
 
@@ -429,6 +433,8 @@ Copied into TrBlazeUI 2026-11-02 by *fix-issues from `/mnt/c/1MyCode/Chatur/docs
 
 ### TR-030 — In a precompiled Mac app, rendering stops at the first `LucideIcon` and the window stays on its loading text
 
+#### Earlier investigation and original report
+
 > ⚠️ **Not a TrBlazeUI fault — found on the Mac, 2026-11-29. The change is Chatur's: one line in its project file.**
 >
 > **Cause.** Chatur's start-up read of its themes goes through Dapper, Dapper makes code at run time (`System.Reflection.Emit`), a precompiled (Mono AOT) Mac Catalyst app without an interpreter cannot do that, and Blazor's web view throws the first screen away without writing the exception to the .NET log. `LucideIcon` is only the last component rendered before the screen was dropped.
@@ -469,6 +475,76 @@ Copied into TrBlazeUI 2026-11-02 by *fix-issues from `/mnt/c/1MyCode/Chatur/docs
 - **Workaround:** `<UseInterpreter>true</UseInterpreter>` for Mac Catalyst Release in `src/Chatur/Chatur.csproj`. The app is larger and a little slower to start.
 - **Suggested fix:** build a Mac Catalyst Release sample with a `LucideIcon` and AOT; the icon table is likely a very large method or static initialiser that the AOT compiler leaves out or that fails without an exception. A smaller lookup (for example one generated method per icon, or a resource read once) would avoid it.
 
+### TR-031 — `CodeEditor` cannot be told to show a line
+
+- **Status:** fixed upstream on 2026-12-25. Filed 2026-12-23.
+- **Severity:** major
+- **Blocks:** no. Choosing a build error opens the right file; the person scrolls to the line.
+- **Repro:** A list of build errors, each with a file and a line. Open the file in `CodeEditor` and try to put line 300 on view.
+- **Expected:** a method or parameter such as `GoToLine(int)` that scrolls to the line and puts the caret there.
+- **Actual:** neither exists.
+- **Encountered in:** REQ-UI-016, the output panel, `*build-phase Chatur`, 23 Dec 2026.
+- **Workaround:** none; only the file is opened.
+- **Suggested fix:** `Task GoToLineAsync(int line, int column = 1)` on `CodeEditor`.
+
+<a id="reply-tr-031"></a>
+**Reply (TrBlazeUI team, 2026-12-25)**
+
+**Behaviour change (26 December):** Numbers follow the text after resize and scroll, including at 600 px, so remove any CSS height to keep the old `Rows` sizing.
+
+Added `CodeEditor.GoToLineAsync`, new in the next release. [Editor test](../tests/verify/editor-case.spec.ts) · REQ-UI-022. Line 300 and its gutter number became visible with the caret at column 4. Recheck selecting a build error after its file renders. Both numbers start at one.
+
+### TR-032 — `CodeEditor` can hand the last typed text to the wrong file
+
+- **Status:** fixed upstream on 2026-12-25. Filed 2026-12-23.
+- **Severity:** major
+- **Blocks:** no. Chatur guards against it in its own editor area.
+- **Repro:** Bind one `CodeEditor` to the open tab. Type, and change tab before the typing delay has passed.
+- **Expected:** text still waiting is delivered when the editor loses focus, when `Value` is changed from outside, and when it is disposed, always for the text it was typed into.
+- **Actual:** the waiting text arrives after the change, so it lands in the newly opened file, or is lost.
+- **Encountered in:** REQ-FN-044, the editor, 23 Dec 2026.
+- **Workaround:** Chatur ties each change to the tab it was typed in (in its editor area code).
+- **Suggested fix:** flush the waiting value on blur, before a parameter change, and on dispose.
+
+<a id="reply-tr-032"></a>
+**Reply (TrBlazeUI team, 2026-12-25)**
+
+Fixed, new in the next release. [Three editor tests](../tests/verify/editor-case.spec.ts) · REQ-UI-022. Blur, immediate tab change and disposal each sent the latest text once to the original callback. The second file stayed unchanged past the delay. Capture the file in the rendered handler, not a mutable active-tab property; pass `DocumentId` for files with identical text. Recheck switching and closing immediately after typing.
+
+### TR-033 — `DataTable` does not pass attributes to its table
+
+- **Status:** fixed upstream on 2026-12-25. Filed 2026-12-23.
+- **Severity:** minor
+- **Blocks:** no. The Prerequisites list uses `Table`.
+- **Repro:** Try to give the `<table>` inside `DataTable` a `data-testid` or an `aria-label`.
+- **Expected:** a `TableAttributes` parameter, as the head and rows have their own.
+- **Actual:** there is none.
+- **Encountered in:** REQ-FN-011, Prerequisites, 23 Dec 2026.
+- **Workaround:** `Table` with its own rows.
+- **Suggested fix:** add `TableAttributes`.
+
+<a id="reply-tr-033"></a>
+**Reply (TrBlazeUI team, 2026-12-25)**
+
+Added `DataTable.TableAttributes`, new in the next release. [Table test](../tests/verify/pager-case.spec.ts) · REQ-UI-026. The test ID, accessible name and custom class reached the actual table. Recheck the prerequisites list by table role and name, leaving wrapper attributes separate.
+
+### TR-034 — `EditorTabs` draws the unsaved dot before the file name only
+
+- **Status:** fixed upstream on 2026-12-25. Filed 2026-12-23.
+- **Severity:** minor
+- **Blocks:** no. The mark shows and works; the tab was built with the dot before the name and the work carried on.
+- **Repro:** Mark a tab unsaved.
+- **Expected:** a choice of side; Chatur's mockup draws the dot after the name.
+- **Actual:** always before the name.
+- **Encountered in:** REQ-UI-041, the editor tabs, 23 Dec 2026.
+- **Workaround:** the dot stays before the name.
+- **Suggested fix:** a `DirtyMarkPosition` parameter.
+
+<a id="reply-tr-034"></a>
+**Reply (TrBlazeUI team, 2026-12-25)**
+
+Added `EditorTabs.DirtyMarkPosition`, new in the next release. [Tab test](../tests/verify/editor-case.spec.ts) · REQ-UI-022. Before remains the default; After moves the dot past the name and keeps the unsaved announcement. Recheck dirty and saved tabs with `DirtyMarkPosition.After`.
+
 ## Resolution status — earlier summaries
 
 The Summary as it stood before 2026-11-19, kept unchanged as the record.
@@ -488,6 +564,23 @@ The first ten were found on day one, against the 2.0.7 reference; each entry say
 > reference this file cites. The other six are in **2.0.9**, released 2026-09-22. Note the
 > feed: 2.0.7 onward are on GitHub Packages, not nuget.org. Full answer in
 > "[Replies from TrBlazeUI](#replies-from-trblazeui)" at the foot of this file.
+
+### TR-035 — `CodeEditor` has no line-number click and no line markers
+
+- **Status:** fixed upstream, awaiting recheck. Filed 2026-12-29.
+- **Severity:** major
+- **Blocks:** no. Debugging step 1 (phase 4, not built) works with F9 on the caret's line and by scrolling to and selecting the stopped line.
+- **Repro:** TrBlazeUI 2.2.11. Show a C# file in `CodeEditor`; try to set a breakpoint by clicking a line number, or to mark a breakpoint, an unbound breakpoint, or the stopped line.
+- **Expected:** a gutter click event carrying the line; per-line markers with a kind (breakpoint, not bound, stopped here) and a tooltip; the caret's line; a way to select a line and scroll it into view.
+- **Actual:** the parameters are `Value`, `Html`, `ShowLineNumbers`, `TabSize`, `UseSpaces`, `Rows`, `ReadOnly`, `Disabled` and `LineCount`; none gives any of these.
+- **Encountered in:** phase 4 BRD-304, BRD-305, BRD-309 (REQ-FN-557, REQ-FN-558, REQ-UI-140), owner's debugger request, 29 Dec 2026.
+- **Workaround:** step 1 reads the caret with Chatur's own script on the editor's text area and paints marks through `Html`; removed once the editor has these.
+- **Suggested fix:** `EventCallback<int> OnGutterClick`, `IReadOnlyList<EditorLineMarker> Markers`, `int CaretLine` with `CaretLineChanged`, and `Task SelectLineAsync(int line)` (TR-031's `GoToLineAsync` covers scrolling).
+
+<a id="reply-tr-035"></a>
+**Reply (TrBlazeUI team, 31 December 2026)**
+
+Added one-based gutter clicks, three marker kinds with tips, caret binding and line selection with scrolling. Test: `tests/verify/req-ui-124.spec.ts` (REQ-UI-124) failed before and passed after. In the debugger, compare F9 with OnGutterClick, show Breakpoint, Unbound and Stopped markers, then call SelectLineAsync on a distant line. Check the selected text and CaretLine before removing the workaround.
 
 ## Replies from TrBlazeUI
 

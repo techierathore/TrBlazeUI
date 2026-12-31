@@ -135,6 +135,23 @@
                     data-testid="fileupload-tr046-control" />
     </div>
 
+    <section class="space-y-4" data-testid="archive-upload">
+        <h2 class="text-2xl font-semibold">Mixed filters</h2>
+        <p class="text-sm text-muted-foreground">
+            Combine extensions, custom formats and explicit MIME types.
+        </p>
+        <FileUpload Accept=".ZIP, application/zip, .mybackup, .pdf, image/*" AriaLabel="Choose a backup" />
+    </section>
+
+    <section class="space-y-4" data-testid="import-plan">
+        <h2 class="text-2xl font-semibold">Import a plan</h2>
+        <p class="text-sm text-muted-foreground">
+            Choose a JSON or ZIP file. The picker uses MIME hints for known extensions.
+            Validation still checks the extensions you supplied.
+        </p>
+        <FileUpload Accept=".json,.zip" AriaLabel="Import plan" InputId="plan-upload" />
+    </section>
+
     <!-- API Reference -->
     <div class="space-y-4">
         <div class="space-y-2">

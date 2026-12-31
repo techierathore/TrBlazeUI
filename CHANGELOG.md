@@ -11,6 +11,25 @@ All five packages share a single version number: **TrBlazeUI.Primitives**,
 
 ## [Unreleased]
 
+- Primitives ships Floating UI, its dependencies and notices. Popups no longer need an outside script. A compatible preload still works.
+- Select keeps its minimum or exact width during fallback. Dropdown keyboard navigation also works when placement scripts fail.
+- Fixed RadioGroup keyboard navigation and accessible names on the Select, Table and Tooltip examples. Removed nested Table actions.
+- The Table example keeps wide columns scrollable and page sizes readable on narrow screens. The sample DataTable filter no longer writes stale text back during rapid typing.
+
+### Upgrading from 25 December 2026
+
+These seven changes affect existing apps. See the [usage guide](docs/TrBlazeUI-UsageGuide.md#upgrading-from-25-december-2026) for examples.
+
+1. **Popups.** DatePicker can cover its button to keep OK and Cancel visible. Leave room above or below to avoid overlap. For PopoverContent and DateRangePicker, leave `AllowAnchorOverlap` off unless you want this behaviour. Fallback placement always limits the horizontal position and matches the button width only on request.
+2. **MultiSelect.** The list defaults to 300 px again. Set `GrowToContent="true"` for the longest item or `MatchTriggerWidth="true"` for the button width (takes precedence). `Id` now targets the button. Give your own wrapper the former container ID and the button a distinct label target. For tags, replace `[role="combobox"] span` with `[role="combobox"] + div > span`.
+3. **CodeEditor.** Line numbers follow the visible text on resize and scroll. Remove any CSS height to let `Rows` size both columns.
+4. **Badge.** Children now have a 4 px gap. Use `Class="gap-0"` to keep your own spacing.
+5. **Pagination.** `State` alone now draws a pager. Omit the component to hide it or supply your previous child controls.
+6. **FileUpload.** Each rejected file gets a reason. Group the notifications per selection for one summary. Accepted images without previews show a file icon.
+7. **AlertDialogCancel.** A label now creates an outline button. To keep custom styling, use `AsChild="true"` with one trigger-aware TrBlazeUI `Button`. Never nest a native button or link inside Cancel.
+
+**Rollback.** To undo the upgrade, restore the app’s previous matching versions of all TrBlazeUI packages it uses, along with its previous markup, selectors and event handlers. Rebuild and redeploy the matching static assets. Keep the patched Microsoft dependencies.
+
 Owner's decision of 16 Dec 2026: the date and time pickers take a value only on OK. Rows REQ-UI-107 to
 REQ-UI-109; test `tests/verify/req-ui-107.spec.ts`.
 

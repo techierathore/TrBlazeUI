@@ -69,6 +69,11 @@
     [Parameter]
     public int Offset { get; set; } = 4;
 
+    /// <summary>Whether the panel may cover its anchor when neither side fits.</summary>
+    /// <remarks>Off by default, including when the positioning library is unavailable.</remarks>
+    [Parameter]
+    public bool AllowAnchorOverlap { get; set; }
+
     /// <summary>
     /// Whether to match the floating content width to the anchor element width.
     /// Default is false.
@@ -132,6 +137,8 @@
     // Store computed position so it survives Blazor re-renders
     private double objPositionLeft = 0;
     private double objPositionTop = 0;
+    private string? objWidthStyle;
+    private bool objIsFallbackPlacement;
 
     protected override void OnInitialized()
     {
@@ -196,6 +203,8 @@
         {
             objIsInitialized = true;
             objIsPositioned = false;
+            objWidthStyle = null;
+            objIsFallbackPlacement = false;
 
             if (objUseInlineFallback)
             {
@@ -319,6 +328,7 @@
             {
                 Placement = placement,
                 Offset = Offset,
+                AllowAnchorOverlap = AllowAnchorOverlap,
                 MatchReferenceWidth = MatchAnchorWidth,
                 MinReferenceWidth = MinAnchorWidth,
                 Strategy = Strategy,
@@ -335,6 +345,7 @@
             // Store position in Blazor state so it survives re-renders
             objPositionLeft = position.X;
             objPositionTop = position.Y;
+            StoreWidth(position.MinWidth, position.MaxWidth);
 
             // Apply position via JS for initial display
             await PositioningService.ApplyPositionAsync(objPortalContentRef, position, makeVisible: true);
@@ -356,7 +367,7 @@
     }
 
     /// <summary>
-    /// Fallback placement when the positioning library fails: directly under the anchor, visible.
+    /// Fallback placement when positioning fails: below, above or shifted into the window.
     /// </summary>
     private async Task PlaceUnderAnchorAsync()
     {
@@ -369,12 +380,18 @@
         {
             var vElementUtils = await JSRuntime.InvokeAsync<IJSObjectReference>(
                 "import", "./_content/TrBlazeUI.Primitives/js/primitives/element-utils.js");
-            var vPlaced = await vElementUtils.InvokeAsync<PositionResult?>(
-                "placeUnderAnchor", AnchorElement.Value, objPortalContentRef, Offset);
+            var vPlaced = await vElementUtils.InvokeAsync<Dictionary<string, double>?>(
+                "placeUnderAnchor", AnchorElement.Value, objPortalContentRef, Offset, AllowAnchorOverlap,
+                MatchAnchorWidth, MinAnchorWidth);
             if (vPlaced != null)
             {
-                objPositionLeft = vPlaced.X;
-                objPositionTop = vPlaced.Y;
+                objIsFallbackPlacement = true;
+                objPositionLeft = vPlaced["x"];
+                objPositionTop = vPlaced["y"];
+                if (vPlaced.TryGetValue("minWidth", out var vMinimum) && vPlaced.TryGetValue("maxWidth", out var vMaximum))
+                {
+                    StoreWidth(vMinimum, vMaximum);
+                }
             }
 
             await vElementUtils.DisposeAsync();
@@ -382,6 +399,15 @@
         catch (Exception)
         {
             // The fallback itself failed; the content stays hidden but the page keeps answering.
+        }
+    }
+
+    private void StoreWidth(double? aMinimum, double? aMaximum)
+    {
+        if (aMinimum.HasValue && aMaximum.HasValue)
+        {
+            var vWidth = MatchAnchorWidth ? FormattableString.Invariant($"{aMinimum}px") : "max-content";
+            objWidthStyle = FormattableString.Invariant($"width: {vWidth}; min-width: {aMinimum}px; max-width: {aMaximum}px;");
         }
     }
 
@@ -401,7 +427,8 @@
 
         // After positioning, include stored position so it survives Blazor re-renders
         // This prevents the content from "closing" when parent components re-render
-        return $"position: {Strategy}; z-index: {ZIndex}; left: {objPositionLeft}px; top: {objPositionTop}px; opacity: 1; visibility: visible;";
+        var vStrategy = objIsFallbackPlacement ? "fixed" : Strategy;
+        return FormattableString.Invariant($"position: {vStrategy}; z-index: {ZIndex}; left: {objPositionLeft}px; top: {objPositionTop}px; opacity: 1; visibility: visible; {objWidthStyle}");
     }
 
     private string GetMergedStyle()

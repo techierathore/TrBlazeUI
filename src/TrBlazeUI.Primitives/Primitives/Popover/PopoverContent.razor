@@ -18,6 +18,7 @@
                     Side="@Side"
                     Align="@Align"
                     Offset="@Offset"
+                    AllowAnchorOverlap="@AllowAnchorOverlap"
                     MatchAnchorWidth="@MatchTriggerWidth"
                     MinAnchorWidth="@MinTriggerWidth"
                     Strategy="@Strategy"
@@ -77,6 +78,11 @@
     /// </summary>
     [Parameter]
     public int Offset { get; set; } = 4;
+
+    /// <summary>Whether the panel may cover its trigger when neither side fits.</summary>
+    /// <remarks>Off by default. The panel first tries the opposite side.</remarks>
+    [Parameter]
+    public bool AllowAnchorOverlap { get; set; }
 
     /// <summary>
     /// Whether to match the popover width to the trigger element width.

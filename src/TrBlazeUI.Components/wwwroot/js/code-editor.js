@@ -29,20 +29,46 @@ const escaped = new WeakSet();
  * Starts keyboard and scroll handling for one editor.
  * @param {HTMLElement} root - The element with data-slot="code-editor-body".
  */
-export function attach(root) {
-    if (!root || attached.has(root)) {
+export function attach(root, receiver, key) {
+    if (!root) {
         return;
     }
 
     const textarea = root.querySelector('textarea[data-slot=code-editor-input]');
-    if (!textarea) {
+    const previous = attached.get(root);
+    if (!textarea || (previous?.textarea === textarea && (!receiver || previous.receiver))) {
         return;
     }
+    detach(root);
+
+    let lastLine, lastPosition, lastText;
+    const onCaret = () => {
+        if (!receiver || textarea.disabled || document.activeElement !== textarea) return;
+        const position = textarea.selectionDirection === 'backward' ? textarea.selectionStart : textarea.selectionEnd;
+        const text = textarea.value;
+        // A single edit can produce input, selectionchange and keyup.
+        if (position === lastPosition && text === lastText) return;
+        lastPosition = position;
+        lastText = text;
+        let line = 1;
+        for (let i = text.indexOf('\n'); i >= 0 && i < position; i = text.indexOf('\n', i + 1)) line++;
+        if (line === lastLine) return;
+        lastLine = line;
+        receiver.invokeMethodAsync('ReportCaretAsync', key, line).catch(error => {
+            if (attached.get(root)?.textarea === textarea && textarea.isConnected) console.error(error);
+        });
+    };
 
     const onScroll = () => {
         const gutter = root.querySelector('[data-slot=code-editor-gutter]');
         if (gutter) {
             gutter.scrollTop = textarea.scrollTop;
+            if (gutter.firstElementChild?.firstElementChild?.tagName === 'BUTTON') {
+                const height = gutter.firstElementChild.offsetHeight;
+                const row = Math.floor(textarea.scrollTop / height);
+                const button = gutter.children[row]?.firstElementChild;
+                if (button && !gutter.contains(document.activeElement)) setGutterTabStop(gutter, button);
+            }
         }
 
         const highlight = root.querySelector('[data-slot=code-editor-highlight]');
@@ -86,11 +112,81 @@ export function attach(root) {
 
     const onBlur = () => escaped.delete(textarea);
 
+    // Rows is only the intrinsic size. Measure the actual scroll viewport (excluding
+    // any horizontal scrollbar), then resync because the old gutter may have clamped.
+    const onResize = () => {
+        root.style.setProperty('--code-editor-visible-height', `${textarea.clientHeight}px`);
+        onScroll();
+    };
+    const observer = new ResizeObserver(onResize);
+    observer.observe(textarea);
     textarea.addEventListener('keydown', onKeyDown);
     textarea.addEventListener('scroll', onScroll);
     textarea.addEventListener('blur', onBlur);
-    attached.set(root, { textarea, onKeyDown, onScroll, onBlur });
-    onScroll();
+    for (const event of caretEvents) textarea.addEventListener(event, onCaret);
+    root.addEventListener('keydown', onGutterKey);
+    attached.set(root, { textarea, onKeyDown, onScroll, onBlur, observer, onCaret, receiver });
+    onResize();
+    onCaret();
+}
+
+const caretEvents = ['selectionchange', 'input', 'keyup', 'pointerup', 'focus'];
+
+function setGutterTabStop(gutter, button) {
+    if (button.tabIndex === 0) return;
+    const previous = gutter.querySelector('button[tabindex="0"]');
+    if (previous) previous.tabIndex = -1;
+    button.tabIndex = 0;
+}
+
+function onGutterKey(event) {
+    const row = event.target.closest('[data-slot=code-editor-gutter] > [data-line]');
+    if (!row) return;
+    const gutter = row.parentElement;
+    const targets = {
+        ArrowDown: row.nextElementSibling, ArrowUp: row.previousElementSibling,
+        Home: gutter.firstElementChild, End: gutter.lastElementChild
+    };
+    const button = targets[event.key]?.firstElementChild;
+    if (!button) return;
+    event.preventDefault();
+    const state = attached.get(event.currentTarget);
+    setGutterTabStop(gutter, button);
+    button.focus({ preventScroll: true });
+    const bounds = gutter.getBoundingClientRect();
+    const next = button.getBoundingClientRect();
+    state.textarea.scrollTop += Math.min(0, next.top - bounds.top) + Math.max(0, next.bottom - bounds.bottom);
+    state.onScroll();
+}
+
+/** Reveal a one-based source position in the live, newline-normalized textarea. */
+export function goToLine(root, line, column, select = false) {
+    attach(root);
+    const state = attached.get(root);
+    if (!state || state.textarea.disabled) return;
+    const { textarea } = state;
+    const lines = textarea.value.split('\n');
+    const row = Math.max(0, Math.min(line - 1, lines.length - 1));
+    const col = Math.max(0, Math.min(column - 1, lines[row].length));
+    let offset = col;
+    for (let index = 0; index < row; index++) offset += lines[index].length + 1;
+
+    textarea.setSelectionRange(offset, select ? offset + lines[row].length : offset);
+    textarea.focus();
+    const style = getComputedStyle(textarea);
+    const height = parseFloat(style.lineHeight);
+    textarea.scrollTop = row * height - (textarea.clientHeight - height) / 2 + parseFloat(style.paddingTop);
+    const measure = document.createElement('span');
+    Object.assign(measure.style, {
+        position: 'absolute', visibility: 'hidden', whiteSpace: 'pre',
+        font: style.font, tabSize: style.tabSize, letterSpacing: style.letterSpacing
+    });
+    measure.textContent = lines[row].slice(0, col);
+    root.appendChild(measure);
+    textarea.scrollLeft = measure.offsetWidth - textarea.clientWidth / 2;
+    measure.remove();
+    state.onScroll();
+    state.onCaret();
 }
 
 /**
@@ -103,9 +199,12 @@ export function detach(root) {
         return;
     }
 
+    state.observer.disconnect();
     state.textarea.removeEventListener('keydown', state.onKeyDown);
     state.textarea.removeEventListener('scroll', state.onScroll);
     state.textarea.removeEventListener('blur', state.onBlur);
+    for (const event of caretEvents) state.textarea.removeEventListener(event, state.onCaret);
+    root.removeEventListener('keydown', onGutterKey);
     escaped.delete(state.textarea);
     attached.delete(root);
 }

@@ -61,9 +61,9 @@
                 Toasts come in Default and Destructive, plus the three tinted status variants
                 Alert and Badge have: Success, Info and Warning. <code class="bg-muted px-1 py-0.5 rounded">ToastService.Warning</code>
                 is for a caution about something that succeeded, which neither a plain nor a red
-                toast says. <code class="bg-muted px-1 py-0.5 rounded">Success()</code> keeps the
-                Default look it has always had; pass <code class="bg-muted px-1 py-0.5 rounded">ToastVariant.Success</code>
-                to <code class="bg-muted px-1 py-0.5 rounded">Show</code> for the green tint.
+                toast says. <code class="bg-muted px-1 py-0.5 rounded">Success()</code> uses the same
+                green tint as <code class="bg-muted px-1 py-0.5 rounded">ToastVariant.Success</code>.
+                Use <code class="bg-muted px-1 py-0.5 rounded">Show</code> without a variant for a neutral toast.
             </p>
         </div>
         <div class="flex flex-wrap gap-4">
@@ -80,7 +80,7 @@
                 Info
             </Button>
             <Button Variant="ButtonVariant.Outline" data-testid="toast-success-variant" OnClick="@(() => ToastService.Show("Connector saved.", "Success", ToastVariant.Success))">
-                Success (tinted)
+                Success (explicit variant)
             </Button>
         </div>
         <p class="text-sm text-muted-foreground" data-testid="toast-viewport-note">

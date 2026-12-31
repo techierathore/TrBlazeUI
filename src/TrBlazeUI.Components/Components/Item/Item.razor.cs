@@ -34,7 +34,8 @@ public partial class Item : ComponentBase
     public string? AsChild { get; set; }
 
     /// <summary>
-    /// Gets or sets the href attribute when rendering as an anchor.
+    /// Gets or sets the link destination. A nonblank destination selects an anchor
+    /// unless an explicit <see cref="AsChild"/> selects another element.
     /// </summary>
     [Parameter]
     public string? Href { get; set; }
@@ -101,18 +102,21 @@ public partial class Item : ComponentBase
         Class
     );
 
+    /// <summary>Explicit element choice takes priority over the default for links.</summary>
+    private string? ElementName => string.IsNullOrEmpty(AsChild) && !string.IsNullOrWhiteSpace(Href) ? "a" : AsChild;
+
     /// <summary>
     /// Gets whether this item is interactive (clickable/hoverable).
     /// </summary>
-    private bool IsInteractive => !string.IsNullOrEmpty(AsChild) ||
+    private bool IsInteractive => !string.IsNullOrEmpty(ElementName) ||
                                    (AdditionalAttributes?.ContainsKey("onclick") == true);
 
     /// <summary>
-    /// Gets the element type to render based on AsChild parameter.
+    /// Gets the element type to render based on the effective element name.
     /// </summary>
     private Type GetElementType()
     {
-        return AsChild?.ToLower(CultureInfo.InvariantCulture) switch
+        return ElementName?.ToLower(CultureInfo.InvariantCulture) switch
         {
             "a" => typeof(AnchorElement),
             "button" => typeof(ButtonElement),
@@ -137,7 +141,7 @@ public partial class Item : ComponentBase
             attributes["role"] = ItemRole;
         }
 
-        if (!string.IsNullOrEmpty(Href) && AsChild == "a")
+        if (!string.IsNullOrEmpty(Href) && string.Equals(ElementName, "a", StringComparison.OrdinalIgnoreCase))
         {
             attributes["href"] = Href;
         }

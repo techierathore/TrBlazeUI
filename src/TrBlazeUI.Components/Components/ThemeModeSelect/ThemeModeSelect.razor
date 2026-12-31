@@ -1,0 +1,59 @@
+@namespace TrBlazeUI.Components.ThemeModeSelect
+@using TrBlazeUI.Components.NativeSelect
+@using TrBlazeUI.Primitives.Utilities
+@using Microsoft.JSInterop
+@inject IJSRuntime JSRuntime
+@implements IAsyncDisposable
+
+<NativeSelect TValue="string" @bind-Value="objMode" @bind-Value:after="ApplyAsync"
+              Disabled="@(objController is null)" Class="@Class" aria-label="Theme mode"
+              data-slot="theme-mode-select" @attributes="AdditionalAttributes">
+    <option value="Light">Light</option>
+    <option value="Dark">Dark</option>
+    <option value="System">System</option>
+</NativeSelect>
+
+@code {
+    private string? objMode;
+    private IJSObjectReference? objController;
+    private bool objIsDisposed;
+
+    /// <summary>Additional classes for the native selector.</summary>
+    [Parameter] public string? Class { get; set; }
+
+    /// <summary>HTML attributes forwarded to the selector, including a custom aria-label.</summary>
+    [Parameter(CaptureUnmatchedValues = true)]
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool aFirstRender)
+    {
+        if (!aFirstRender) return;
+
+        try
+        {
+            await using var vModule = await JSRuntime.InvokeAsync<IJSObjectReference>(
+                "import", "./_content/TrBlazeUI.Components/js/theme-mode-select.js");
+            if (objIsDisposed) return;
+            objController = await vModule.InvokeAsync<IJSObjectReference>("initialize");
+            if (objIsDisposed) { await DisposeAsync(); return; }
+            objMode = await objController.InvokeAsync<string>("current");
+            if (!objIsDisposed) StateHasChanged();
+        }
+        catch (JSDisconnectedException) { }
+    }
+
+    private async Task ApplyAsync()
+    {
+        if (objController != null) await objController.InvokeVoidAsync("select", objMode);
+    }
+
+    /// <summary>Stops following the system preference and releases the browser controller.</summary>
+    public async ValueTask DisposeAsync()
+    {
+        objIsDisposed = true;
+        await JSTeardown.InvokeVoidAsync(objController, "dispose");
+        await JSTeardown.ReleaseAsync(objController);
+        objController = null;
+    }
+}

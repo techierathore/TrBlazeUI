@@ -58,6 +58,7 @@ public class PositioningService : IPositioningService, IAsyncDisposable
             offset = options.Offset,
             flip = options.Flip,
             shift = options.Shift,
+            allowAnchorOverlap = options.AllowAnchorOverlap,
             padding = options.Padding,
             strategy = options.Strategy,
             matchReferenceWidth = options.MatchReferenceWidth,
@@ -71,6 +72,8 @@ public class PositioningService : IPositioningService, IAsyncDisposable
         {
             X = result.GetProperty("x").GetDouble(),
             Y = result.GetProperty("y").GetDouble(),
+            MinWidth = result.TryGetProperty("minWidth", out var vMinimum) ? vMinimum.GetDouble() : null,
+            MaxWidth = result.TryGetProperty("maxWidth", out var vMaximum) ? vMaximum.GetDouble() : null,
             Placement = result.GetProperty("placement").GetString() ?? options.Placement,
             TransformOrigin = result.TryGetProperty("transformOrigin", out var origin)
                 ? origin.GetString()
@@ -103,6 +106,7 @@ public class PositioningService : IPositioningService, IAsyncDisposable
             offset = options.Offset,
             flip = options.Flip,
             shift = options.Shift,
+            allowAnchorOverlap = options.AllowAnchorOverlap,
             padding = options.Padding,
             strategy = options.Strategy,
             matchReferenceWidth = options.MatchReferenceWidth,

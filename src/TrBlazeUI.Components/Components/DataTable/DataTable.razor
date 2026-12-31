@@ -7,6 +7,7 @@
 @using TrBlazeUI.Components.DropdownMenu
 @using TrBlazeUI.Components.Empty
 @using TrBlazeUI.Components.Pagination
+@using TrBlazeUI.Components.Input
 
 <CascadingValue Value="this" IsFixed="true">
     <div class="@ContainerCssClass" @attributes="AdditionalAttributes">
@@ -52,6 +53,7 @@
             }
             else
             {
+                var vTable = SplitPartAttributes(TableAttributes);
                 <TrBlazeUI.Primitives.Table.Table TData="TData"
                                                  Data="@objProcessedData"
                                                  @bind-State="@objTableState"
@@ -60,9 +62,10 @@
                                                  EnableKeyboardNavigation="@EnableKeyboardNavigation"
                                                  OnSortChange="HandleSortChange"
                                                  OnSelectionChange="HandleSelectionChange"
-                                                 Class="@TableCssClass"
+                                                 Class="@ClassNames.cn(TableCssClass, vTable.CssClass)"
                                                  style="@TableStyle"
-                                                 AriaLabel="@AriaLabel">
+                                                 AriaLabel="@AriaLabel"
+                                                 @attributes="vTable.Attributes">
                     @* ShowHeader only suppresses the rendered thead; objColumns comes from the
                        cascaded DataTableColumn children, so column metadata is untouched (TR-012). *@
                     @if (ShowHeader)
@@ -177,6 +180,14 @@
                                             </svg>
                                         }
                                     </div>
+                                    @if (column.FilterInHeader)
+                                    {
+                                        <div @onclick:stopPropagation="true" @onkeydown:stopPropagation="true">
+                                            <Input Type="InputType.Search" AriaLabel="@($"Filter {column.Header}")"
+                                                   Value="@column.HeaderFilter" data-slot="column-filter"
+                                                   ValueChanged="@(aText => FilterColumnAsync(column, aText))" />
+                                        </div>
+                                    }
                                 </TableHeaderCell>
                             }
                         </TableRow>
@@ -252,21 +263,23 @@
                24 <li>s outside any list - a screen reader announced a list whose item count was
                wrong. The grouping is now done by plain divs and the <ul> holds only the four page
                buttons (REQ-NFR-001, 2026-09-12). *@
+            var vPager = SplitPartAttributes(PaginationAttributes);
             <Pagination State="@objTableState.Pagination"
                         PageSizes="@PageSizes"
                         OnPageChanged="@HandlePageChanged"
                         OnPageSizeChanged="@HandlePageSizeChanged"
-                        Class="flex flex-wrap items-center justify-between gap-2 px-2 py-4">
+                        Class="@ClassNames.cn("flex flex-wrap items-center justify-between gap-2 px-2 py-4", vPager.CssClass)"
+                        @attributes="vPager.Attributes">
                 <PaginationInfo />
                 <div class="flex flex-wrap items-center gap-2 sm:gap-6 lg:gap-8">
                     <PaginationPageSizeSelector />
                     <div class="flex items-center gap-2">
-                        <PaginationPageDisplay />
+                        <PaginationPageDisplay data-slot="page-number" />
                         <PaginationContent Class="flex items-center gap-1">
-                            <PaginationItem><PaginationFirst /></PaginationItem>
-                            <PaginationItem><PaginationPrevious ShowText="false" /></PaginationItem>
-                            <PaginationItem><PaginationNext ShowText="false" /></PaginationItem>
-                            <PaginationItem><PaginationLast /></PaginationItem>
+                            <PaginationItem><PaginationFirst data-slot="page-first" /></PaginationItem>
+                            <PaginationItem><PaginationPrevious ShowText="false" data-slot="page-prev" /></PaginationItem>
+                            <PaginationItem><PaginationNext ShowText="false" data-slot="page-next" /></PaginationItem>
+                            <PaginationItem><PaginationLast data-slot="page-last" /></PaginationItem>
                         </PaginationContent>
                     </div>
                 </div>

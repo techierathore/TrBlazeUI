@@ -106,11 +106,12 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <div class="layout">
   <nav class="side">
     <h1>TrBlazeUI — Usage Guide (Test Users · Test Plan · Setup)</h1>
-    <div class="sub">Last rendered: 2026-12-16</div>
+    <div class="sub">Last rendered: 2026-12-31</div>
     <div class="group">Contents</div>
     <ol>
         <li><a href="#test-users-canonical-use-these-for-all-smoke-verify-uat">Test users (canonical — use THESE for all smoke / verify / UAT)</a></li>
         <li><a href="#how-to-test-screen-by-screen-menu-by-menu">How to test — screen by screen / menu by menu</a></li>
+        <li class="h3"><a href="#kal-and-chatur-new-in-the-next-release">Kal and Chatur — new in the next release</a></li>
         <li class="h3"><a href="#home">Home (/)</a></li>
         <li class="h3"><a href="#architecture-architecture">Architecture (/architecture)</a></li>
         <li class="h3"><a href="#getting-started-getting-started">Getting Started (/getting-started)</a></li>
@@ -136,6 +137,9 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
         <li><a href="#test-automated">Test (automated)</a></li>
         <li><a href="#smoke-checklist-quick-capability-pass">Smoke checklist (quick capability pass)</a></li>
         <li><a href="#consumer-integration-notes">Consumer integration notes</a></li>
+        <li class="h3"><a href="#upgrading-from-25-december-2026">Upgrading from 25 December 2026</a></li>
+        <li class="h3"><a href="#theme-before-the-first-paint">Theme before the first paint</a></li>
+        <li class="h3"><a href="#short-windows-and-dialog-controls-new-in-the-next-release">Short windows and dialog controls — new in the next release</a></li>
         <li class="h3"><a href="#added-2026-12-16-microsoft-advisory-req-nfr-005-new-in-the-next-release">Added 2026-12-16 (Microsoft advisory — REQ-NFR-005 — new in the next release)</a></li>
         <li class="h3"><a href="#added-2026-12-16-owner-s-decision-req-ui-107-req-ui-109-new-in-the-next-release">Added 2026-12-16 (owner&#x27;s decision — REQ-UI-107…REQ-UI-109 — new in the next release)</a></li>
         <li class="h3"><a href="#added-2026-12-08-astrolyfe-tr-033-tr-035-req-ui-005-req-ui-002-req-fn-006-new-in-the-next-release">Added 2026-12-08 (AstroLyfe TR-033…TR-035 — REQ-UI-005, REQ-UI-002, REQ-FN-006 — new in the next release)</a></li>
@@ -163,13 +167,14 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
   </nav>
   <main>
     <h1>TrBlazeUI — Usage Guide (Test Users · Test Plan · Setup)</h1>
-    <div class="subtitle">Rendered 2026-12-16 &middot; source <code>TrBlazeUI-UsageGuide.md</code></div>
+    <div class="subtitle">Rendered 2026-12-31 &middot; source <code>TrBlazeUI-UsageGuide.md</code></div>
 
     <div class="toc-inline">
       <div>Contents</div>
       <ol>
         <li><a href="#test-users-canonical-use-these-for-all-smoke-verify-uat">Test users (canonical — use THESE for all smoke / verify / UAT)</a></li>
         <li><a href="#how-to-test-screen-by-screen-menu-by-menu">How to test — screen by screen / menu by menu</a></li>
+        <li class="h3"><a href="#kal-and-chatur-new-in-the-next-release">Kal and Chatur — new in the next release</a></li>
         <li class="h3"><a href="#home">Home (/)</a></li>
         <li class="h3"><a href="#architecture-architecture">Architecture (/architecture)</a></li>
         <li class="h3"><a href="#getting-started-getting-started">Getting Started (/getting-started)</a></li>
@@ -195,6 +200,9 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
         <li><a href="#test-automated">Test (automated)</a></li>
         <li><a href="#smoke-checklist-quick-capability-pass">Smoke checklist (quick capability pass)</a></li>
         <li><a href="#consumer-integration-notes">Consumer integration notes</a></li>
+        <li class="h3"><a href="#upgrading-from-25-december-2026">Upgrading from 25 December 2026</a></li>
+        <li class="h3"><a href="#theme-before-the-first-paint">Theme before the first paint</a></li>
+        <li class="h3"><a href="#short-windows-and-dialog-controls-new-in-the-next-release">Short windows and dialog controls — new in the next release</a></li>
         <li class="h3"><a href="#added-2026-12-16-microsoft-advisory-req-nfr-005-new-in-the-next-release">Added 2026-12-16 (Microsoft advisory — REQ-NFR-005 — new in the next release)</a></li>
         <li class="h3"><a href="#added-2026-12-16-owner-s-decision-req-ui-107-req-ui-109-new-in-the-next-release">Added 2026-12-16 (owner&#x27;s decision — REQ-UI-107…REQ-UI-109 — new in the next release)</a></li>
         <li class="h3"><a href="#added-2026-12-08-astrolyfe-tr-033-tr-035-req-ui-005-req-ui-002-req-fn-006-new-in-the-next-release">Added 2026-12-08 (AstroLyfe TR-033…TR-035 — REQ-UI-005, REQ-UI-002, REQ-FN-006 — new in the next release)</a></li>
@@ -232,6 +240,22 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </tbody>
 </table>
 <h2 id="how-to-test-screen-by-screen-menu-by-menu"><a id="how-to-test--screen-by-screen--menu-by-menu"></a>How to test — screen by screen / menu by menu<a class="anchor-link" href="#how-to-test-screen-by-screen-menu-by-menu">#</a></h2>
+<h3 id="kal-and-chatur-new-in-the-next-release"><a id="kal-and-chatur--new-in-the-next-release"></a>Kal and Chatur — new in the next release<a class="anchor-link" href="#kal-and-chatur-new-in-the-next-release">#</a></h3>
+<p>Use the Server demo for the fast typing check. The examples use sample data, not a real PIN or a real plan.</p>
+<table>
+<thead><tr><th>Control</th><th>Action</th><th>Expected result</th></tr></thead>
+<tbody>
+<tr><td>InputOTP</td><td>Type 2468 quickly, clear the bound code and type another. Turn on masking.</td><td>No skipped digits. Empty boxes accept the next code. Masking shows dots.</td></tr>
+<tr><td>Input and Textarea</td><td>Move focus by calling <code>FocusAsync()</code> after render. Type and save without leaving the field.</td><td>A caret appears in the chosen field. The bound text is current.</td></tr>
+<tr><td>Item</td><td>Tab to a row with <code>Href</code> and press Enter.</td><td>The link opens with its query string.</td></tr>
+<tr><td>DateRangePicker</td><td>Inspect the trigger and navigate by month.</td><td>The trigger carries the supplied attributes. The buttons are named Previous month and Next month.</td></tr>
+<tr><td>Sidebar</td><td>At 390 px, open the menu and choose a page.</td><td>The sheet exists only when open. Navigation closes it by default.</td></tr>
+<tr><td>Dialog and toast</td><td>Tab through the first and last fields. Save with <code>Success</code>.</td><td>Neither ring is cut off. The toast matches the explicit success style.</td></tr>
+<tr><td>RichTextEditor</td><td>Load Quill's core stylesheet and script before starting Blazor. Type a paragraph, then show its HTML in a narrow column.</td><td>Words wrap at ordinary spaces. A deliberate non-breaking space keeps its words together.</td></tr>
+<tr><td>FileUpload</td><td>Use <code>.json,.zip</code> and open the Android picker with both files available.</td><td>Both should be selectable. Checking the browser's filter alone does not prove Android selection.</td></tr>
+<tr><td>CodeEditor</td><td>Click a line number, inspect each marker's tip, move the caret, then select a distant line.</td><td>The reported number matches the line. The selected text scrolls into view.</td></tr>
+</tbody>
+</table>
 <p>The demo app exposes the whole library through a sidebar navigation. Walk these sections in order; no login is required for any of them.</p>
 <h3 id="home"><a id="home-"></a>Home (<code>/</code>)<a class="anchor-link" href="#home">#</a></h3>
 <ul>
@@ -423,7 +447,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </li>
 <li>Node.js — only for the browser tests
 </li>
-<li>Python 3 — only for <code>tools/token-contrast.py</code>
+<li>Python 3 — for the three-host test starter and <code>tools/token-contrast.py</code>
 </li>
 <li>PowerShell 7 — only for the release-tag version tests
 </li>
@@ -442,9 +466,10 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </li>
 </ol>
 <h2 id="test-automated">Test (automated)<a class="anchor-link" href="#test-automated">#</a></h2>
-<pre><code class="language-bash">npm install
-BASE_URL=http://localhost:5183 npx playwright test tests/verify
-SMOKE_URL=http://localhost:5183 node tests/verify/ui-tflens-3.spec.js
+<p>Stop your own manual demo first. From the project root run <code>python3 tests/verify/start.py</code>. It builds Release, checks two consumers in an isolated package directory (install the agent and preserve an existing agent), then opens Server, Wasm and Auto on 5213, 5184 and 5185. Use one set at a time. The December Mac measured 25 min 10 s normally and 24 min 54 s with outside browser resources blocked, excluding build and startup. See <code>tests/verify/README.md</code> for evidence and reruns.</p>
+<p>Use the project-local axe scanner and installed Chromium. The Mac checks also need Swift and WebKit. <code>Verify.ExternalChecks</code> in the local settings file enables connected release, restore audit and advisory checks. It does not block browser requests. Popups use packaged scripts even without internet; the demo editor has separate dependencies. No app accounts or database are needed.</p>
+<pre><code class="language-bash">python3 tests/verify/start.py node_modules/.bin/playwright test short-filter studio-case editor-case menu-case multi-case pager-case photo-case
+python3 tests/verify/start.py node tests/verify/ui-tflens-3.spec.js
 python3 tools/token-contrast.py
 dotnet run --project tools/splat-audit
 bash tests/package/codex-agent-deployment.sh</code></pre>
@@ -480,6 +505,37 @@ bash tests/package/codex-agent-deployment.sh</code></pre>
 </li>
 </ul>
 <h2 id="consumer-integration-notes">Consumer integration notes<a class="anchor-link" href="#consumer-integration-notes">#</a></h2>
+<h3 id="upgrading-from-25-december-2026">Upgrading from 25 December 2026<a class="anchor-link" href="#upgrading-from-25-december-2026">#</a></h3>
+<p><strong>Behaviour change — Popups.</strong> DatePicker can cover its button to keep OK and Cancel reachable. Allow more space above or below for the old placement. Only DatePicker requests vertical overlap automatically. Set <code>AllowAnchorOverlap="true"</code> on PopoverContent or DateRangePicker to request it. If normal positioning fails, the fallback always clamps the horizontal position and matches the button width only on request, independently of overlap.</p>
+<p><strong>Behaviour change — MultiSelect.</strong> The list is 300 px again. Set <code>GrowToContent="true"</code> for the longest option or <code>MatchTriggerWidth="true"</code> to match the button instead. The latter wins. The button still matches <code>[role="combobox"]</code>, but tags and removal controls are beside it. Replace <code>[role="combobox"] span</code> with <code>[role="combobox"] + div &gt; span</code>. <code>Id</code> now names the button for <code>&lt;label for&gt;</code>. Put the old container id on your own wrapper and use a different id for the button.</p>
+<p><strong>Behaviour change — CodeEditor.</strong> Line numbers follow the visible text after scrolling or resizing. Remove any CSS height to size both columns by <code>Rows</code> alone.</p>
+<p><strong>Behaviour change — Badge.</strong> Children have a 4 px gap. Use <code>Class="gap-0"</code> if your own margin already provides the spacing.</p>
+<p><strong>Behaviour change — Pagination.</strong> <code>State</code> alone draws a pager. Omit the component for no pager or supply your original child controls.</p>
+<p><strong>Behaviour change — FileUpload.</strong> Each refused file gets a reason and an image without a preview gets a file icon. Group the callbacks into one notice per selection for the old summary.</p>
+<p><strong>Behaviour change — AlertDialogCancel.</strong> A label (text, optionally with an icon) now makes an outline button. <code>AsChild="false"</code> explicitly requests that button. For the old custom look, use <code>AsChild="true"</code> with one trigger-aware TrBlazeUI <code>Button</code>.</p>
+<p><strong>Warning:</strong> Use only a label or a trigger-aware <code>Button</code>. A native <code>&lt;button&gt;</code>, link or arbitrary interactive child can create nested controls or fail to close the dialog. Never put a button inside <code>AsChild="false"</code>.</p>
+<p><strong>Rollback:</strong> Restore the previous matching TrBlazeUI package versions, app markup, selectors and event handlers together. Rebuild and redeploy the matching static assets. Keep the patched Microsoft dependencies.</p>
+<h3 id="theme-before-the-first-paint">Theme before the first paint<a class="anchor-link" href="#theme-before-the-first-paint">#</a></h3>
+<p>In the host's <code>&lt;head&gt;</code>, immediately after <code>&lt;base&gt;</code> and before any stylesheet, add:</p>
+<pre><code class="language-html">&lt;script src="_content/TrBlazeUI.Components/js/theme-mode-init.js"&gt;&lt;/script&gt;</code></pre>
+<p>Do not defer it or mark it async. It reads <code>trblazeui.themeMode</code> before the page is styled and uses the device preference for System or unavailable storage. Keep <code>&lt;ThemeModeSelect /&gt;</code> in the interactive layout to handle later changes. The selector alone runs too late for the first paint.</p>
+<h3 id="short-windows-and-dialog-controls-new-in-the-next-release"><a id="short-windows-and-dialog-controls--new-in-the-next-release"></a>Short windows and dialog controls — new in the next release<a class="anchor-link" href="#short-windows-and-dialog-controls-new-in-the-next-release">#</a></h3>
+<ul>
+<li>At <code>/examples/short-filter</code>, use a 950 × 546 window. Open <strong>To</strong>, choose 30 November, then OK. Reopen, choose 15 November and Cancel. The saved date stays 30 November. The calendar can cover the trigger when there is no room above or below.
+</li>
+<li>At <code>/examples/controls</code>, click Disconnect and then Cancel. A plain Cancel label now makes an outline button. The status dot has a small gap before its text. With CSS zoom at 150%, open both lists; each should sit beside its button without extra coordinate scaling.
+</li>
+<li>At <code>/menu-case/home</code>, choose Charts → Places, open Rules, press Escape and click Testing once. For a consistent Markdown preview, place the same <code>Markdown</code> view inside <code>MarkdownEditor.PreviewTemplate</code> and outside the editor. The built-in preview remains available.
+</li>
+<li>At <code>/pager-case</code>, type <strong>24</strong> in Name. Only Item 24 should remain, with no change in sorting. Clear the filter. Check that the table and pager have separate names. Use First, Last and Go to page on the second pager. The number buttons can look different from navigation buttons.
+</li>
+<li>At <code>/photo-case</code>, choose Dark in <code>ThemeModeSelect</code>, reload, then choose System and change the device theme. Only System should follow it. Select an accepted HEIC image: even without a preview, the file name appears. A refused file has a reason.
+</li>
+<li>At <code>/verify-editor-case</code>, jump to line 300, column 4. Type and immediately switch tabs or close the editor. Only the first file should get the edit. The two tab strips show the unsaved mark on opposite sides.
+</li>
+<li>At <code>/verify-multi</code>, click Topics. The field opens and long selections wrap. Remove one without opening the list. Choose colours opens a dialog: pick Blue and Green and check that both appear below the field. The demo uses <code>Values</code> and <code>ValuesChanged</code>; <code>@bind-Values</code> is the shorthand.
+</li>
+</ul>
 <h3 id="added-2026-12-16-microsoft-advisory-req-nfr-005-new-in-the-next-release"><a id="added-2026-12-16-microsoft-advisory--req-nfr-005--new-in-the-next-release"></a>Added 2026-12-16 (Microsoft advisory — REQ-NFR-005 — new in the next release)<a class="anchor-link" href="#added-2026-12-16-microsoft-advisory-req-nfr-005-new-in-the-next-release">#</a></h3>
 <ul>
 <li><strong>⚠ Raise <code>Microsoft.AspNetCore.Components.*</code> to 10.0.16 in your app.</strong> The TrBlazeUI packages now need it: 10.0.0 to 10.0.15 carry GHSA-rqwp-67g9-2w53. An older version named in the app's project file stops restore with NU1605.
@@ -524,7 +580,7 @@ bash tests/package/codex-agent-deployment.sh</code></pre>
 </li>
 <li><strong><code>SelectSeparator</code></strong> draws a line between options: <code>&lt;SelectItem …/&gt;&lt;SelectSeparator /&gt;&lt;SelectItem …/&gt;</code>.
 </li>
-<li><strong>AlertDialog footer buttons</strong>: put a <code>Button</code> inside <code>AlertDialogCancel</code> and <code>AlertDialogAction</code>; plain text there is drawn as plain text.
+<li><strong>AlertDialog footer buttons</strong>: keep a <code>Button</code> in <code>AlertDialogAction</code>. For <code>AlertDialogCancel</code>, use only a label or one trigger-aware TrBlazeUI <code>Button</code>.
 </li>
 </ul>
 <h3 id="added-2026-11-21-astrolyfe-tr-016-tr-019-tr-021-tr-022-req-ui-084-req-ui-087-after-2-2-6"><a id="added-2026-11-21-astrolyfe-tr-016-tr-019-tr-021-tr-022--req-ui-084req-ui-087--after-226"></a>Added 2026-11-21 (AstroLyfe TR-016, TR-019, TR-021, TR-022 — REQ-UI-084…REQ-UI-087 — after 2.2.6)<a class="anchor-link" href="#added-2026-11-21-astrolyfe-tr-016-tr-019-tr-021-tr-022-req-ui-084-req-ui-087-after-2-2-6">#</a></h3>
@@ -714,7 +770,9 @@ bash tests/package/codex-agent-deployment.sh</code></pre>
 </ul>
 <h2 id="known-limitations">Known limitations<a class="anchor-link" href="#known-limitations">#</a></h2>
 <ul>
-<li><strong>Accessibility is checked by an automated scan only</strong> (axe, 4 pages, 0 violations — REQ-NFR-001). No person has tested with assistive technology.
+<li><strong>Kal and Chatur:</strong> the library demos cover the reported steps. The Android check used a test WebView and the system picker, not the MAUI app. Re-check both apps after upgrading. Masking hides the PIN on screen only.
+</li>
+<li><strong>Accessibility:</strong> Keyboard checks and automated axe scans covered 15 primitive routes and four component routes with no missed controls or reported violations in the December run. This is not a human assistive-technology audit.
 </li>
 <li><strong>Arbitrary Tailwind values are not pre-generated</strong> (<code>min-w-[720px]</code>). Use the utility scale or a component parameter such as <code>DataTable.MinWidth</code>.
 </li>
@@ -728,7 +786,7 @@ bash tests/package/codex-agent-deployment.sh</code></pre>
 </li>
 <li><strong>Chatur TR-030 was not a library fault (Mac run of 2026-11-29).</strong> In a precompiled Mac Catalyst app the icons draw, with the icon tables of 28 November and with the older ones. The stall is the app's own: a Dapper read at start-up needs to make code at run time, which a precompiled app without an interpreter cannot do, and Blazor's web view drops the first screen without logging the exception. The app sets <code>&lt;MtouchInterpreter&gt;-all&lt;/MtouchInterpreter&gt;</code> (AI reference §1, "A Mac Catalyst or iOS app"). The Mac check is <code>bash tests/mac-aot/run.sh</code>. Not yet done: Chatur's own Mac run with that setting.
 </li>
-<li><strong>Not built (new features, owner's decision):</strong> Chatur TR-029 (a read-only Markdown view); MyDiary GLM-5.3 TR-004 (a Chip component) and TR-005 (a read-only masked InputOTP); a per-day count or link on Calendar.
+<li><strong>Not built (new features, owner's decision):</strong> MyDiary GLM-5.3 TR-004 (a Chip component) and TR-005 (a read-only masked InputOTP); a per-day count or link on Calendar.
 </li>
 </ul>
   </main>

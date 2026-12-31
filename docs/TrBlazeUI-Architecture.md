@@ -1,6 +1,6 @@
 # TrBlazeUI — Architecture
 
-**Last updated:** 2026-09-13 (handoff — as-built at 2.0.6, live on nuget.org)
+**Last updated:** 2026-12-31 (Kal and Chatur component behavior)
 **Status:** Current (post-implementation). No structural change since the 2026-06-30 brownfield capture; the deltas are additive — 9 new component families (79 total), the full Tailwind utility scale in the shipped bundle, and two new verification tools (`tools/splat-audit`, `tools/token-contrast.py`) that turn previously-asserted invariants into measured ones.
 
 ## Table of Contents
@@ -149,6 +149,8 @@ flowchart LR
 
 ## 6. Deployment architecture
 
+Local verification uses `tests/verify/start.py` and shared host settings. A run owns its Release log, restored graph and two package consumers. External release and advisory checks require explicit consent. A clean offline compile is not evidence of an audit.
+
 There is no server deployment. "Deployment" means **publishing NuGet packages** through GitHub Actions: public releases to nuget.org via `publish-nuget.yml` (live at 2.0.0, 2.0.3 and 2.0.6), CI builds to GitHub Packages, plus running the demo apps locally.
 
 ```mermaid
@@ -167,6 +169,12 @@ flowchart LR
 - **Local run** — `./scripts/run-demo.sh [server|wasm|auto]` or `dotnet run --project demos/TrBlazeUI.Demo.<mode>`. Per-package release scripts live under `scripts/` (`release-components.sh`, `release-primitives.sh`, `release-icons-*.sh`).
 
 ## 7. Architectural decisions (ADR-style log)
+
+**31 December 2026 — Kal and Chatur (BRD-54 to BRD-57).** Keep browser timing, selection and focus in Components, next to each control. Blazor owns the bound values and callbacks. Masking changes display only. A host supplies Quill; the library continues to sanitize returned HTML. A debugger supplies marker data, not markup or executable code. No new package or service is required.
+
+- **Local popup placement (BRD-21, 26 December 2026).** Primitives owns the static ES modules for Floating UI DOM, core and utilities, their locked dependency source and notices. Prefer a compatible preload, otherwise import relative to positioning.js. No network fallback. FloatingPortal passes exact and minimum widths separately to both placement paths.
+
+**26 December 2026 · BRD-35, BRD-7 and BRD-8.** The host reads the saved theme synchronously before loading CSS. The interactive selector then handles user choices and device changes. A component cannot control the first paint of a host that omits this step. The positioning primitive takes an explicit overlap option so the DatePicker can keep its actions reachable without changing every popup. MultiSelect keeps fixed width unless the caller selects another sizing mode.
 
 - **ADR-001 — Current stack as-is (reverse-doc baseline).** .NET 10 / Blazor / Tailwind v4 / shadcn-compatible CSS-variable theming, distributed as NuGet packages. Established by the original fork and the modernization pass.
 - **ADR-002 — Two-layer headless + styled architecture.** Primitives provide behavior + accessibility; Components add styling. Lets consumers either drop in styled components or build custom UIs on headless primitives. Reason: mirror Radix UI / shadcn/ui separation of concerns.
@@ -202,4 +210,4 @@ No structural change is in flight. The library is feature-complete for its curre
 - `docs/Coding-Standards.md` — naming/field conventions baseline.
 
 ---
-Last updated: 2026-09-13
+Last updated: 2026-12-31

@@ -28,12 +28,23 @@ For the GitHub Release body. The owner names the version when cutting it; this f
 
 ## Added
 
+- `InputOTP.Mask` hides a numeric code. `Input.FocusAsync()` and `Textarea.FocusAsync()` move focus after rendering.
+- `CodeEditor` reports line-number clicks and caret changes. It accepts breakpoint, unbound and stopped markers and selects a line with `SelectLineAsync`.
+
 - `PopoverContent.CloseAsync()`: close a popover from a button inside it.
 - `<Markdown Text="@reply" />`, a read-only view for markdown the app did not write.
 - `DataTable.ManualSorting`, with `OnSort`, for a page that sorts and pages its own rows.
 - `Combobox.AutoWidth` and `PopoverContent.MinTriggerWidth`: a list that grows to its longest item.
 
 ## Fixed
+
+- `FileUpload` supplies matching MIME types to the Android picker for known extensions such as `.json` and `.zip`. It still checks the original filter.
+
+- Rapid Server typing no longer drops PIN digits. Clearing the bound value resets the boxes.
+- The mobile sidebar closes on navigation. Set `CloseOnNavigate="false"` to keep it open.
+- `Item` follows `Href` without requiring `AsChild="a"`. Input handles explicit `oninput` binding. DateRangePicker forwards trigger attributes and names its month buttons.
+- `DialogBody` leaves room for focus rings. `ToastService.Success()` uses the success style.
+- Rich text wraps at normal spaces. Existing saved HTML is not rewritten.
 
 - Choice lists, popovers, menus and tooltips open under their box on a page zoomed with CSS `zoom`.
 - The calendar year list reaches as far as `MinDate` and `MaxDate`.
@@ -44,6 +55,8 @@ For the GitHub Release body. The owner names the version when cutting it; this f
 - **`Combobox.Id` is a parameter on the trigger button** (consumer entry TR-021), as above.
 
 ## Documentation
+
+- The AI reference shows offline Quill setup and explains when the phone menu is present.
 
 - `FileUpload.DropzoneContent` is in the AI reference with an example (consumer entry TR-019).
 - A `Select` inside a modal `Dialog` opens above it (consumer entry TR-022): already so after 2.1.4; now held by a test.

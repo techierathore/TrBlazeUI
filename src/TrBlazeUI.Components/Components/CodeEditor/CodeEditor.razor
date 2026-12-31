@@ -31,11 +31,37 @@
         @if (ShowLineNumbers)
         {
             <div data-slot="code-editor-gutter"
-                 aria-hidden="true"
+                 aria-hidden="@(OnGutterClick.HasDelegate || Markers.Count > 0 ? null : "true")"
+                 style="max-height: var(--code-editor-visible-height, calc(@(Rows)lh + 1rem));"
                  class="shrink-0 select-none overflow-hidden border-r border-border bg-muted/40 px-2 py-2 text-right font-mono text-sm leading-5 text-muted-foreground">
                 @for (var vNumber = 1; vNumber <= objLineCount; vNumber++)
                 {
-                    <div>@vNumber</div>
+                    @if (!OnGutterClick.HasDelegate && !objMarkers!.Contains(vNumber))
+                    {
+                        <div aria-hidden="@(Markers.Count > 0 ? "true" : null)">@vNumber</div>
+                        continue;
+                    }
+                    var vLine = vNumber;
+                    var vMarks = objMarkers![vLine];
+                    var vTitle = vMarks.Any() ? string.Join(", ", vMarks.Select(vMark => vMark.Description)) : null;
+                    var vLabel = vTitle == null ? $"Line {vLine}" : $"Line {vLine}: {vTitle}";
+                    <div data-line="@vLine">
+                        @if (OnGutterClick.HasDelegate)
+                        {
+                            <button type="button" class="flex w-full items-center justify-end hover:bg-muted"
+                                    tabindex="@(vLine == 1 ? 0 : -1)" disabled="@Disabled"
+                                    aria-label="@vLabel" title="@vTitle"
+                                    @onclick="() => OnGutterClick.InvokeAsync(vLine)">
+                                @LineContent(vLine, vMarks)
+                            </button>
+                        }
+                        else
+                        {
+                            <span class="flex items-center justify-end" role="img" aria-label="@vLabel" title="@vTitle">
+                                @LineContent(vLine, vMarks)
+                            </span>
+                        }
+                    </div>
                 }
             </div>
         }
@@ -62,14 +88,35 @@
                       aria-label="@AriaLabel"
                       aria-describedby="@DescribedBy"
                       @onfocusin="HandleFocus"
-                      @onfocusout="HandleBlur"
-                      @oninput="HandleInput"></textarea>
+                      @onfocusout="HandleBlurAsync"
+                      @oninput="HandleInputAsync"></textarea>
         </div>
     </div>
     <p id="@objHintId" data-slot="code-editor-hint" class="sr-only">@HintText</p>
 </div>
 
 @code {
+    private RenderFragment LineContent(int aLine, IEnumerable<EditorLineMarker> aMarks) => @<text>
+        @foreach (var vMark in aMarks)
+        {
+            <span data-slot="code-editor-marker" data-kind="@vMark.Kind.ToString().ToLowerInvariant()"
+                  title="@vMark.Description" aria-hidden="true"
+                  class="@(vMark.Kind == EditorLineMarkerKind.Stopped ? "text-foreground" : "text-destructive")">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                    @if (vMark.Kind == EditorLineMarkerKind.Stopped)
+                    {
+                        <path d="M1 6h7V2l7 6-7 6v-4H1z" />
+                    }
+                    else
+                    {
+                        <circle cx="8" cy="8" r="5" stroke="currentColor" stroke-width="2"
+                                fill="@(vMark.Kind == EditorLineMarkerKind.Unbound ? "none" : "currentColor")" />
+                    }
+                </svg>
+            </span>
+        }
+        @aLine</text>;
+
     /// <summary>Font, size, spacing and wrapping shared by the textarea, the gutter and the
     /// highlight layer. They must match character for character or the three stop lining up.</summary>
     private const string InputMetrics = "whitespace-pre px-3 py-2 font-mono text-sm leading-5";
@@ -78,7 +125,16 @@
     private readonly string objHintId = $"code-editor-hint-{Guid.NewGuid():N}";
     private ElementReference objBody;
     private IJSObjectReference? objModule;
+    private DotNetObjectReference<CodeEditor>? objReference;
+    private ILookup<int, EditorLineMarker>? objMarkers;
+    private int objCurrentLine = 1;
+    private int objLastLine = 1;
+    private int? objRequestedLine;
     private CancellationTokenSource? objDebounceCts;
+    private EventCallback<string?> objPendingCallback;
+    private string? objLastValue;
+    private string? objLastDocument;
+    private int objAttachedKey;
     private string? objDomText;
     private int objLineCount = 1;
     private bool objIsFocused;
@@ -88,6 +144,12 @@
     /// </summary>
     [Parameter]
     public string? Value { get; set; }
+
+    /// <summary>Identifies the document when reusing this editor across files.</summary>
+    /// <remarks>Supply a stable file id to distinguish files with identical text. Bind
+    /// ValueChanged to the file for this render, not a mutable active-file lookup.</remarks>
+    [Parameter]
+    public string? DocumentId { get; set; }
 
     /// <summary>
     /// Gets or sets the callback raised when the text changes.
@@ -136,6 +198,25 @@
     [Parameter]
     public bool ShowLineNumbers { get; set; } = true;
 
+    /// <summary>Raised with the one-based line when a gutter button is activated.</summary>
+    /// <remarks>Omit to keep the gutter non-interactive. Read-only text still allows breakpoints.</remarks>
+    [Parameter]
+    public EventCallback<int> OnGutterClick { get; set; }
+
+    /// <summary>Annotations to show when the line-number gutter is visible.</summary>
+    /// <remarks>Multiple markers on a line are displayed in list order. The caller owns their positions.</remarks>
+    [Parameter]
+    public IReadOnlyList<EditorLineMarker> Markers { get; set; } = [];
+
+    /// <summary>The one-based line at the active end of the selection.</summary>
+    /// <remarks>Use <c>@bind-CaretLine</c>. Supplying a new line moves to its first column.</remarks>
+    [Parameter]
+    public int CaretLine { get; set; } = 1;
+
+    /// <summary>Raised when the caret crosses a logical line, independently of text debounce.</summary>
+    [Parameter]
+    public EventCallback<int> CaretLineChanged { get; set; }
+
     /// <summary>
     /// Gets or sets how many spaces one indent is, and how wide a tab character paints. Default is 4.
     /// </summary>
@@ -150,8 +231,9 @@
     public bool UseSpaces { get; set; } = true;
 
     /// <summary>
-    /// Gets or sets how many lines tall the editor is before it scrolls. Default is 12.
+    /// Gets or sets the textarea's natural height in rows. Default is 12.
     /// </summary>
+    /// <remarks>CSS may override the textarea height. The gutter follows its visible area.</remarks>
     [Parameter]
     public int Rows { get; set; } = 12;
 
@@ -204,7 +286,8 @@
     /// <remarks>
     /// A value in the 150-300 ms range cuts the per-keystroke round trips a Blazor <b>Server</b>
     /// circuit would otherwise make. The editor's own text is never debounced - only the
-    /// notification to the parent is.
+    /// notification to the parent is. Blur, document replacement and disposal deliver the
+    /// pending text immediately to the callback captured when it was typed.
     /// </remarks>
     [Parameter]
     public int DebounceMilliseconds { get; set; }
@@ -228,32 +311,70 @@
     public int LineCount => objLineCount;
 
     /// <inheritdoc />
-    protected override void OnParametersSet()
+    protected override Task OnParametersSetAsync()
     {
-        objValueSync.OnValueSupplied(Value);
+        objMarkers = Markers.ToLookup(vMark => vMark.Line);
+        if (CaretLine != objLastLine && CaretLine != objCurrentLine)
+        {
+            objRequestedLine = CaretLine;
+        }
+        objLastLine = CaretLine;
+        var vHasSwitched = DocumentId != objLastDocument;
+        if (!vHasSwitched && objDebounceCts != null && Value == objLastValue)
+        {
+            return Task.CompletedTask; // Unrelated parent render during the typing delay.
+        }
 
-        // While the caret is in the editor, TextValueSync holds a parent-supplied value back until
-        // blur, so the gutter must not count it yet. Typing lands here with Value already equal to
-        // objDomText (HandleInput assigns both), so the echo render costs nothing.
-        if (!objIsFocused && !string.Equals(Value, objDomText, StringComparison.Ordinal))
+        objLastDocument = DocumentId;
+        objLastValue = Value;
+        if (vHasSwitched || objDebounceCts != null)
+        {
+            var vText = objDomText;
+            ReplaceDocument();
+            return FlushAsync(vText);
+        }
+
+        objValueSync.OnValueSupplied(Value);
+        if (!objIsFocused && Value != objDomText)
         {
             SyncLineCount(Value);
+        }
+        return Task.CompletedTask;
+    }
+
+    private void ReplaceDocument()
+    {
+        // A keyboard switch can leave focus on the same textarea. Do not defer the new
+        // document until blur as we would a normal refresh of the current document.
+        objValueSync.OnBlur();
+        objValueSync.OnValueSupplied(Value);
+        SyncLineCount(Value);
+        if (objIsFocused)
+        {
+            objValueSync.OnFocus();
         }
     }
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender)
+        if (!firstRender && objAttachedKey == objValueSync.RenderKey && objRequestedLine == null)
         {
             return;
         }
 
         try
         {
-            objModule = await JS.InvokeAsync<IJSObjectReference>(
+            objAttachedKey = objValueSync.RenderKey;
+            objModule ??= await JS.InvokeAsync<IJSObjectReference>(
                 "import", "./_content/TrBlazeUI.Components/js/code-editor.js");
-            await objModule.InvokeVoidAsync("attach", objBody);
+            objReference ??= DotNetObjectReference.Create(this);
+            await objModule.InvokeVoidAsync("attach", objBody, objReference, objAttachedKey);
+            if (objRequestedLine is int vLine)
+            {
+                objRequestedLine = null;
+                await GoToLineAsync(vLine);
+            }
         }
         catch (JSDisconnectedException)
         {
@@ -268,15 +389,52 @@
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
     {
+        await FlushAsync(objDomText);
         // Sevak TR-049: a JavaScript side that is already gone (a closed circuit, a cancelled call, or a
         // reloaded page that no longer knows the reference) is ordinary teardown, not a fault.
         await JSTeardown.InvokeVoidAsync(objModule, "detach", objBody);
+        objReference?.Dispose();
         await JSTeardown.ReleaseAsync(objModule);
 
-        objDebounceCts?.Cancel();
-        objDebounceCts?.Dispose();
-        objDebounceCts = null;
         GC.SuppressFinalize(this);
+    }
+
+    /// <summary>Focuses the editor and reveals a one-based line and column.</summary>
+    /// <remarks>Call after rendering the document. Coordinates clamp to the text bounds.</remarks>
+    /// <param name="aLine">Logical line number.</param>
+    /// <param name="aColumn">UTF-16 position within the line, starting at one.</param>
+    /// <returns>A task completing when the caret has moved.</returns>
+    /// <exception cref="JSDisconnectedException">The browser circuit disconnected.</exception>
+    public Task GoToLineAsync(int aLine, int aColumn = 1) => NavigateAsync(aLine, aColumn, false);
+
+    /// <summary>Focuses, reveals and selects one logical line without its line ending.</summary>
+    /// <remarks>Call after rendering the document. The live text determines the range; empty lines collapse.</remarks>
+    /// <param name="aLine">One-based line, clamped to the document bounds.</param>
+    /// <returns>A task completing when selection and scrolling finish.</returns>
+    /// <exception cref="JSDisconnectedException">The browser circuit disconnected.</exception>
+    public Task SelectLineAsync(int aLine) => NavigateAsync(aLine, 1, true);
+
+    private async Task NavigateAsync(int aLine, int aColumn, bool aSelect)
+    {
+        objModule ??= await JS.InvokeAsync<IJSObjectReference>(
+            "import", "./_content/TrBlazeUI.Components/js/code-editor.js");
+        await objModule.InvokeVoidAsync("goToLine", objBody, aLine, aColumn, aSelect);
+    }
+
+    /// <summary>Receives line transitions from this editor's browser listener.</summary>
+    /// <remarks>Ignores stale textarea events and repeated positions before notifying the binding.</remarks>
+    /// <param name="aKey">The attached textarea generation.</param>
+    /// <param name="aLine">The one-based caret line.</param>
+    /// <returns>The caller's change notification task.</returns>
+    [JSInvokable]
+    public Task ReportCaretAsync(int aKey, int aLine)
+    {
+        if (aKey != objAttachedKey || aLine == objCurrentLine || aLine < 1)
+        {
+            return Task.CompletedTask;
+        }
+        CaretLine = objCurrentLine = aLine;
+        return CaretLineChanged.InvokeAsync(aLine);
     }
 
     private int ClampedTabSize => Math.Clamp(TabSize, 1, 8);
@@ -324,9 +482,10 @@
         }
 
         var vCount = 1;
-        foreach (var vChar in aText)
+        for (var vIndex = 0; vIndex < aText.Length; vIndex++)
         {
-            if (vChar == '\n')
+            // The browser normalizes both CRLF and standalone CR to LF.
+            if (aText[vIndex] == '\n' || (aText[vIndex] == '\r' && (vIndex + 1 == aText.Length || aText[vIndex + 1] != '\n')))
             {
                 vCount++;
             }
@@ -341,16 +500,19 @@
         objValueSync.OnFocus();
     }
 
-    private void HandleBlur()
+    private Task HandleBlurAsync()
     {
         objIsFocused = false;
         objValueSync.OnBlur();
-
-        // OnBlur may have applied a value the parent supplied while the caret was here.
+        if (objDebounceCts != null)
+        {
+            return FlushAsync(objDomText);
+        }
         SyncLineCount(Value);
+        return Task.CompletedTask;
     }
 
-    private async Task HandleInput(ChangeEventArgs aArgs)
+    private async Task HandleInputAsync(ChangeEventArgs aArgs)
     {
         var vNewValue = aArgs.Value?.ToString();
 
@@ -366,6 +528,7 @@
 
     private async Task NotifyValueChangedAsync(string? aValue)
     {
+        CancelPending();
         if (!ValueChanged.HasDelegate)
         {
             return;
@@ -377,20 +540,41 @@
             return;
         }
 
-        objDebounceCts?.Cancel();
-        objDebounceCts?.Dispose();
+        await DebounceAsync(aValue);
+    }
 
+    private async Task DebounceAsync(string? aValue)
+    {
         var vCts = new CancellationTokenSource();
         objDebounceCts = vCts;
+        objPendingCallback = ValueChanged;
 
         try
         {
             await Task.Delay(DebounceMilliseconds, vCts.Token);
-            await ValueChanged.InvokeAsync(aValue);
         }
         catch (OperationCanceledException)
         {
-            // A newer keystroke superseded this one.
+            return;
         }
+        if (objDebounceCts == vCts)
+        {
+            await FlushAsync(aValue);
+        }
+    }
+
+    private Task FlushAsync(string? aText)
+    {
+        var vCallback = objPendingCallback;
+        CancelPending();
+        return vCallback.InvokeAsync(aText);
+    }
+
+    private void CancelPending()
+    {
+        objPendingCallback = default;
+        objDebounceCts?.Cancel();
+        objDebounceCts?.Dispose();
+        objDebounceCts = null;
     }
 }

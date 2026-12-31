@@ -1,0 +1,36 @@
+@page "/phone-shell/{Section?}"
+@layout PhoneShellLayout
+@using TrBlazeUI.Components.Dialog
+@using TrBlazeUI.Components.Input
+@using TrBlazeUI.Components.Toast
+@inject ToastService Toasts
+
+<PageTitle>Phone shell</PageTitle>
+<h1 class="text-2xl font-semibold">@(Section == "habits" ? "Habits" : "Overview")</h1>
+<Dialog>
+    <DialogTrigger data-testid="add-habit" class="rounded-md border p-2">Add habit</DialogTrigger>
+    <DialogContent>
+        <DialogHeader><DialogTitle>Add habit</DialogTitle></DialogHeader>
+        <DialogBody Class="space-y-4" data-testid="habit-body">
+            <Input AriaLabel="Habit" Placeholder="Habit" data-testid="habit-name" />
+            <Input AriaLabel="Goal" Placeholder="Goal" data-testid="habit-goal" />
+        </DialogBody>
+    </DialogContent>
+</Dialog>
+<div>
+    <Button data-testid="compare-toasts" OnClick="CompareToasts">Compare notifications</Button>
+</div>
+
+@code {
+    /// <summary>Gets or sets the section shown inside the persistent shell.</summary>
+    [Parameter]
+    public string? Section { get; set; }
+
+    private void CompareToasts()
+    {
+        Toasts.Success("Saved");
+        Toasts.Show("Explicit success", "", ToastVariant.Success);
+        Toasts.Error("Failed");
+        Toasts.Show("Neutral");
+    }
+}

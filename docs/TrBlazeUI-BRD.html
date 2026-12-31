@@ -106,7 +106,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <div class="layout">
   <nav class="side">
     <h1>TrBlazeUI — Business Requirements</h1>
-    <div class="sub">Last rendered: 2026-12-16</div>
+    <div class="sub">Last rendered: 2026-12-31</div>
     <div class="group">Contents</div>
     <ol>
         <li><a href="#table-of-contents">Table of Contents</a></li>
@@ -143,7 +143,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
   </nav>
   <main>
     <h1>TrBlazeUI — Business Requirements</h1>
-    <div class="subtitle">Rendered 2026-12-16 &middot; source <code>TrBlazeUI-BRD.md</code></div>
+    <div class="subtitle">Rendered 2026-12-31 &middot; source <code>TrBlazeUI-BRD.md</code></div>
 
     <div class="toc-inline">
       <div>Contents</div>
@@ -297,7 +297,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </ul>
 <h2 id="development-status"><a id="4-development-status"></a>4. Development status<a class="anchor-link" href="#development-status">#</a></h2>
 <p>Written by the status gate after every build, verify and handoff; not by hand.</p>
-<p><strong>Snapshot as of 2026-12-16.</strong> Live per-requirement status: <code>PROJECT-STATUS.md</code> and the Requirements Status table in <code>docs/TrBlazeUI-Checklist.md</code>.</p>
+<p><strong>Snapshot as of 2026-12-31.</strong> Live per-requirement status: <code>PROJECT-STATUS.md</code> and the Requirements Status table in <code>docs/TrBlazeUI-Checklist.md</code>.</p>
 <table>
 <thead><tr><th>Screen</th><th>Requirements</th><th>Verified</th><th>Open</th><th>Status</th></tr></thead>
 <tbody>
@@ -334,6 +334,7 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <tr><td>verify-markdown</td><td>1</td><td>1</td><td>0</td><td>Done</td></tr>
 <tr><td>TimePicker</td><td>1</td><td>1</td><td>0</td><td>Done</td></tr>
 <tr><td>DateRangePicker</td><td>1</td><td>1</td><td>0</td><td>Done</td></tr>
+<tr><td>Consumer demo checks</td><td>15</td><td>15</td><td>0</td><td>Done</td></tr>
 </tbody>
 </table>
 <h2 id="stakeholders-users"><a id="5-stakeholders--users"></a>5. Stakeholders / users<a class="anchor-link" href="#stakeholders-users">#</a></h2>
@@ -590,14 +591,26 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <li><strong>BRD-6</strong> — A developer can use selection controls: Checkbox, Switch, RadioGroup, Toggle, ToggleGroup. <em>(F-FORM)</em>
 </li>
 <li><strong>BRD-7</strong> — A developer can use dropdown selection: Select, NativeSelect, Combobox, MultiSelect. <em>(F-FORM)</em>
+<ul>
+<li>[REQ-UI-002] AstroLyfe TR-038, TR-041: MultiSelect opens a usable list above a modal dialog. The trigger can be labelled, long tags wrap inside the field and removal buttons sit outside the trigger. The list defaults to 300 px. Matching the trigger or growing to the longest option is optional.
+</li>
+</ul>
 </li>
 <li><strong>BRD-8</strong> — A developer can pick dates/times via Calendar, DatePicker, DateRangePicker, TimePicker. <em>(F-FORM)</em> <strong>Amended 2026-12-16 (owner decision).</strong> The TimePicker and DatePicker pop-ups carry OK and Cancel. Nothing picked inside reaches the form until OK is pressed; OK takes the value and closes. Cancel, Escape and a click outside close the pop-up and keep the value that was there before. Now and Clear change only what the pop-up shows until OK. Choosing a day does not close the calendar. The DateRangePicker follows the same closing rule, with its Apply button in the place of OK. <em>Acceptance:</em> When a person changes the time or the day on /components/time-picker or /components/date-picker, then the form's value changes only after OK, and Cancel, Escape or a click outside leaves it as it was.
+<ul>
+<li>[REQ-UI-108] Sevak TR-051: In a short window the DatePicker calendar opens above the button or shifts into view so the last week and both actions remain reachable. Only DatePicker requests vertical overlap automatically. Other popups require an explicit request for vertical overlap. The fallback always clamps horizontal position and matches the trigger width only on request.
+</li>
+</ul>
 </li>
 <li><strong>BRD-9</strong> — A developer can capture numeric/currency/masked/OTP input via NumericInput, CurrencyInput, MaskedInput, InputOTP, InputGroup. <em>(F-FORM)</em>
 </li>
 <li><strong>BRD-10</strong> — A developer can use Slider, RangeSlider, and Rating controls. <em>(F-FORM)</em>
 </li>
 <li><strong>BRD-11</strong> — A developer can pick colors via ColorPicker and upload files via drag-and-drop FileUpload. <em>(F-FORM)</em>
+<ul>
+<li>[REQ-UI-002] AstroLyfe TR-037: FileUpload delivers accepted HEIC photos even without a preview, shows a file icon instead and explains actual refusals.
+</li>
+</ul>
 </li>
 <li><strong>BRD-12</strong> — A developer can compose accessible forms with Field (label, control, help text, validation message). <em>(F-FORM)</em>
 </li>
@@ -606,6 +619,12 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <li><strong>BRD-14</strong> — The Sidebar persists its collapsed state across sessions. <em>(F-LAYOUT)</em>
 </li>
 <li><strong>BRD-15</strong> — A developer can build navigation with Breadcrumb, NavigationMenu, Menubar, Pagination, ResponsiveNav, Tabs. <em>(F-LAYOUT)</em>
+<ul>
+<li>[REQ-UI-003] AstroLyfe TR-040, TR-036: Pagination offers optional First, Last and an accessible all-pages selector with separate styles for navigation and numbers. After menu navigation and Escape in the next menu, one click opens another.
+</li>
+<li>[REQ-UI-022] Chatur TR-031, TR-032, TR-034: In the existing tabbed editor, an app can reveal a line and place the caret there, keep pending edits with the original file on focus loss, replacement or close, and put the unsaved mark before or after the name. Line numbers track the visible text after scrolling or resizing, including a CSS height override.
+</li>
+</ul>
 </li>
 <li><strong>BRD-16</strong> — A developer can lay out content with Card, Resizable, ScrollArea, AspectRatio, Separator, Item. <em>(F-LAYOUT)</em>
 </li>
@@ -614,10 +633,20 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <li><strong>BRD-18</strong> — Horizontal navigation dropdowns render without overflow clipping (FloatingPortal). <em>(F-LAYOUT)</em>
 </li>
 <li><strong>BRD-19</strong> — A developer can show modal overlays (Dialog, AlertDialog) with focus trap and ARIA. <em>(F-OVERLAY)</em>
+<ul>
+<li>[REQ-UI-034] TrStudio TR-017: Plain or icon-labelled Cancel content produces a spaced outline button. A supplied button is not wrapped. Keyboard activation calls the handler once and respects PreventClose.
+</li>
+</ul>
 </li>
 <li><strong>BRD-20</strong> — A developer can show side panels (Sheet on any edge, Drawer). <em>(F-OVERLAY)</em>
 </li>
 <li><strong>BRD-21</strong> — A developer can show floating panels and menus (Popover, HoverCard, Tooltip, DropdownMenu, ContextMenu, Menubar). <em>(F-OVERLAY)</em>
+<ul>
+<li>[REQ-UI-105] When a clean consumer opens a popup without internet or global scripts, Primitives loads Floating UI and its dependencies from the package. A compatible preload still works. If the module fails, the popup remains usable.
+</li>
+<li>[REQ-UI-105] TrStudio TR-018: At 150% root CSS zoom, Select and DropdownMenu stay aligned with their triggers and inside the window without scaling position or matched width twice.
+</li>
+</ul>
 </li>
 <li><strong>BRD-22</strong> — A developer can show a command palette (Command) with keyboard navigation and filtering. <em>(F-OVERLAY)</em>
 </li>
@@ -626,12 +655,26 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <li><strong>BRD-24</strong> — A developer can show inline Alerts and transient Toasts via ToastService (success/error/warning/info). <em>(F-OVERLAY)</em>
 </li>
 <li><strong>BRD-25</strong> — A developer can render a DataTable with sorting, filtering, pagination, selection, and a toolbar. <em>(F-DATA)</em>
+<ul>
+<li>[REQ-UI-071] AstroLyfe TR-024: A header search filters only its column without changing sort order.
+</li>
+<li>[REQ-UI-026] AstroLyfe TR-028 and Chatur TR-033: Apps can identify the built-in pager and its controls independently and set attributes directly on the table element.
+</li>
+</ul>
 </li>
 <li><strong>BRD-26</strong> — A developer can edit markdown with a toolbar and live preview (MarkdownEditor). <em>(F-DATA)</em>
+<ul>
+<li>[REQ-UI-106] AstroLyfe TR-039: The editor preview can use the same rendering as the read-only Markdown view, including headings and single line breaks.
+</li>
+</ul>
 </li>
 <li><strong>BRD-27</strong> — A developer can edit rich text (RichTextEditor) with sanitized HTML output. <em>(F-DATA)</em>
 </li>
 <li><strong>BRD-28</strong> — A developer can display Avatar, Badge, Empty, Item, Kbd, Progress, Skeleton, Spinner. <em>(F-DISPLAY)</em>
+<ul>
+<li>[REQ-UI-070] TrStudio TR-019: Badge leaves a visible gap between a status dot and its label by default.
+</li>
+</ul>
 </li>
 <li><strong>BRD-29</strong> — A developer can apply consistent text styling via Typography variants (H1–H4, P, Lead, Large, Small, Muted). <em>(F-DISPLAY)</em>
 </li>
@@ -648,6 +691,10 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <li><strong>BRD-35</strong> — A developer can theme the whole app with shadcn/ui or tweakcn CSS variables in <code>theme.css</code>. <em>(F-THEME)</em>
 </li>
 <li><strong>BRD-36</strong> — A developer can toggle dark mode by adding/removing <code>.dark</code> on <code>&lt;html&gt;</code>. <em>(F-THEME)</em>
+<ul>
+<li>[REQ-UI-010] AstroLyfe TR-025: A library control remembers Light, Dark or System between visits. Only System follows live changes to the operating system theme. Added 26 December 2026 (BRD-35): when the demo starts with a saved choice, the first styled page reflects that choice even while interactivity is delayed.
+</li>
+</ul>
 </li>
 <li><strong>BRD-37</strong> — Components require no Tailwind/Node setup (pre-built CSS shipped). <em>(F-THEME)</em>
 </li>
@@ -668,8 +715,20 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 <li><strong>BRD-45</strong> — An AI agent can be activated as <code>/trblazeui</code> (Claude Code) or the OpenCode equivalent. <em>(F-AI)</em>
 </li>
 <li><strong>BRD-46</strong> — The AI agent can integrate TrBlazeUI into an app and generate pages/forms/dashboards/components/services/themes. <em>(F-AI)</em>
+<ul>
+<li>Package acceptance uses two fresh local consumers: one receives the agent and one retains its own files.
+</li>
+</ul>
 </li>
 <li><strong>BRD-47</strong> — The AI agent draws on <code>TrBlazeUI-AI-Reference.md</code> for component parameters and patterns. <em>(F-AI)</em>
+</li>
+<li><strong>BRD-54</strong> — When a person enters a PIN on the InputOTP demo with masking enabled, then dots hide the digits, the keyboard stays numeric and the bound code is unchanged.
+</li>
+<li><strong>BRD-55</strong> — When a developer calls FocusAsync on a rendered Input or Textarea in the forms demo, then that field receives keyboard focus.
+</li>
+<li><strong>BRD-56</strong> — When a developer sets up RichTextEditor from the reference, then the example identifies both local Quill assets and their load order for offline use.
+</li>
+<li><strong>BRD-57</strong> — When a person clicks a line number on the CodeEditor demo, then the app receives that line. It can show breakpoints, unbound breakpoints and the stopped line with tooltips, track the caret and select a line in view.
 </li>
 </ul>
 <h2 id="non-functional-requirements"><a id="11-non-functional-requirements"></a>11. Non-functional requirements<a class="anchor-link" href="#non-functional-requirements">#</a></h2>
@@ -756,8 +815,8 @@ h2:hover .anchor-link,h3:hover .anchor-link,h4:hover .anchor-link{opacity:1}
 </li>
 </ul>
 <hr>
-<p>Last updated: 2026-06-30
-Highest BRD ID: BRD-53
+<p>Last updated: 2026-12-31
+Highest BRD ID: BRD-57
 Sources harvested: docs/TrBlazeUI-Doc.md, docs/TrBlazeUI-Update-plan.md, docs/toolbarplan.md, docs/OldDocs/TrBlazeUI-Issues-Report-1.md, docs/OldDocs/trblazeui-issues-report-2.md, README.md, THEMING.md
 Custom instructions applied: none
 Drafted from reverse-doc — review and edit. New BRDs may be added (append-only); do not renumber.</p>

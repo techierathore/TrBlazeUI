@@ -11,10 +11,8 @@
     aria-label="@AriaLabel"
     data-state="@DataState"
     disabled="@IsDisabled"
-    tabindex="@(IsDisabled ? -1 : (IsChecked ? 0 : -1))"
+    tabindex="@(!IsDisabled && IsChecked ? 0 : -1)"
     @onclick="HandleClick"
-    @onkeydown="HandleKeyDown"
-    @onkeydown:preventDefault="shouldPreventDefault"
     @attributes="AdditionalAttributes">
     @ChildContent
 </button>

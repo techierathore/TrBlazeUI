@@ -82,3 +82,6 @@ test-results-*/
 
 # TechieFlow framework — deployed copies, never commit (managed by scaffold/update-framework.sh)
 tests/verify/testsettings.Local.json
+
+# Work files of test runs, some hold test sign-in keys: never commit (31 Dec 2026)
+/run-output/

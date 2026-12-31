@@ -141,13 +141,8 @@ else
     {
         if (Disabled) return Task.CompletedTask;
 
-        // Enter or Space to toggle
-        if (args.Key == "Enter" || args.Key == " ")
-        {
-            Context.Toggle(objAsChildTriggerRef);
-        }
-        // Arrow Down to open and focus first item
-        else if (args.Key == "ArrowDown" && !Context.IsOpen)
+        // The child button's native Enter/Space click already invokes Toggle.
+        if (args.Key == "ArrowDown" && !Context.IsOpen)
         {
             Context.Open(objAsChildTriggerRef);
             Context.SetFocusedIndex(0);

@@ -16,6 +16,15 @@ async function open(aPage: Page, aPath: string, aWidth = 1280): Promise<void> {
   await aPage.setViewportSize({ width: aWidth, height: 900 });
   await aPage.goto(`${BASE}${aPath}`, { waitUntil: 'networkidle' });
   await aPage.waitForTimeout(1500);
+  aPage.on('console', aMessage => {
+    if (aMessage.text().startsWith('Menu trace:')) console.log(aMessage.text());
+  });
+  await aPage.evaluate(() => {
+    for (const vEvent of ['keydown', 'focusin']) document.addEventListener(vEvent, aEvent => {
+      const vNode = document.activeElement;
+      console.log('Menu trace:', vEvent, (aEvent as KeyboardEvent).key, vNode?.id, vNode?.textContent?.trim().slice(0, 80));
+    }, true);
+  });
 }
 
 const byId = (aPage: Page, aId: string): Locator => aPage.locator(`[data-testid="${aId}"]`);
@@ -136,11 +145,16 @@ test.describe('Chatur TR-020 — submenus in Menubar, DropdownMenu and ContextMe
     expect(vBox!.x, 'and starts inside it').toBeGreaterThanOrEqual(-1);
   });
 
-  test('REQ-UI-050 DropdownMenu submenu opens and closes from the keyboard, three levels', async ({ page }) => {
+  for (const vFallback of [false, true]) {
+  test(`REQ-UI-050 DropdownMenu submenu opens and closes from the keyboard, three levels (fallback ${vFallback})`, async ({ page }) => {
+    if (vFallback) await page.route('**/floating-ui/dom.js', aRoute => aRoute.abort());
     await open(page, '/components/dropdown-menu');
     await byId(page, 'dropdown-sub-open').click();
-    await page.waitForTimeout(1200);
+    await expect.poll(() => focusedText(page)).toBe('[menu]');
+    await expect(page.locator('[data-placement-engine]').filter({ has: byId(page, 'dropdown-sub-send') }).first())
+      .toHaveAttribute('data-placement-engine', vFallback ? 'fallback' : 'local');
     await page.keyboard.press('ArrowDown');
+    await expect.poll(() => focusedText(page)).toBe('Copy link');
     await page.keyboard.press('ArrowDown');
     await expect.poll(() => focusedText(page)).toContain('Send to');
 
@@ -154,6 +168,7 @@ test.describe('Chatur TR-020 — submenus in Menubar, DropdownMenu and ContextMe
     await page.keyboard.press('ArrowRight');
     await expect(byId(page, 'dropdown-sub-apps-list')).toBeVisible();
     await expect.poll(() => focusedText(page)).toBe('Slack');
+    await test.info().attach('three-levels', { body: await page.screenshot(), contentType: 'image/png' });
 
     await page.keyboard.press('Escape');
     await expect(byId(page, 'dropdown-sub-apps-list')).toBeHidden();
@@ -169,6 +184,7 @@ test.describe('Chatur TR-020 — submenus in Menubar, DropdownMenu and ContextMe
     await expect(page.getByText('Last action:')).toContainText('Slack');
     await expect(byId(page, 'dropdown-sub-send')).toBeHidden();
   });
+  }
 
   test('REQ-UI-050 ContextMenu submenu opens on hover and from the keyboard', async ({ page }) => {
     await open(page, '/components/context-menu');

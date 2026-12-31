@@ -12,6 +12,22 @@
 
 ## How to test — screen by screen / menu by menu
 
+### Kal and Chatur — new in the next release
+
+Use the Server demo for the fast typing check. The examples use sample data, not a real PIN or a real plan.
+
+| Control | Action | Expected result |
+|---|---|---|
+| InputOTP | Type 2468 quickly, clear the bound code and type another. Turn on masking. | No skipped digits. Empty boxes accept the next code. Masking shows dots. |
+| Input and Textarea | Move focus by calling `FocusAsync()` after render. Type and save without leaving the field. | A caret appears in the chosen field. The bound text is current. |
+| Item | Tab to a row with `Href` and press Enter. | The link opens with its query string. |
+| DateRangePicker | Inspect the trigger and navigate by month. | The trigger carries the supplied attributes. The buttons are named Previous month and Next month. |
+| Sidebar | At 390 px, open the menu and choose a page. | The sheet exists only when open. Navigation closes it by default. |
+| Dialog and toast | Tab through the first and last fields. Save with `Success`. | Neither ring is cut off. The toast matches the explicit success style. |
+| RichTextEditor | Load Quill's core stylesheet and script before starting Blazor. Type a paragraph, then show its HTML in a narrow column. | Words wrap at ordinary spaces. A deliberate non-breaking space keeps its words together. |
+| FileUpload | Use `.json,.zip` and open the Android picker with both files available. | Both should be selectable. Checking the browser's filter alone does not prove Android selection. |
+| CodeEditor | Click a line number, inspect each marker's tip, move the caret, then select a distant line. | The reported number matches the line. The selected text scrolls into view. |
+
 The demo app exposes the whole library through a sidebar navigation. Walk these sections in order; no login is required for any of them.
 
 ### Home (`/`)
@@ -119,7 +135,7 @@ The demo app exposes the whole library through a sidebar navigation. Walk these 
 - .NET 10 SDK or later (global.json rolls forward to a newer SDK)
 - A web browser
 - Node.js — only for the browser tests
-- Python 3 — only for `tools/token-contrast.py`
+- Python 3 — for the three-host test starter and `tools/token-contrast.py`
 - PowerShell 7 — only for the release-tag version tests
 
 ## Setup / Deployment steps (runbook — one command per line, in order)
@@ -131,10 +147,14 @@ The demo app exposes the whole library through a sidebar navigation. Walk these 
 5. Open `http://localhost:5183` in a browser.
 
 ## Test (automated)
+
+Stop your own manual demo first. From the project root run `python3 tests/verify/start.py`. It builds Release, checks two consumers in an isolated package directory (install the agent and preserve an existing agent), then opens Server, Wasm and Auto on 5213, 5184 and 5185. Use one set at a time. The December Mac measured 25 min 10 s normally and 24 min 54 s with outside browser resources blocked, excluding build and startup. See `tests/verify/README.md` for evidence and reruns.
+
+Use the project-local axe scanner and installed Chromium. The Mac checks also need Swift and WebKit. `Verify.ExternalChecks` in the local settings file enables connected release, restore audit and advisory checks. It does not block browser requests. Popups use packaged scripts even without internet; the demo editor has separate dependencies. No app accounts or database are needed.
+
 ```bash
-npm install
-BASE_URL=http://localhost:5183 npx playwright test tests/verify
-SMOKE_URL=http://localhost:5183 node tests/verify/ui-tflens-3.spec.js
+python3 tests/verify/start.py node_modules/.bin/playwright test short-filter studio-case editor-case menu-case multi-case pager-case photo-case
+python3 tests/verify/start.py node tests/verify/ui-tflens-3.spec.js
 python3 tools/token-contrast.py
 dotnet run --project tools/splat-audit
 bash tests/package/codex-agent-deployment.sh
@@ -157,6 +177,46 @@ bash tests/package/codex-agent-deployment.sh
 - [ ] Change a time, a date and a range: Cancel, Escape and a click outside keep the old value; OK or Apply takes the new one
 
 ## Consumer integration notes
+
+### Upgrading from 25 December 2026
+
+**Behaviour change — Popups.** DatePicker can cover its button to keep OK and Cancel reachable. Allow more space above or below for the old placement. Only DatePicker requests vertical overlap automatically. Set `AllowAnchorOverlap="true"` on PopoverContent or DateRangePicker to request it. If normal positioning fails, the fallback always clamps the horizontal position and matches the button width only on request, independently of overlap.
+
+**Behaviour change — MultiSelect.** The list is 300 px again. Set `GrowToContent="true"` for the longest option or `MatchTriggerWidth="true"` to match the button instead. The latter wins. The button still matches `[role="combobox"]`, but tags and removal controls are beside it. Replace `[role="combobox"] span` with `[role="combobox"] + div > span`. `Id` now names the button for `<label for>`. Put the old container id on your own wrapper and use a different id for the button.
+
+**Behaviour change — CodeEditor.** Line numbers follow the visible text after scrolling or resizing. Remove any CSS height to size both columns by `Rows` alone.
+
+**Behaviour change — Badge.** Children have a 4 px gap. Use `Class="gap-0"` if your own margin already provides the spacing.
+
+**Behaviour change — Pagination.** `State` alone draws a pager. Omit the component for no pager or supply your original child controls.
+
+**Behaviour change — FileUpload.** Each refused file gets a reason and an image without a preview gets a file icon. Group the callbacks into one notice per selection for the old summary.
+
+**Behaviour change — AlertDialogCancel.** A label (text, optionally with an icon) now makes an outline button. `AsChild="false"` explicitly requests that button. For the old custom look, use `AsChild="true"` with one trigger-aware TrBlazeUI `Button`.
+
+**Warning:** Use only a label or a trigger-aware `Button`. A native `<button>`, link or arbitrary interactive child can create nested controls or fail to close the dialog. Never put a button inside `AsChild="false"`.
+
+**Rollback:** Restore the previous matching TrBlazeUI package versions, app markup, selectors and event handlers together. Rebuild and redeploy the matching static assets. Keep the patched Microsoft dependencies.
+
+### Theme before the first paint
+
+In the host's `<head>`, immediately after `<base>` and before any stylesheet, add:
+
+```html
+<script src="_content/TrBlazeUI.Components/js/theme-mode-init.js"></script>
+```
+
+Do not defer it or mark it async. It reads `trblazeui.themeMode` before the page is styled and uses the device preference for System or unavailable storage. Keep `<ThemeModeSelect />` in the interactive layout to handle later changes. The selector alone runs too late for the first paint.
+
+### Short windows and dialog controls — new in the next release
+
+- At `/examples/short-filter`, use a 950 × 546 window. Open **To**, choose 30 November, then OK. Reopen, choose 15 November and Cancel. The saved date stays 30 November. The calendar can cover the trigger when there is no room above or below.
+- At `/examples/controls`, click Disconnect and then Cancel. A plain Cancel label now makes an outline button. The status dot has a small gap before its text. With CSS zoom at 150%, open both lists; each should sit beside its button without extra coordinate scaling.
+- At `/menu-case/home`, choose Charts → Places, open Rules, press Escape and click Testing once. For a consistent Markdown preview, place the same `Markdown` view inside `MarkdownEditor.PreviewTemplate` and outside the editor. The built-in preview remains available.
+- At `/pager-case`, type **24** in Name. Only Item 24 should remain, with no change in sorting. Clear the filter. Check that the table and pager have separate names. Use First, Last and Go to page on the second pager. The number buttons can look different from navigation buttons.
+- At `/photo-case`, choose Dark in `ThemeModeSelect`, reload, then choose System and change the device theme. Only System should follow it. Select an accepted HEIC image: even without a preview, the file name appears. A refused file has a reason.
+- At `/verify-editor-case`, jump to line 300, column 4. Type and immediately switch tabs or close the editor. Only the first file should get the edit. The two tab strips show the unsaved mark on opposite sides.
+- At `/verify-multi`, click Topics. The field opens and long selections wrap. Remove one without opening the list. Choose colours opens a dialog: pick Blue and Green and check that both appear below the field. The demo uses `Values` and `ValuesChanged`; `@bind-Values` is the shorthand.
 
 ### Added 2026-12-16 (Microsoft advisory — REQ-NFR-005 — new in the next release)
 
@@ -187,7 +247,7 @@ bash tests/package/codex-agent-deployment.sh
 - **Icons in a precompiled Mac Catalyst or iOS app**: the Lucide, Heroicons and Feather tables are embedded data read once, and the icons no longer run a regular expression on each draw. Nothing changes in your markup. A Mac app that switched on `UseInterpreter` only for icons can try a Release build without it.
 - **⚠ Behaviour change: a whole-box class now replaces the per-side ones before it.** `Class="p-6"` on `CardContent` or `CardFooter` gives 24 px on every side; before, the part's own `pt-0` stayed and the top was 0. The same holds for `m-*`, `px-*`/`py-*` over `pl/pr/pt/pb-*`, `gap-*` over `gap-x/y-*`, and `border-*` over one-side borders. A page that wrote `p-4` under a `CardHeader` and relied on the 0 top now gets 16 px: write `p-4 pt-0`. `StatTile` gains its 16 px top padding.
 - **`SelectSeparator`** draws a line between options: `<SelectItem …/><SelectSeparator /><SelectItem …/>`.
-- **AlertDialog footer buttons**: put a `Button` inside `AlertDialogCancel` and `AlertDialogAction`; plain text there is drawn as plain text.
+- **AlertDialog footer buttons**: keep a `Button` in `AlertDialogAction`. For `AlertDialogCancel`, use only a label or one trigger-aware TrBlazeUI `Button`.
 
 ### Added 2026-11-21 (AstroLyfe TR-016, TR-019, TR-021, TR-022 — REQ-UI-084…REQ-UI-087 — after 2.2.6)
 
@@ -308,11 +368,12 @@ bash tests/package/codex-agent-deployment.sh
 - **FluentUI migration:** rewrite `xs`/`sm`/`md`/`lg`/`Spacing` attributes as `<Grid>`/`<GridItem>` or Tailwind grid classes.
 
 ## Known limitations
-- **Accessibility is checked by an automated scan only** (axe, 4 pages, 0 violations — REQ-NFR-001). No person has tested with assistive technology.
+- **Kal and Chatur:** the library demos cover the reported steps. The Android check used a test WebView and the system picker, not the MAUI app. Re-check both apps after upgrading. Masking hides the PIN on screen only.
+- **Accessibility:** Keyboard checks and automated axe scans covered 15 primitive routes and four component routes with no missed controls or reported violations in the December run. This is not a human assistive-technology audit.
 - **Arbitrary Tailwind values are not pre-generated** (`min-w-[720px]`). Use the utility scale or a component parameter such as `DataTable.MinWidth`.
 - **NativeSelect inside MAUI Blazor Hybrid overlays** — the native popup is clipped in WebView2. Use `<Select>` inside dialogs and sheets. `docs/OldDocs/TrBlazeUI-Issues-Report-1.md` #2.
 - **`HtmlSanitizer 9.1.949-beta` is a pre-release dependency**, taken for the AngleSharp CVE-2026-54570 fix. Revisit when 9.1.x is stable.
 - **Consumer feedback fixed library-side, waiting for the consumer's own re-check:** Sevak TR-050, Chatur TR-025…TR-027 and the output strip's count, TfLens TR-041, TrStudio TR-015, MyDiary TR-001 (all in 2.2.6, prepared 2026-11-19); Lekhak TR-007 (2.1.7).
 - **TrStudio TR-016 (a Badge kept its first colour) did not reproduce** in Chromium; it was seen in a Mac Catalyst WKWebView, which this machine cannot run. The entry asks TrStudio for the rendered class attribute.
 - **Chatur TR-030 was not a library fault (Mac run of 2026-11-29).** In a precompiled Mac Catalyst app the icons draw, with the icon tables of 28 November and with the older ones. The stall is the app's own: a Dapper read at start-up needs to make code at run time, which a precompiled app without an interpreter cannot do, and Blazor's web view drops the first screen without logging the exception. The app sets `<MtouchInterpreter>-all</MtouchInterpreter>` (AI reference §1, "A Mac Catalyst or iOS app"). The Mac check is `bash tests/mac-aot/run.sh`. Not yet done: Chatur's own Mac run with that setting.
-- **Not built (new features, owner's decision):** Chatur TR-029 (a read-only Markdown view); MyDiary GLM-5.3 TR-004 (a Chip component) and TR-005 (a read-only masked InputOTP); a per-day count or link on Calendar.
+- **Not built (new features, owner's decision):** MyDiary GLM-5.3 TR-004 (a Chip component) and TR-005 (a read-only masked InputOTP); a per-day count or link on Calendar.

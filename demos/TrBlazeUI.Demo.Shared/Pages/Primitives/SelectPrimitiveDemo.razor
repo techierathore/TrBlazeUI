@@ -41,7 +41,7 @@
                 <div class="w-[280px]">
                     <TrBlazeUI.Primitives.Select.Select TValue="string" @bind-Value="basicValue" DisplayTextSelector="@GetFruitDisplayText" style="position: relative;">
                         <TrBlazeUI.Primitives.Select.SelectTrigger TValue="string" class="flex items-center justify-between w-full px-3 py-2 border border-input rounded-md bg-background">
-                            <span>Selected: @GetFruitDisplayText(basicValue)</span>
+                            <PrimitiveValueSpan>Selected: @GetFruitDisplayText(basicValue)</PrimitiveValueSpan>
                             <span>▼</span>
                         </TrBlazeUI.Primitives.Select.SelectTrigger>
                         <TrBlazeUI.Primitives.Select.SelectContent TValue="string" class="z-50 mt-1 w-full border border-border rounded-md bg-popover shadow-md">
@@ -76,7 +76,7 @@
                     <div class="w-[280px]">
                         <TrBlazeUI.Primitives.Select.Select TValue="string" @bind-Value="controlledValue" style="position: relative;">
                             <TrBlazeUI.Primitives.Select.SelectTrigger TValue="string" class="flex items-center justify-between w-full px-3 py-2 border border-input rounded-md bg-background">
-                                <span>@(string.IsNullOrEmpty(controlledValue) ? "Select a fruit" : controlledValue)</span>
+                                <PrimitiveValueSpan>@(string.IsNullOrEmpty(controlledValue) ? "Select a fruit" : controlledValue)</PrimitiveValueSpan>
                                 <span>▼</span>
                             </TrBlazeUI.Primitives.Select.SelectTrigger>
                             <TrBlazeUI.Primitives.Select.SelectContent TValue="string" class="z-50 mt-1 w-full max-h-60 overflow-auto border border-border rounded-md bg-popover shadow-md">
@@ -117,7 +117,7 @@
                 <div class="w-[280px]">
                     <TrBlazeUI.Primitives.Select.Select TValue="string" Disabled="true" DefaultValue="@("disabled")" style="position: relative;">
                         <TrBlazeUI.Primitives.Select.SelectTrigger TValue="string" class="flex items-center justify-between w-full px-3 py-2 border border-input rounded-md bg-background opacity-50 cursor-not-allowed">
-                            <span>Disabled Select</span>
+                            <PrimitiveValueSpan>Disabled Select</PrimitiveValueSpan>
                             <span>▼</span>
                         </TrBlazeUI.Primitives.Select.SelectTrigger>
                         <TrBlazeUI.Primitives.Select.SelectContent TValue="string" class="z-50 mt-1 w-full border border-border rounded-md bg-popover shadow-md">
@@ -143,7 +143,7 @@
                     <div class="w-[280px]">
                         <TrBlazeUI.Primitives.Select.Select TValue="int" @bind-Value="keyboardValue" style="position: relative;">
                             <TrBlazeUI.Primitives.Select.SelectTrigger TValue="int" class="flex items-center justify-between w-full px-3 py-2 border border-input rounded-md bg-background">
-                                <span>Item @keyboardValue</span>
+                                <PrimitiveValueSpan>Item @keyboardValue</PrimitiveValueSpan>
                                 <span>▼</span>
                             </TrBlazeUI.Primitives.Select.SelectTrigger>
                             <TrBlazeUI.Primitives.Select.SelectContent TValue="int" class="z-50 mt-1 w-full max-h-60 overflow-auto border border-border rounded-md bg-popover shadow-md">

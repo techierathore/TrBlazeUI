@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.JSInterop;
 using TrBlazeUI.Primitives.Utilities;
 
@@ -16,6 +17,26 @@ public partial class SidebarProvider
 
     [Inject]
     private IJSRuntime JSRuntime { get; set; } = default!;
+
+    [Inject]
+    private NavigationManager Navigation { get; set; } = default!;
+
+    /// <summary>Gets or sets whether completed navigation closes the open phone sheet.</summary>
+    /// <remarks>Defaults to true. Desktop expansion and its saved preference are unchanged.</remarks>
+    [Parameter]
+    public bool CloseOnNavigate { get; set; } = true;
+
+    /// <summary>Listens for completed navigations while this provider is mounted.</summary>
+    protected override void OnInitialized() =>
+        Navigation.LocationChanged += OnLocationChanged;
+
+    private void OnLocationChanged(object? aSender, LocationChangedEventArgs aArgs)
+    {
+        if (CloseOnNavigate && Context.IsMobile && Context.OpenMobile)
+        {
+            Context.SetOpenMobile(false);
+        }
+    }
 
     /// <summary>
     /// Reacts to (re)assigned parameters by propagating the current <see cref="Variant"/> and
@@ -127,6 +148,7 @@ public partial class SidebarProvider
     /// <returns>A task that represents the asynchronous dispose operation.</returns>
     public async ValueTask DisposeAsync()
     {
+        Navigation.LocationChanged -= OnLocationChanged;
         if (Context != null)
         {
             Context.StateChanged -= OnStateChanged;

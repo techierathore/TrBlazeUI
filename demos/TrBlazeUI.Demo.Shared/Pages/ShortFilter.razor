@@ -1,0 +1,56 @@
+@page "/examples/short-filter"
+@using TrBlazeUI.Components.DatePicker
+@using TrBlazeUI.Components.DateRangePicker
+@using TrBlazeUI.Components.Popover
+
+<section style="position:fixed;top:180px;@(Sample is "edge" or "matched" ? "right:8px" : "left:min(45%, max(8px, 100% - 330px))")">
+    @if (Sample is "edge" or "matched")
+    {
+        <Popover>
+            <PopoverTrigger class="w-40">Filter options</PopoverTrigger>
+            @if (Sample == "matched")
+            {
+                <PopoverContent MatchTriggerWidth="true">Filter choices</PopoverContent>
+            }
+            else
+            {
+                <PopoverContent>Filter choices</PopoverContent>
+            }
+        </Popover>
+    }
+    else if (Sample == "range")
+    {
+        <DateRangePicker ShowPresets="false" AllowAnchorOverlap="true" />
+    }
+    else if (Sample is "default" or "overlap")
+    {
+        <Popover>
+            <PopoverTrigger>Filter options</PopoverTrigger>
+            @if (Sample == "overlap")
+            {
+                <PopoverContent AllowAnchorOverlap="true">
+                    <div style="height:380px">This panel may cover the trigger.</div>
+                </PopoverContent>
+            }
+            else
+            {
+                <PopoverContent>
+                    <div style="height:380px">This panel leaves the trigger visible.</div>
+                </PopoverContent>
+            }
+        </Popover>
+    }
+    else
+    {
+        <label style="position:absolute;bottom:100%" for="filter-end">To</label>
+        <DatePicker id="filter-end" @bind-Value="objEnd" DateFormat="dd MMMM yyyy" />
+        <output style="display:block">@objEnd?.ToString("yyyy-MM-dd")</output>
+    }
+</section>
+
+@code {
+    [SupplyParameterFromQuery]
+    private string? Sample { get; set; }
+
+    private DateTime? objEnd = new DateTime(2026, 11, 1);
+}

@@ -36,6 +36,14 @@ namespace TrBlazeUI.Components.Input;
 /// </example>
 public partial class Input : ComponentBase, IDisposable
 {
+    private ElementReference objElement;
+
+    /// <summary>Moves keyboard focus to the input.</summary>
+    /// <remarks>Call after interactive rendering. Uses the current element, including after a reset.</remarks>
+    /// <returns>The browser focus operation.</returns>
+    /// <exception cref="InvalidOperationException">The element has not been rendered.</exception>
+    public ValueTask FocusAsync() => objElement.FocusAsync();
+
     /// <summary>
     /// Gets or sets the type of input.
     /// </summary>
@@ -59,8 +67,8 @@ public partial class Input : ComponentBase, IDisposable
     /// Gets or sets the callback invoked when the input value changes.
     /// </summary>
     /// <remarks>
-    /// This event is fired on every keystroke (oninput event).
-    /// Use with Value parameter for two-way binding.
+    /// Use @bind-Value alone for per-keystroke updates. Explicit @bind-Value:event="oninput"
+    /// also works and honors <see cref="DebounceMilliseconds"/>.
     /// </remarks>
     [Parameter]
     public EventCallback<string?> ValueChanged { get; set; }
@@ -308,20 +316,26 @@ public partial class Input : ComponentBase, IDisposable
         GC.SuppressFinalize(this);
     }
 
+    // Razor sends an explicit @bind-Value:event="oninput" as a string callback
+    // in the splat. The DOM oninput is already owned by HandleInput.
+    private EventCallback<string?> ValueCallback =>
+        !ValueChanged.HasDelegate && AdditionalAttributes?.TryGetValue("oninput", out var vInput) == true
+            && vInput is EventCallback<string?> vBinding ? vBinding : ValueChanged;
+
     /// <summary>
-    /// Raises <c>ValueChanged</c>, honouring <see cref="DebounceMilliseconds"/>.
+    /// Raises the binding callback, honouring <see cref="DebounceMilliseconds"/>.
     /// </summary>
     /// <param name="aValue">The new value.</param>
     private async Task NotifyValueChangedAsync(string? aValue)
     {
-        if (!ValueChanged.HasDelegate)
+        if (!ValueCallback.HasDelegate)
         {
             return;
         }
 
         if (DebounceMilliseconds <= 0)
         {
-            await ValueChanged.InvokeAsync(aValue);
+            await ValueCallback.InvokeAsync(aValue);
             return;
         }
 
@@ -334,7 +348,7 @@ public partial class Input : ComponentBase, IDisposable
         try
         {
             await Task.Delay(DebounceMilliseconds, vCts.Token);
-            await ValueChanged.InvokeAsync(aValue);
+            await ValueCallback.InvokeAsync(aValue);
         }
         catch (OperationCanceledException)
         {

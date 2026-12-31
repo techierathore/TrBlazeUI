@@ -1,9 +1,50 @@
 @namespace TrBlazeUI.Components.Pagination
 @using TrBlazeUI.Primitives.Table
+@using TrBlazeUI.Components.Button
+@using TrBlazeUI.Components.NativeSelect
 
 <CascadingValue Value="@objContext" IsFixed="false">
     <nav role="navigation" aria-label="pagination" class="@CssClass" @attributes="AdditionalAttributes">
-        @ChildContent
+        @if (ChildContent is not null)
+        {
+            @ChildContent
+        }
+        else if (State is not null)
+        {
+            <div class="flex flex-wrap items-center gap-1">
+                @if (ShowFirstLast)
+                {
+                    <Button Variant="@NavigationVariant" Disabled="@(!State.CanGoPrevious)" AriaLabel="Go to first page"
+                            OnClick="@(() => GoToPageAsync(1))">First</Button>
+                }
+                <Button Variant="@NavigationVariant" Disabled="@(!State.CanGoPrevious)"
+                        OnClick="@(() => GoToPageAsync(State.CurrentPage - 1))">Previous</Button>
+                @foreach (var vPage in VisiblePages(State))
+                {
+                    <Button @key="vPage" Variant="@NumberVariant" Size="ButtonSize.Icon"
+                            aria-current="@(vPage == State.CurrentPage ? "page" : null)"
+                            Class="@(vPage == State.CurrentPage ? "ring-2 ring-ring" : null)"
+                            OnClick="@(() => GoToPageAsync(vPage))">@vPage</Button>
+                }
+                <Button Variant="@NavigationVariant" Disabled="@(!State.CanGoNext)"
+                        OnClick="@(() => GoToPageAsync(State.CurrentPage + 1))">Next</Button>
+                @if (ShowFirstLast)
+                {
+                    <Button Variant="@NavigationVariant" Disabled="@(!State.CanGoNext)" AriaLabel="Go to last page"
+                            OnClick="@(() => GoToPageAsync(State.TotalPages))">Last</Button>
+                }
+                @if (ShowPageSelector)
+                {
+                    <NativeSelect TValue="int" Value="@State.CurrentPage" ValueChanged="GoToPageAsync"
+                                  Class="w-auto" aria-label="Go to page" Disabled="@(State.TotalPages == 0)">
+                        @foreach (var vPage in Enumerable.Range(1, State.TotalPages))
+                        {
+                            <option value="@vPage">@vPage</option>
+                        }
+                    </NativeSelect>
+                }
+            </div>
+        }
     </nav>
 </CascadingValue>
 
@@ -25,6 +66,42 @@
     /// </summary>
     [Parameter]
     public PaginationState? State { get; set; }
+
+    /// <summary>Includes First and Last in the automatic pager.</summary>
+    /// <remarks>The automatic pager requires State and no custom ChildContent.</remarks>
+    [Parameter]
+    public bool ShowFirstLast { get; set; }
+
+    /// <summary>Includes an accessible list of all pages in the automatic pager.</summary>
+    /// <remarks>Selection uses the same one-based State and OnPageChanged as the buttons.</remarks>
+    [Parameter]
+    public bool ShowPageSelector { get; set; }
+
+    /// <summary>Button variant for automatic First, Previous, Next and Last controls.</summary>
+    [Parameter]
+    public ButtonVariant NavigationVariant { get; set; } = ButtonVariant.Ghost;
+
+    /// <summary>Button variant for automatic page numbers.</summary>
+    [Parameter]
+    public ButtonVariant NumberVariant { get; set; } = ButtonVariant.Ghost;
+
+    private static IEnumerable<int> VisiblePages(PaginationState aState)
+    {
+        var vCount = Math.Min(5, aState.TotalPages);
+        var vStart = Math.Clamp(aState.CurrentPage - 2, 1, aState.TotalPages - vCount + 1);
+        return Enumerable.Range(vStart, vCount);
+    }
+
+    private async Task GoToPageAsync(int aPage)
+    {
+        if (State is null || aPage < 1 || aPage > State.TotalPages || aPage == State.CurrentPage)
+        {
+            return;
+        }
+
+        State.GoToPage(aPage);
+        await OnPageChanged.InvokeAsync(State.CurrentPage);
+    }
 
     /// <summary>
     /// Available page size options for the page size selector.

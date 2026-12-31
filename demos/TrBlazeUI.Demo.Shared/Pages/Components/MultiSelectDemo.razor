@@ -145,6 +145,21 @@
         </div>
     </section>
 
+    <section class="space-y-4">
+        <h2 class="text-2xl font-semibold">Long choices</h2>
+        <p class="text-sm text-muted-foreground">
+            The default list wraps choices at 300px. Set <code>GrowToContent="true"</code>
+            to widen the list without widening the field. The list still fits the window.
+        </p>
+        <div class="flex flex-wrap gap-4">
+            <MultiSelect TItem="string" Items="LongChoices" Placeholder="Fixed width"
+                         @bind-Values="objFixedChoices" DisplaySelector="aItem => aItem" ValueSelector="aItem => aItem" />
+            <MultiSelect TItem="string" Items="LongChoices" Placeholder="Grow to content"
+                         @bind-Values="objGrowingChoices" GrowToContent="true"
+                         DisplaySelector="aItem => aItem" ValueSelector="aItem => aItem" />
+        </div>
+    </section>
+
     <!-- Match Trigger Width -->
     <section class="space-y-4">
         <h2 class="text-2xl font-semibold">Match Trigger Width</h2>
@@ -271,6 +286,10 @@
 
     // Disabled example
     private IEnumerable<string> disabledValues = new[] { "csharp", "typescript" };
+
+    private static readonly string[] LongChoices = ["Accessibility", "Internationalization and localization for multilingual applications"];
+    private IEnumerable<string>? objFixedChoices;
+    private IEnumerable<string>? objGrowingChoices;
 
     // Match trigger width examples
     private IEnumerable<string>? matchWidthLanguages;
